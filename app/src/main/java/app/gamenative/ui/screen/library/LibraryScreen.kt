@@ -118,6 +118,7 @@ import app.gamenative.ui.model.LibraryViewModel
 import app.gamenative.service.SteamService
 import app.gamenative.ui.component.dialog.state.GameManagerDialogState
 import app.gamenative.ui.screen.library.appscreen.SteamAppScreen
+import app.gamenative.dualscreen.DualScreenLibraryHost
 import app.gamenative.ui.screen.library.components.LibraryCarouselPane
 import app.gamenative.ui.screen.library.components.LibraryDetailPane
 import app.gamenative.ui.screen.library.components.LibraryListPane
@@ -438,6 +439,25 @@ private fun LibraryScreenContent(
     var wasOptionsPanelOpen by remember { mutableStateOf(false) }
     // Keep a stable reference to the selected item so detail view doesn't disappear during list refresh/pagination.
     var selectedLibraryItem by remember { mutableStateOf<LibraryItem?>(null) }
+
+    // DualDeck: share the library with the second screen and take its open/play requests.
+    DualScreenLibraryHost(
+        items = state.appInfoList,
+        canLoadMore = state.currentPaginationPage < state.lastPaginationPage,
+        selectedAppId = selectedAppId,
+        onOpen = { item ->
+            if (item == null) {
+                selectedAppId = null
+                selectedLibraryItem = null
+            } else {
+                lastFocusedAppId = item.appId
+                selectedAppId = item.appId
+                selectedLibraryItem = item
+            }
+        },
+        onPlay = { item -> onClickPlay(item.appId, false) },
+        onLoadMore = { onPageChange(1) },
+    )
     val favorites by FavoritesManager.favorites.collectAsStateWithLifecycle()
     val favoritesLoaded by FavoritesManager.loaded.collectAsStateWithLifecycle()
     val filterFabExpanded by remember(currentPaneType, listState, carouselListState) {
