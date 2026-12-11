@@ -2,6 +2,9 @@ package app.gamenative.dualscreen
 
 import android.app.Presentation
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.Drawable
 import android.hardware.display.DisplayManager
 import android.os.Bundle
 import android.text.format.DateUtils
@@ -13,6 +16,7 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -71,12 +75,14 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -84,6 +90,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -106,6 +113,7 @@ import app.gamenative.events.AndroidEvent
 import coil.ImageLoader
 import com.skydoves.landscapist.ImageOptions
 import com.skydoves.landscapist.coil.CoilImage
+import com.skydoves.landscapist.coil.CoilImageState
 import com.skydoves.landscapist.coil.LocalCoilImageLoader
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -169,6 +177,12 @@ object DualScreenLibrary {
     /** Steam logo art by Steam app id ("" when the game has none). */
     internal val steamLogos = mutableStateMapOf<Int, String>()
 
+    /** Logos found to be dark, by URL. */
+    internal val darkLogos = mutableStateMapOf<String, Boolean>()
+
+    /** True while the library screen is on the top screen. */
+    val libraryVisible = MutableStateFlow(false)
+
     /** True while something on the top screen takes the controller: options, system menu, search. */
     val libraryBusy = MutableStateFlow(false)
 
@@ -180,7 +194,7 @@ object DualScreenLibrary {
 
     /** True when the top screen shows the highlighted game and the controller drives the bottom grid. */
     fun isHomeActive(): Boolean =
-        secondScreenShown.value && !classicView.value && openedAppId.value == null && !libraryBusy.value
+        secondScreenShown.value && libraryVisible.value && !classicView.value && openedAppId.value == null && !libraryBusy.value
 
     fun games(list: List<LibraryItem> = items.value): List<LibraryItem> =
         list.filterNot { it.isRecTeaser || it.isRecLoading || it.recStoreCard }
@@ -342,7 +356,7 @@ private class LibraryPresentation(
                 setContent {
                     MaterialTheme(colorScheme = darkColorScheme(primary = Accent)) {
                         CompositionLocalProvider(LocalCoilImageLoader provides imageLoader) {
-                            DualScreenLibraryPane()
+                            DualScreenPane(onBack = { activity.onBackPressedDispatcher.onBackPressed() })
                         }
                     }
                 }
@@ -362,6 +376,38 @@ private val HeroBackground = Color(0xFF000000)
 // ---------------------------------------------------------------------------------------------
 // Bottom screen
 // ---------------------------------------------------------------------------------------------
+
+@Composable
+private fun DualScreenPane(onBack: () -> Unit) {
+    val libraryVisible by DualScreenLibrary.libraryVisible.collectAsState()
+    if (libraryVisible) DualScreenLibraryPane() else AwayPane(onBack)
+}
+
+/** Shown while the top screen is somewhere other than the library, such as Settings. */
+@Composable
+private fun AwayPane(onBack: () -> Unit) {
+    Column(
+        Modifier.fillMaxSize().background(Background).padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
+    ) {
+        Image(
+            painter = painterResource(R.drawable.dualdeck_splash_icon),
+            contentDescription = null,
+            modifier = Modifier.size(120.dp),
+        )
+        OutlinedButton(
+            onClick = onBack,
+            border = BorderStroke(1.dp, Border),
+            contentPadding = PaddingValues(horizontal = 32.dp),
+            modifier = Modifier.height(52.dp),
+        ) {
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null, tint = TextPrimary)
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.dualdeck_library_back), color = TextPrimary, fontSize = 17.sp)
+        }
+    }
+}
 
 @Composable
 private fun DualScreenLibraryPane() {
@@ -657,12 +703,7 @@ private fun SquareTile(
             Spacer(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.3f)))
         }
         if (logo.isNotEmpty()) {
-            CoilImage(
-                imageModel = { logo },
-                imageOptions = ImageOptions(contentScale = ContentScale.Fit),
-                modifier = Modifier.fillMaxSize().padding(size * 0.1f),
-                failure = { TileName(game.name, size) },
-            )
+            LogoImage(logo, game.name, size, Modifier.fillMaxSize().padding(size * 0.1f))
         } else {
             TileName(game.name, size)
         }
@@ -697,6 +738,60 @@ private fun TileName(name: String, size: Dp) {
         style = LocalTextStyle.current.copy(shadow = Shadow(Color.Black, Offset(0f, 2f), 8f)),
         modifier = Modifier.padding(8.dp),
     )
+}
+
+/**
+ * A logo, with a soft light glow behind it when the logo is dark (black lettering would vanish
+ * on the dark tiles). If the logo can't load, the name stands in.
+ */
+@Composable
+private fun LogoImage(url: String, name: String, size: Dp, modifier: Modifier) {
+    val dark = DualScreenLibrary.darkLogos[url] == true
+    Box(modifier, contentAlignment = Alignment.Center) {
+        if (dark) {
+            CoilImage(
+                imageModel = { url },
+                imageOptions = ImageOptions(
+                    contentScale = ContentScale.Fit,
+                    colorFilter = ColorFilter.tint(Color.White),
+                    alpha = 0.85f,
+                ),
+                modifier = Modifier.fillMaxSize().blur(6.dp, BlurredEdgeTreatment.Unbounded),
+            )
+        }
+        CoilImage(
+            imageModel = { url },
+            imageOptions = ImageOptions(contentScale = ContentScale.Fit),
+            modifier = Modifier.fillMaxSize(),
+            onImageStateChanged = { state ->
+                if (state is CoilImageState.Success && url !in DualScreenLibrary.darkLogos) {
+                    DualScreenLibrary.darkLogos[url] = isDark(state.drawable)
+                }
+            },
+            failure = { TileName(name, size) },
+        )
+    }
+}
+
+/** True when a logo's visible pixels are mostly dark. */
+private fun isDark(drawable: Drawable?): Boolean {
+    val source = (drawable as? BitmapDrawable)?.bitmap ?: return false
+    return runCatching {
+        val soft = if (source.config == Bitmap.Config.HARDWARE) source.copy(Bitmap.Config.ARGB_8888, false) else source
+        val small = Bitmap.createScaledBitmap(soft, 48, maxOf(1, 48 * soft.height / maxOf(1, soft.width)), true)
+        var total = 0.0
+        var counted = 0
+        for (y in 0 until small.height) {
+            for (x in 0 until small.width) {
+                val c = small.getPixel(x, y)
+                if (android.graphics.Color.alpha(c) < 128) continue
+                total += (0.2126 * android.graphics.Color.red(c) + 0.7152 * android.graphics.Color.green(c) +
+                    0.0722 * android.graphics.Color.blue(c)) / 255.0
+                counted++
+            }
+        }
+        counted > 0 && total / counted < 0.3
+    }.getOrDefault(false)
 }
 
 /** The game's logo art. For Steam it's looked up once per game and remembered. */
@@ -1004,22 +1099,37 @@ fun DualScreenLibraryHost(
             ?.let { games -> DualScreenLibrary.steamPlaytimes.value = games.associateBy { it.appId } }
     }
 
-    DisposableEffect(context, imageLoader) {
-        DualScreenLibrary.loadPrefs(context)
-        val activity = context.findComponentActivity()
-        val controller = if (activity != null && imageLoader != null) {
-            DualScreenLibraryController(activity, imageLoader).also { it.start() }
-        } else {
-            null
-        }
+    DisposableEffect(Unit) {
+        DualScreenLibrary.libraryVisible.value = true
         val onKey: (AndroidEvent.KeyEvent) -> Boolean = { handleKey(it.event) }
         PluviaApp.events.on<AndroidEvent.KeyEvent, Boolean>(onKey)
         onDispose {
             PluviaApp.events.off<AndroidEvent.KeyEvent, Boolean>(onKey)
-            controller?.stop()
+            DualScreenLibrary.libraryVisible.value = false
             DualScreenLibrary.actions = DualScreenActions()
             DualScreenLibrary.openedAppId.value = null
         }
+    }
+}
+
+/**
+ * Call once from the app's main screen. Keeps the bottom screen showing DualDeck while [enabled]
+ * (everywhere but in a game, where GameNative's own second-screen controls take over): the
+ * library while it's open, else a way back to it.
+ */
+@Composable
+fun DualScreenPresenter(enabled: Boolean) {
+    val context = LocalContext.current
+    val imageLoader = LocalCoilImageLoader.current
+    DisposableEffect(context, imageLoader, enabled) {
+        DualScreenLibrary.loadPrefs(context)
+        val activity = context.findComponentActivity()
+        val controller = if (enabled && activity != null && imageLoader != null) {
+            DualScreenLibraryController(activity, imageLoader).also { it.start() }
+        } else {
+            null
+        }
+        onDispose { controller?.stop() }
     }
 }
 

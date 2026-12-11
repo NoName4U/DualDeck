@@ -1613,6 +1613,10 @@ fun PluviaMain(
         }
     }
 
+    // DualDeck: the bottom screen, everywhere but in a game (its own second-screen controls run there).
+    app.gamenative.dualscreen.DualScreenPresenter(
+        enabled = state.currentScreen != PluviaScreen.XServer && state.currentScreen != PluviaScreen.WebView,
+    )
     UiSoundLifecycle(gameRunning = state.currentScreen == PluviaScreen.XServer)
     LaunchedEffect(state.currentScreen == PluviaScreen.XServer) {
         ThemeManager.setGameRunning(state.currentScreen == PluviaScreen.XServer)
