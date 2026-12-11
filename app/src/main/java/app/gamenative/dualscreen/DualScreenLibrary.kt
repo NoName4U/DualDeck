@@ -4,6 +4,7 @@ import android.app.Presentation
 import android.content.Context
 import android.hardware.display.DisplayManager
 import android.os.Bundle
+import android.text.format.DateUtils
 import android.os.Handler
 import android.os.Looper
 import android.view.Display
@@ -30,11 +31,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Remove
@@ -47,6 +54,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -58,14 +66,18 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -76,6 +88,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
@@ -87,14 +100,18 @@ import app.gamenative.R
 import app.gamenative.data.GameCompatibilityStatus
 import app.gamenative.data.GameSource
 import app.gamenative.data.LibraryItem
+import app.gamenative.data.OwnedGames
+import app.gamenative.service.SteamService
 import app.gamenative.events.AndroidEvent
 import coil.ImageLoader
 import com.skydoves.landscapist.ImageOptions
 import com.skydoves.landscapist.coil.CoilImage
 import com.skydoves.landscapist.coil.LocalCoilImageLoader
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.withContext
 
 /** How many tiles a page of the bottom screen shows: columns × rows. */
 enum class DualGridSize(val columns: Int, val rows: Int) {
@@ -143,6 +160,15 @@ object DualScreenLibrary {
     /** True while the bottom screen shows the library. */
     val secondScreenShown = MutableStateFlow(false)
 
+    /** Name of the library tab shown, such as "Steam". */
+    val tabLabel = MutableStateFlow("")
+
+    /** Steam play times by Steam app id, once fetched. */
+    val steamPlaytimes = MutableStateFlow<Map<Int, OwnedGames>>(emptyMap())
+
+    /** Steam logo art by Steam app id ("" when the game has none). */
+    internal val steamLogos = mutableStateMapOf<Int, String>()
+
     /** True while something on the top screen takes the controller: options, system menu, search. */
     val libraryBusy = MutableStateFlow(false)
 
@@ -185,43 +211,35 @@ object DualScreenLibrary {
     private const val PREF_GRID = "grid_size"
     private const val PREF_CLASSIC = "classic_view"
 
-    /** Moves the highlight like a 3DS home menu: across pages at the left and right edges. */
+    /** Moves the highlight through the grid, which scrolls up and down. */
     internal fun move(dx: Int, dy: Int) {
         val count = games().size
         if (count == 0) return
-        val size = gridSize.value
+        val columns = gridSize.value.columns
         val i = focusedIndex.value.coerceIn(0, count - 1)
-        val page = i / size.pageSize
-        val row = (i % size.pageSize) / size.columns
-        val col = i % size.columns
+        val col = i % columns
         val target = when {
-            dx > 0 && col < size.columns - 1 -> i + 1
-            dx > 0 -> (page + 1) * size.pageSize + row * size.columns
+            dx > 0 && col < columns - 1 -> i + 1
             dx < 0 && col > 0 -> i - 1
-            dx < 0 && page > 0 -> (page - 1) * size.pageSize + row * size.columns + size.columns - 1
-            dy > 0 && row < size.rows - 1 -> i + size.columns
-            dy < 0 && row > 0 -> i - size.columns
+            dy > 0 -> i + columns
+            dy < 0 -> i - columns
             else -> i
         }
         when {
             target in 0 until count -> focusedIndex.value = target
-            // Moving right onto a short last page: land on its last game.
-            dx > 0 && (page + 1) * size.pageSize < count -> focusedIndex.value = count - 1
-            // Moving down onto a short last row.
-            dy > 0 && row < size.rows - 1 && (page * size.pageSize + (row + 1) * size.columns) < count ->
-                focusedIndex.value = count - 1
+            // Down onto a short last row: its last game.
+            dy > 0 && (i / columns + 1) * columns < count -> focusedIndex.value = count - 1
         }
         maybeLoadMore()
     }
 
+    /** Jumps a screenful up or down (L2/R2). */
     internal fun flipPage(delta: Int) {
         val count = games().size
         if (count == 0) return
         val size = gridSize.value
         val i = focusedIndex.value.coerceIn(0, count - 1)
-        val pages = (count + size.pageSize - 1) / size.pageSize
-        val page = (i / size.pageSize + delta).coerceIn(0, pages - 1)
-        focusedIndex.value = (page * size.pageSize + i % size.pageSize).coerceAtMost(count - 1)
+        focusedIndex.value = (i + delta * size.pageSize).coerceIn(i % size.columns, count - 1)
         maybeLoadMore()
     }
 
@@ -241,6 +259,8 @@ internal class DualScreenActions(
     val onSearch: () -> Unit = {},
     val onFilters: () -> Unit = {},
     val onSystemMenu: () -> Unit = {},
+    val onPreviousTab: () -> Unit = {},
+    val onNextTab: () -> Unit = {},
 )
 
 /** Shows [DualScreenLibraryPane] on the first presentation display that isn't the activity's own. */
@@ -337,6 +357,7 @@ private val Border = Color(0xFF2B3140)
 private val Accent = Color(0xFF6C63F0)
 private val TextPrimary = Color(0xFFF2F4F6)
 private val TextMuted = Color(0xFFA3ACB7)
+private val HeroBackground = Color(0xFF000000)
 
 // ---------------------------------------------------------------------------------------------
 // Bottom screen
@@ -353,25 +374,33 @@ private fun DualScreenLibraryPane() {
     val classic by DualScreenLibrary.classicView.collectAsState()
     val games = DualScreenLibrary.games(items)
     val opened = games.firstOrNull { it.appId == openedAppId }
-    val pageCount = maxOf(1, (games.size + gridSize.pageSize - 1) / gridSize.pageSize)
-    val pagerState = rememberPagerState { pageCount }
+    val gridState = rememberLazyGridState()
 
-    // Follow the highlight to its page.
-    LaunchedEffect(focusedIndex, gridSize, pageCount) {
-        val page = (focusedIndex / gridSize.pageSize).coerceIn(0, pageCount - 1)
-        if (pagerState.currentPage != page) pagerState.animateScrollToPage(page)
+    // Keep the highlight on screen as it moves.
+    LaunchedEffect(focusedIndex, gridSize, games.size) {
+        val visible = gridState.layoutInfo.visibleItemsInfo
+        if (games.isEmpty() || visible.isEmpty()) return@LaunchedEffect
+        val viewportEnd = gridState.layoutInfo.viewportEndOffset
+        val fullyVisible = visible.filter { it.offset.y >= 0 && it.offset.y + it.size.height <= viewportEnd }
+        val first = fullyVisible.minOfOrNull { it.index } ?: visible.first().index
+        val last = fullyVisible.maxOfOrNull { it.index } ?: visible.last().index
+        val columns = gridSize.columns
+        when {
+            focusedIndex < first -> gridState.animateScrollToItem(focusedIndex / columns * columns)
+            focusedIndex > last -> {
+                val topRow = (focusedIndex / columns - gridSize.rows + 1).coerceAtLeast(0)
+                gridState.animateScrollToItem(topRow * columns)
+            }
+        }
     }
-    // A swipe moves the highlight onto the new page, and loads more near the end.
-    LaunchedEffect(pagerState, gridSize) {
-        snapshotFlow { pagerState.settledPage }
+    // Load the next part of the library when the grid nears its end.
+    LaunchedEffect(gridState, games.size) {
+        snapshotFlow { gridState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0 }
             .distinctUntilChanged()
-            .collect { page ->
-                val current = DualScreenLibrary.focusedIndex.value
-                if (current / gridSize.pageSize != page) {
-                    val count = DualScreenLibrary.games().size
-                    if (count > 0) DualScreenLibrary.focusedIndex.value = (page * gridSize.pageSize).coerceAtMost(count - 1)
+            .collect { last ->
+                if (DualScreenLibrary.canLoadMore.value && last >= games.size - gridSize.pageSize * 2) {
+                    DualScreenLibrary.actions.onLoadMore()
                 }
-                DualScreenLibrary.maybeLoadMore()
             }
     }
 
@@ -383,9 +412,10 @@ private fun DualScreenLibraryPane() {
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         if (opened != null) {
-            OpenedGameBar(opened)
+            OpenedGameBar()
         } else {
             Toolbar(
+                position = focusedIndex + 1,
                 count = maxOf(totalCount, games.size),
                 gridSize = gridSize,
                 classic = classic,
@@ -404,27 +434,60 @@ private fun DualScreenLibraryPane() {
                 )
             }
         } else {
-            HorizontalPager(
-                state = pagerState,
-                key = { it },
+            TileGrid(
+                games = games,
+                gridState = gridState,
+                gridSize = gridSize,
+                focusedIndex = focusedIndex,
+                openedAppId = openedAppId,
+                classic = classic,
                 modifier = Modifier.fillMaxWidth().weight(1f),
-            ) { page ->
-                TilePage(
-                    games = games,
-                    page = page,
-                    gridSize = gridSize,
-                    focusedIndex = focusedIndex,
-                    openedAppId = openedAppId,
-                    classic = classic,
-                )
+            )
+        }
+        (opened ?: games.getOrNull(focusedIndex))?.let { GameFooter(it, isOpen = opened != null) }
+    }
+}
+
+/** The highlighted (or open) game's name, with Play, as in the mockup. */
+@Composable
+private fun GameFooter(game: LibraryItem, isOpen: Boolean) {
+    Row(
+        Modifier.fillMaxWidth().height(48.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(
+            game.name,
+            color = TextPrimary,
+            fontSize = 17.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        when {
+            game.isInstalled -> Button(
+                onClick = { DualScreenLibrary.actions.onPlay(game) },
+                colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Color.White),
+                contentPadding = PaddingValues(horizontal = 28.dp),
+                modifier = Modifier.height(44.dp),
+            ) {
+                Text(stringResource(R.string.dualdeck_library_play), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             }
-            PageDots(pageCount = pageCount, current = pagerState.currentPage)
+            isOpen -> Text(stringResource(R.string.dualdeck_library_install_on_top), color = TextMuted, fontSize = 13.sp)
+            else -> OutlinedButton(
+                onClick = { DualScreenLibrary.openRequests.tryEmit(game) },
+                border = BorderStroke(1.dp, Border),
+                modifier = Modifier.height(44.dp),
+            ) {
+                Text(stringResource(R.string.dualdeck_open), color = TextPrimary, fontSize = 15.sp)
+            }
         }
     }
 }
 
 @Composable
-private fun OpenedGameBar(opened: LibraryItem) {
+private fun OpenedGameBar() {
     Row(
         Modifier.fillMaxWidth().height(44.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -436,32 +499,12 @@ private fun OpenedGameBar(opened: LibraryItem) {
         ) {
             Text(stringResource(R.string.dualdeck_library_back), color = TextPrimary)
         }
-        Text(
-            opened.name,
-            color = TextPrimary,
-            fontSize = 17.sp,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        if (opened.isInstalled) {
-            Button(
-                onClick = { DualScreenLibrary.actions.onPlay(opened) },
-                colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = Color.White),
-                contentPadding = PaddingValues(horizontal = 28.dp),
-                modifier = Modifier.height(42.dp),
-            ) {
-                Text(stringResource(R.string.dualdeck_library_play), fontWeight = FontWeight.SemiBold)
-            }
-        } else {
-            Text(stringResource(R.string.dualdeck_library_install_on_top), color = TextMuted, fontSize = 13.sp)
-        }
     }
 }
 
 @Composable
 private fun Toolbar(
+    position: Int,
     count: Int,
     gridSize: DualGridSize,
     classic: Boolean,
@@ -479,7 +522,7 @@ private fun Toolbar(
         ToolButton(Icons.Filled.Search, R.string.dualdeck_search) { actions.onSearch() }
         ToolButton(Icons.Filled.FilterList, R.string.dualdeck_filters) { actions.onFilters() }
         Text(
-            pluralStringResource(R.plurals.dualdeck_library_count, count, count),
+            stringResource(R.string.dualdeck_position, position, count),
             color = TextMuted,
             fontSize = 13.sp,
             textAlign = TextAlign.Center,
@@ -528,129 +571,110 @@ private fun ToolButton(
     }
 }
 
+/** The library as square tiles, [DualGridSize.columns] across, scrolling up and down. */
 @Composable
-private fun TilePage(
+private fun TileGrid(
     games: List<LibraryItem>,
-    page: Int,
+    gridState: LazyGridState,
     gridSize: DualGridSize,
     focusedIndex: Int,
     openedAppId: String?,
     classic: Boolean,
+    modifier: Modifier,
 ) {
     val gap = 8.dp
-    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    val lift = 6.dp
+    BoxWithConstraints(modifier, contentAlignment = Alignment.TopCenter) {
+        // Size tiles so [DualGridSize.rows] rows fill the screen's height.
         val tile = min(
             (maxWidth - gap * (gridSize.columns - 1)) / gridSize.columns,
-            (maxHeight - gap * (gridSize.rows - 1)) / gridSize.rows,
+            (maxHeight - lift * 2 - gap * (gridSize.rows - 1)) / gridSize.rows,
         )
-        Column(verticalArrangement = Arrangement.spacedBy(gap)) {
-            for (row in 0 until gridSize.rows) {
-                Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-                    for (col in 0 until gridSize.columns) {
-                        val index = page * gridSize.pageSize + row * gridSize.columns + col
-                        val game = games.getOrNull(index)
-                        if (game == null) {
-                            // Empty slot, like the 3DS's.
-                            Box(
-                                Modifier
-                                    .size(tile)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(Surface.copy(alpha = 0.4f)),
-                            )
-                        } else {
-                            SquareTile(
-                                game = game,
-                                size = tile,
-                                highlighted = index == focusedIndex,
-                                opened = game.appId == openedAppId,
-                                onClick = {
-                                    val alreadyHighlighted = index == DualScreenLibrary.focusedIndex.value
-                                    DualScreenLibrary.focusedIndex.value = index
-                                    when {
-                                        game.appId == openedAppId && game.isInstalled -> DualScreenLibrary.actions.onPlay(game)
-                                        // In classic view, or on a second tap, open the game's page.
-                                        classic || alreadyHighlighted || openedAppId != null ->
-                                            DualScreenLibrary.openRequests.tryEmit(game)
-                                    }
-                                },
-                            )
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(gridSize.columns),
+            state = gridState,
+            horizontalArrangement = Arrangement.spacedBy(gap),
+            verticalArrangement = Arrangement.spacedBy(gap),
+            contentPadding = PaddingValues(vertical = lift),
+            modifier = Modifier.width(tile * gridSize.columns + gap * (gridSize.columns - 1)).fillMaxHeight(),
+        ) {
+            itemsIndexed(games, key = { _, it -> it.appId }) { index, game ->
+                SquareTile(
+                    game = game,
+                    size = tile,
+                    highlighted = index == focusedIndex,
+                    opened = game.appId == openedAppId,
+                    onClick = {
+                        val alreadyHighlighted = index == DualScreenLibrary.focusedIndex.value
+                        DualScreenLibrary.focusedIndex.value = index
+                        when {
+                            game.appId == openedAppId && game.isInstalled -> DualScreenLibrary.actions.onPlay(game)
+                            // In classic view, or on a second tap, open the game's page.
+                            classic || alreadyHighlighted || openedAppId != null ->
+                                DualScreenLibrary.openRequests.tryEmit(game)
                         }
-                    }
-                }
+                    },
+                )
             }
         }
     }
 }
 
 /**
- * Steam has no square art, so a tile is the game's header banner (which carries the title)
- * over a blurred, zoomed copy of its tall capsule.
+ * Steam has no square art, so a tile is the game's logo over a blurred copy of its artwork.
+ * Without a logo, the name stands in.
  */
 @Composable
 private fun SquareTile(
     game: LibraryItem,
-    size: androidx.compose.ui.unit.Dp,
+    size: Dp,
     highlighted: Boolean,
     opened: Boolean,
     onClick: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(12.dp)
-    val scale by animateFloatAsState(if (highlighted) 1.06f else 1f, label = "tileScale")
-    val capsule = game.capsuleImageUrl
-    val header = game.headerImageUrl
+    val shape = RoundedCornerShape(16.dp)
+    val lift by animateFloatAsState(if (highlighted) 1f else 0f, label = "tileLift")
+    val backdrop = game.heroImageUrl.ifEmpty { game.capsuleImageUrl }.ifEmpty { game.headerImageUrl }
+    val logo = rememberLogo(game)
     Box(
         Modifier
             .size(size)
-            .graphicsLayer { scaleX = scale; scaleY = scale }
+            .graphicsLayer { translationY = -3.dp.toPx() * lift }
+            // The mockup's ring: a gap, then the accent.
+            .border(if (highlighted || opened) 3.dp else 0.dp, if (highlighted || opened) Accent else Color.Transparent, RoundedCornerShape(19.dp))
+            .padding(if (highlighted || opened) 5.dp else 0.dp)
             .clip(shape)
             .background(Surface)
-            .border(
-                width = if (highlighted || opened) 3.dp else 1.dp,
-                color = if (highlighted || opened) Accent else Border,
-                shape = shape,
-            )
             .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
     ) {
-        // Name underneath, in case the art is missing or still loading.
-        Text(
-            game.name,
-            color = TextMuted,
-            fontSize = 11.sp,
-            textAlign = TextAlign.Center,
-            maxLines = 4,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.align(Alignment.Center).padding(6.dp),
-        )
-        val backdrop = capsule.ifEmpty { header }
         if (backdrop.isNotEmpty()) {
             CoilImage(
                 imageModel = { backdrop },
                 imageOptions = ImageOptions(contentScale = ContentScale.Crop),
-                modifier = Modifier.fillMaxSize().blur(14.dp),
+                modifier = Modifier.fillMaxSize().graphicsLayer { scaleX = 1.3f; scaleY = 1.3f }.blur(18.dp),
             )
-            Spacer(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.25f)))
+            Spacer(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.3f)))
         }
-        when {
-            header.isNotEmpty() -> CoilImage(
-                imageModel = { header },
+        if (logo.isNotEmpty()) {
+            CoilImage(
+                imageModel = { logo },
                 imageOptions = ImageOptions(contentScale = ContentScale.Fit),
-                modifier = Modifier.fillMaxWidth().align(Alignment.Center),
+                modifier = Modifier.fillMaxSize().padding(size * 0.1f),
+                failure = { TileName(game.name, size) },
             )
-            capsule.isNotEmpty() -> CoilImage(
-                imageModel = { capsule },
-                imageOptions = ImageOptions(contentScale = ContentScale.Fit),
-                modifier = Modifier.fillMaxSize(),
-            )
+        } else {
+            TileName(game.name, size)
         }
         if (!game.isInstalled) {
             // Dim games that need installing first.
-            Spacer(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.4f)))
+            Spacer(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)))
         } else {
             // Installed: a small dot in the corner.
             Box(
                 Modifier
                     .align(Alignment.TopEnd)
-                    .padding(6.dp)
+                    .padding(7.dp)
                     .size(9.dp)
                     .clip(CircleShape)
                     .background(Color(0xFF4ADE80)),
@@ -660,27 +684,35 @@ private fun SquareTile(
 }
 
 @Composable
-private fun PageDots(pageCount: Int, current: Int) {
-    Row(
-        Modifier.fillMaxWidth().height(12.dp),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        // Too many pages for dots: show "3 / 41" instead.
-        if (pageCount > 12) {
-            Text("${current + 1} / $pageCount", color = TextMuted, fontSize = 11.sp)
-        } else {
-            repeat(pageCount) { page ->
-                Box(
-                    Modifier
-                        .padding(horizontal = 3.dp)
-                        .size(if (page == current) 8.dp else 6.dp)
-                        .clip(CircleShape)
-                        .background(if (page == current) Accent else Border),
-                )
+private fun TileName(name: String, size: Dp) {
+    Text(
+        name,
+        color = Color.White,
+        fontSize = (size.value * 0.13f).coerceIn(10f, 18f).sp,
+        fontWeight = FontWeight.Bold,
+        lineHeight = (size.value * 0.15f).coerceIn(12f, 21f).sp,
+        textAlign = TextAlign.Center,
+        maxLines = 4,
+        overflow = TextOverflow.Ellipsis,
+        style = LocalTextStyle.current.copy(shadow = Shadow(Color.Black, Offset(0f, 2f), 8f)),
+        modifier = Modifier.padding(8.dp),
+    )
+}
+
+/** The game's logo art. For Steam it's looked up once per game and remembered. */
+@Composable
+private fun rememberLogo(game: LibraryItem): String {
+    if (game.gameSource != GameSource.STEAM) return game.logoImageUrl
+    val id = game.gameId
+    val cached = DualScreenLibrary.steamLogos[id]
+    LaunchedEffect(id) {
+        if (DualScreenLibrary.steamLogos[id] == null) {
+            DualScreenLibrary.steamLogos[id] = withContext(Dispatchers.IO) {
+                runCatching { SteamService.getAppInfoOf(id)?.getLogoUrl() }.getOrNull().orEmpty()
             }
         }
     }
+    return cached.orEmpty()
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -688,102 +720,200 @@ private fun PageDots(pageCount: Int, current: Int) {
 // ---------------------------------------------------------------------------------------------
 
 /**
- * The top screen of the 3DS-style library: the highlighted game, big. Shown by the library
- * screen in place of its own grid while [DualScreenLibrary.isHomeActive].
+ * The top screen of the 3DS-style library, as in the DualDeck mockup: the highlighted game's
+ * cover beside its name, compatibility, last played and play time. Shown by the library screen
+ * in place of its own grid while [DualScreenLibrary.isHomeActive].
  */
 @Composable
 fun DualScreenHero(modifier: Modifier = Modifier) {
     val items by DualScreenLibrary.items.collectAsState()
     val focusedIndex by DualScreenLibrary.focusedIndex.collectAsState()
     val totalCount by DualScreenLibrary.totalCount.collectAsState()
+    val tabLabel by DualScreenLibrary.tabLabel.collectAsState()
+    val playtimes by DualScreenLibrary.steamPlaytimes.collectAsState()
     val games = DualScreenLibrary.games(items)
     val game = games.getOrNull(focusedIndex)
+    val count = maxOf(totalCount, games.size)
 
-    Box(modifier.fillMaxSize().background(Background)) {
-        if (game == null) {
-            Text(
-                stringResource(R.string.dualdeck_library_empty),
-                color = TextMuted,
-                fontSize = 18.sp,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.align(Alignment.Center),
-            )
-            return@Box
-        }
-        val art = game.heroImageUrl.ifEmpty { game.headerImageUrl }.ifEmpty { game.capsuleImageUrl }
-        if (art.isNotEmpty()) {
-            CoilImage(
-                imageModel = { art },
-                imageOptions = ImageOptions(contentScale = ContentScale.Crop),
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
-        // Darken towards the bottom-left, where the text sits.
-        Spacer(
-            Modifier.fillMaxSize().background(
-                Brush.verticalGradient(
-                    0f to Color.Transparent,
-                    0.45f to Background.copy(alpha = 0.35f),
-                    1f to Background.copy(alpha = 0.95f),
-                ),
-            ),
-        )
-        Column(
-            Modifier
-                .align(Alignment.BottomStart)
-                .fillMaxWidth()
-                .clickable { DualScreenLibrary.openRequests.tryEmit(game) }
-                .padding(start = 40.dp, end = 40.dp, bottom = 72.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            if (game.logoImageUrl.isNotEmpty()) {
-                CoilImage(
-                    imageModel = { game.logoImageUrl },
-                    imageOptions = ImageOptions(contentScale = ContentScale.Fit, alignment = Alignment.BottomStart),
-                    modifier = Modifier.width(420.dp).heightIn(max = 120.dp).height(120.dp),
-                )
-            } else {
+    BoxWithConstraints(modifier.fillMaxSize().background(HeroBackground)) {
+        // Scale the mockup's 960×540 layout to the screen.
+        val u = min(maxWidth / 960f, maxHeight / 540f)
+        Column(Modifier.fillMaxSize()) {
+            // Header: the tab (tap the arrows or use L1/R1) and the game count.
+            Row(
+                Modifier.fillMaxWidth().height(u * 56).padding(horizontal = u * 24),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                HeaderArrow(left = true, u = u) { DualScreenLibrary.actions.onPreviousTab() }
                 Text(
-                    game.name,
-                    color = TextPrimary,
-                    fontSize = 36.sp,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
+                    tabLabel.ifEmpty { stringResource(R.string.dualdeck_library_title) },
+                    color = TextMuted,
+                    fontSize = (u.value * 16).sp,
+                    fontWeight = FontWeight.Medium,
                 )
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Chip(sourceLabel(game.gameSource))
-                if (game.isInstalled) {
-                    Chip(stringResource(R.string.dualdeck_installed), Color(0xFF4ADE80))
-                } else {
-                    Chip(stringResource(R.string.dualdeck_not_installed))
-                }
-                compatibilityLabel(game.compatibilityStatus)?.let { (text, color) -> Chip(text, color) }
+                HeaderArrow(left = false, u = u) { DualScreenLibrary.actions.onNextTab() }
                 Spacer(Modifier.weight(1f))
                 Text(
-                    stringResource(R.string.dualdeck_position, focusedIndex + 1, maxOf(totalCount, games.size)),
+                    pluralStringResource(R.plurals.dualdeck_library_count, count, count),
                     color = TextMuted,
-                    fontSize = 14.sp,
+                    fontSize = (u.value * 16).sp,
+                    fontWeight = FontWeight.Medium,
                 )
             }
-            Text(stringResource(R.string.dualdeck_hero_hints), color = TextMuted, fontSize = 13.sp)
+            if (game == null) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(
+                        stringResource(R.string.dualdeck_library_empty),
+                        color = TextMuted,
+                        fontSize = (u.value * 18).sp,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+                return@Column
+            }
+            Row(
+                Modifier
+                    .fillMaxSize()
+                    .clickable { DualScreenLibrary.openRequests.tryEmit(game) }
+                    .padding(start = u * 48, end = u * 48, bottom = u * 40, top = u * 8),
+                horizontalArrangement = Arrangement.spacedBy(u * 44),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                CoverCard(game, Modifier.width(u * 280).height(u * 400))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(u * 20)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(u * 8)) {
+                        compatibilityLabel(game.compatibilityStatus)?.let { (text, color) -> Chip(text, color, u) }
+                        if (game.isInstalled) {
+                            Chip(stringResource(R.string.dualdeck_installed), Color(0xFF86DCCF), u)
+                        } else {
+                            Chip(stringResource(R.string.dualdeck_not_installed), TextMuted, u)
+                        }
+                        Chip(sourceLabel(game.gameSource), TextMuted, u)
+                    }
+                    Text(
+                        game.name,
+                        color = TextPrimary,
+                        fontSize = (u.value * 46).sp,
+                        lineHeight = (u.value * 48).sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 3,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    val owned = if (game.gameSource == GameSource.STEAM) playtimes[game.gameId] else null
+                    Row(horizontalArrangement = Arrangement.spacedBy(u * 24)) {
+                        Stat(
+                            stringResource(R.string.dualdeck_last_played),
+                            lastPlayedText(owned?.rtimeLastPlayed ?: 0),
+                            u,
+                            Modifier.weight(1f),
+                        )
+                        Stat(
+                            stringResource(R.string.dualdeck_play_time),
+                            playTimeText(owned?.playtimeForever ?: 0),
+                            u,
+                            Modifier.weight(1f),
+                        )
+                    }
+                    Text(
+                        stringResource(if (game.isInstalled) R.string.dualdeck_hint_play else R.string.dualdeck_hint_install),
+                        color = TextMuted,
+                        fontSize = (u.value * 15).sp,
+                    )
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun Chip(text: String, color: Color = TextPrimary) {
+private fun HeaderArrow(left: Boolean, u: Dp, onClick: () -> Unit) {
+    IconButton(onClick = onClick, modifier = Modifier.size(u * 40)) {
+        Icon(
+            if (left) Icons.AutoMirrored.Filled.KeyboardArrowLeft else Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            tint = TextMuted,
+            modifier = Modifier.size(u * 26),
+        )
+    }
+}
+
+/** The tall cover, or the logo over blurred art when there's no cover. */
+@Composable
+private fun CoverCard(game: LibraryItem, modifier: Modifier) {
+    val logo = rememberLogo(game)
+    Box(
+        modifier
+            .shadow(16.dp, RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(18.dp))
+            .background(Surface),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            game.name,
+            color = TextMuted,
+            fontSize = 16.sp,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(16.dp),
+        )
+        if (game.capsuleImageUrl.isNotEmpty()) {
+            CoilImage(
+                imageModel = { game.capsuleImageUrl },
+                imageOptions = ImageOptions(contentScale = ContentScale.Crop),
+                modifier = Modifier.fillMaxSize(),
+            )
+        } else {
+            val art = game.heroImageUrl.ifEmpty { game.headerImageUrl }
+            if (art.isNotEmpty()) {
+                CoilImage(
+                    imageModel = { art },
+                    imageOptions = ImageOptions(contentScale = ContentScale.Crop),
+                    modifier = Modifier.fillMaxSize().blur(18.dp),
+                )
+            }
+            if (logo.isNotEmpty()) {
+                CoilImage(
+                    imageModel = { logo },
+                    imageOptions = ImageOptions(contentScale = ContentScale.Fit),
+                    modifier = Modifier.fillMaxSize().padding(24.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun Stat(label: String, value: String, u: Dp, modifier: Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(u * 4)) {
+        Text(label, color = TextMuted, fontSize = (u.value * 13).sp)
+        Text(value, color = TextPrimary, fontSize = (u.value * 20).sp, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+@Composable
+private fun lastPlayedText(epochSeconds: Int): String {
+    if (epochSeconds <= 0) return stringResource(R.string.dualdeck_never)
+    return DateUtils.getRelativeTimeSpanString(
+        epochSeconds * 1000L,
+        System.currentTimeMillis(),
+        DateUtils.DAY_IN_MILLIS,
+    ).toString()
+}
+
+@Composable
+private fun playTimeText(minutes: Int): String =
+    if (minutes <= 0) "—" else stringResource(R.string.dualdeck_hours, minutes / 60.0)
+
+@Composable
+private fun Chip(text: String, color: Color, u: Dp) {
     Text(
         text,
         color = color,
-        fontSize = 13.sp,
-        fontWeight = FontWeight.Medium,
+        fontSize = (u.value * 14).sp,
+        fontWeight = FontWeight.SemiBold,
         modifier = Modifier
             .clip(RoundedCornerShape(50))
-            .background(Color.Black.copy(alpha = 0.45f))
-            .border(1.dp, color.copy(alpha = 0.4f), RoundedCornerShape(50))
-            .padding(horizontal = 12.dp, vertical = 5.dp),
+            .background(color.copy(alpha = 0.14f))
+            .padding(horizontal = u * 12, vertical = u * 6),
     )
 }
 
@@ -830,12 +960,17 @@ fun DualScreenLibraryHost(
     onSearch: () -> Unit,
     onFilters: () -> Unit,
     onSystemMenu: () -> Unit,
+    tabLabel: String,
+    onPreviousTab: () -> Unit,
+    onNextTab: () -> Unit,
 ) {
     val context = LocalContext.current
     val imageLoader = LocalCoilImageLoader.current
     val currentOnOpen by rememberUpdatedState(onOpen)
     val currentActions by rememberUpdatedState(
-        DualScreenActions(onPlay, onLoadMore, onSettings, onDownloads, onSearch, onFilters, onSystemMenu),
+        DualScreenActions(
+            onPlay, onLoadMore, onSettings, onDownloads, onSearch, onFilters, onSystemMenu, onPreviousTab, onNextTab,
+        ),
     )
 
     SideEffect {
@@ -845,6 +980,7 @@ fun DualScreenLibraryHost(
         DualScreenLibrary.canLoadMore.value = canLoadMore
         DualScreenLibrary.openedAppId.value = selectedAppId
         DualScreenLibrary.libraryBusy.value = busy
+        DualScreenLibrary.tabLabel.value = tabLabel
         DualScreenLibrary.actions = currentActions
         // A new tab, filter or sort starts at the first game; more pages keep the highlight.
         val games = DualScreenLibrary.games()
@@ -857,6 +993,15 @@ fun DualScreenLibraryHost(
 
     LaunchedEffect(Unit) {
         DualScreenLibrary.openRequests.collect { currentOnOpen(it) }
+    }
+
+    // Steam play times and last-played dates for the top screen.
+    LaunchedEffect(Unit) {
+        if (DualScreenLibrary.steamPlaytimes.value.isNotEmpty()) return@LaunchedEffect
+        val steamId = SteamService.userSteamId?.convertToUInt64() ?: return@LaunchedEffect
+        runCatching { SteamService.getOwnedGames(steamId) }.getOrNull()
+            ?.takeIf { it.isNotEmpty() }
+            ?.let { games -> DualScreenLibrary.steamPlaytimes.value = games.associateBy { it.appId } }
     }
 
     DisposableEffect(context, imageLoader) {

@@ -468,6 +468,9 @@ private fun LibraryScreenContent(
         onSearch = { onIsSearching(true) },
         onFilters = { onOptionsPanelToggle(true) },
         onSystemMenu = { isSystemMenuOpen = true },
+        tabLabel = stringResource(state.currentTab.labelResId),
+        onPreviousTab = onPreviousTab,
+        onNextTab = onNextTab,
     )
     val dualScreenShown by DualScreenLibrary.secondScreenShown.collectAsState()
     val dualClassicView by DualScreenLibrary.classicView.collectAsState()
@@ -1485,7 +1488,7 @@ private fun LibraryScreenContent(
                             if (isListFocusable()) searchFocusScope.launch { focusFirstSearchResult() }
                         },
                     )
-                } else {
+                } else if (!dualHome) {
                     // Tab bar when not searching
                     LibraryTabBar(
                         currentTab = state.currentTab,
@@ -1549,7 +1552,7 @@ private fun LibraryScreenContent(
         }
 
         // Bottom action bar
-        if (selectedAppId == null && !state.isOptionsPanelOpen && !isSystemMenuOpen) {
+        if (selectedAppId == null && !state.isOptionsPanelOpen && !isSystemMenuOpen && !dualHome) {
             val libraryActions = libraryGamepadActions(
                 searching = state.isSearching,
                 favorites = favorites,

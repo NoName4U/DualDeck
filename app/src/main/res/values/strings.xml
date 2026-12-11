@@ -3760,7 +3760,15 @@
     <string name="dualdeck_compat_gpu">Runs on your GPU</string>
     <string name="dualdeck_compat_not">Not compatible</string>
     <string name="dualdeck_position">%1$d of %2$d</string>
-    <string name="dualdeck_hero_hints">A Open  ·  L2/R2 Page  ·  L1/R1 Store  ·  Y Search  ·  Select Filters  ·  B Menu</string>
+    <string name="dualdeck_hero_hints">A Open  ·  L2/R2 Scroll  ·  L1/R1 Store  ·  Y Search  ·  Select Filters  ·  B Menu</string>
+    <string name="dualdeck_open">Open</string>
+    <string name="dualdeck_page">Page %1$d / %2$d</string>
+    <string name="dualdeck_last_played">Last played</string>
+    <string name="dualdeck_play_time">Play time</string>
+    <string name="dualdeck_never">Never</string>
+    <string name="dualdeck_hours">%.1f h</string>
+    <string name="dualdeck_hint_play">Tap again or press A to open · Play on the bottom screen</string>
+    <string name="dualdeck_hint_install">Tap again or press A to open and install</string>
     <string name="dualdeck_library_empty">No games here yet.\nPick a tab or sign in on the top screen.</string>
     <plurals name="dualdeck_library_count">
         <item quantity="one">%d game</item>
