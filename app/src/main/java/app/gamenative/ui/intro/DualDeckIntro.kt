@@ -78,7 +78,7 @@ import app.gamenative.R
  *
  * Starts on the exact frame Android 12+'s splash shows (the DD logo, 1 dp per logo unit, centred
  * on #0B0D13), then the logo glides aside as DUAL and DECK rise in and a light sweeps across it.
- * 1.6 s. Any tap or key press skips. If the system "Remove animations" setting is on, it finishes at once.
+ * 2.6 s (1.6 s of motion, then a hold and a fade). Any tap or key press skips. If the system "Remove animations" setting is on, it finishes at once.
  *
  * Artwork: res/drawable/dualdeck_intro_d.xml, dualdeck_intro_dual.xml, dualdeck_intro_deck.xml
  * (shapes only; gradients and the woven shadows are painted here). Sound: res/raw/dualdeck_intro.ogg.
@@ -86,7 +86,7 @@ import app.gamenative.R
 
 /** Shared clock so the second-screen composable follows the top one. */
 object DualDeckIntroTimeline {
-    const val DURATION_MS = 1600L
+    const val DURATION_MS = 2600L
 
     /** Milliseconds since the intro started; DURATION_MS once finished or skipped. */
     var elapsedMs by mutableLongStateOf(0L)
@@ -111,7 +111,9 @@ private const val DUAL_START = 380;  private const val DUAL_END = 720
 private const val DECK_START = 460;  private const val DECK_END = 800
 private const val SWEEP_START = 750; private const val SWEEP_END = 1200
 private const val LOAD_TEXT_START = 150; private const val LOAD_TEXT_END = 350
-private const val BAR_START = 200;   private const val BAR_END = 1500
+private const val BAR_START = 200;   private const val BAR_END = 2100
+// DualDeck: hold the finished lockup, then fade the whole intro out into the app.
+private const val FADE_START = 2150
 
 private val EaseOut: Easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
 private val EaseInOut: Easing = CubicBezierEasing(0.65f, 0f, 0.35f, 1f)
@@ -225,6 +227,7 @@ fun DualDeckIntro(onFinished: () -> Unit) {
     Canvas(
         Modifier
             .fillMaxSize()
+            .graphicsLayer { alpha = 1f - progress(DualDeckIntroTimeline.elapsedMs, FADE_START, DualDeckIntroTimeline.DURATION_MS.toInt(), EaseInOut) }
             .background(Background)
             .pointerInput(Unit) { detectTapGestures { DualDeckIntroTimeline.requestSkip() } }
             .onPreviewKeyEvent {
@@ -267,6 +270,7 @@ fun DualDeckIntroBottom() {
     Box(
         Modifier
             .fillMaxSize()
+            .graphicsLayer { alpha = 1f - progress(DualDeckIntroTimeline.elapsedMs, FADE_START, DualDeckIntroTimeline.DURATION_MS.toInt(), EaseInOut) }
             .background(Background)
             .pointerInput(Unit) { detectTapGestures { DualDeckIntroTimeline.requestSkip() } },
         contentAlignment = Alignment.Center

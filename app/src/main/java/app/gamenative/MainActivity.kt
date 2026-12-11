@@ -297,6 +297,12 @@ class MainActivity : ComponentActivity() {
             intent?.action == Intent.ACTION_MAIN &&
             !BuildConfig.XR_BUILD
 
+        // The intro's first frame matches the system splash, so remove the splash at once
+        // instead of letting Android fade it out over the intro (which showed as a dim flicker).
+        if (playIntro && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            splashScreen.setOnExitAnimationListener { it.remove() }
+        }
+
         setContent {
             var showIntro by rememberSaveable { mutableStateOf(playIntro) }
             var hasNotificationPermission by remember { mutableStateOf(false) }
