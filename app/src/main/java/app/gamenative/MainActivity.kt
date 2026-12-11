@@ -20,12 +20,16 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.lifecycleScope
 import app.gamenative.ui.component.LastInput
@@ -49,6 +53,7 @@ import app.gamenative.service.SteamService
 import app.gamenative.service.gog.GOGService
 import app.gamenative.service.epic.EpicService
 import app.gamenative.ui.PluviaMain
+import app.gamenative.ui.intro.DualDeckIntro
 import app.gamenative.ui.trackAiDebug
 import app.gamenative.ui.enums.Orientation
 import app.gamenative.ui.screen.support.SupportSession
@@ -286,7 +291,14 @@ class MainActivity : ComponentActivity() {
         PluviaApp.events.on<AndroidEvent.SetAllowedOrientation, Unit>(onSetAllowedOrientation)
         PluviaApp.events.on<AndroidEvent.EndProcess, Unit>(onEndProcess)
 
+        // DualDeck: play the intro only on a fresh launch from the home screen, not when
+        // the activity is recreated or opened by a game shortcut or link.
+        val playIntro = savedInstanceState == null &&
+            intent?.action == Intent.ACTION_MAIN &&
+            !BuildConfig.XR_BUILD
+
         setContent {
+            var showIntro by rememberSaveable { mutableStateOf(playIntro) }
             var hasNotificationPermission by remember { mutableStateOf(false) }
             val permissionLauncher = rememberLauncherForActivityResult(
                 contract = ActivityResultContracts.RequestPermission(),
@@ -346,7 +358,13 @@ class MainActivity : ComponentActivity() {
                 LocalCoilImageLoader provides imageLoader,
                 LocalSnackbarHostController provides snackbarController,
             ) {
-                PluviaMain()
+                // DualDeck: the launch intro plays over the app while it loads underneath.
+                Box(Modifier.fillMaxSize()) {
+                    PluviaMain()
+                    if (showIntro) {
+                        DualDeckIntro(onFinished = { showIntro = false })
+                    }
+                }
             }
         }
     }

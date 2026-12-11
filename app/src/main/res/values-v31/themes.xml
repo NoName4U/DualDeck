@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+: the same theme as values/themes.xml, plus DualDeck's system splash.
+         The splash icon matches the first frame of DualDeckIntro so the two join seamlessly. -->
+    <style name="Theme.Pluvia" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+        <item name="android:windowSplashScreenBackground">@color/dualdeck_intro_bg</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/dualdeck_splash_icon</item>
+        <item name="android:windowBackground">@color/dualdeck_intro_bg</item>
+    </style>
+</resources>
