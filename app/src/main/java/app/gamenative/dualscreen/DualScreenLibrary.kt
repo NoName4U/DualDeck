@@ -177,8 +177,8 @@ object DualScreenLibrary {
     /** Steam logo art by Steam app id ("" when the game has none). */
     internal val steamLogos = mutableStateMapOf<Int, String>()
 
-    /** Logos found to be dark, by URL. */
-    internal val darkLogos = mutableStateMapOf<String, Boolean>()
+    /** What each loaded logo looks like, by URL. */
+    internal val logoLooks = mutableStateMapOf<String, LogoLook>()
 
     /** True while the library screen is on the top screen. */
     val libraryVisible = MutableStateFlow(false)
@@ -263,6 +263,8 @@ object DualScreenLibrary {
         if (canLoadMore.value && focusedIndex.value >= count - size.pageSize * 2) actions.onLoadMore()
     }
 }
+
+internal enum class LogoLook { NORMAL, DARK, EMPTY }
 
 /** What the bottom screen and controller can ask the library screen to do. */
 internal class DualScreenActions(
@@ -703,9 +705,9 @@ private fun SquareTile(
             Spacer(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.3f)))
         }
         if (logo.isNotEmpty()) {
-            LogoImage(logo, game.name, size, Modifier.fillMaxSize().padding(size * 0.1f))
+            LogoImage(logo, game, size, Modifier.fillMaxSize().padding(size * 0.1f))
         } else {
-            TileName(game.name, size)
+            BannerOrName(game, size)
         }
         if (!game.isInstalled) {
             // Dim games that need installing first.
@@ -745,10 +747,16 @@ private fun TileName(name: String, size: Dp) {
  * on the dark tiles). If the logo can't load, the name stands in.
  */
 @Composable
-private fun LogoImage(url: String, name: String, size: Dp, modifier: Modifier) {
-    val dark = DualScreenLibrary.darkLogos[url] == true
+private fun LogoImage(url: String, game: LibraryItem, size: Dp, modifier: Modifier) {
+    val look = DualScreenLibrary.logoLooks[url]
+    if (look == LogoLook.EMPTY) {
+        // Some games' Steam logo is a blank placeholder, with the logo painted into their art
+        // instead. Their banner carries the logo, so show that.
+        BannerOrName(game, size)
+        return
+    }
     Box(modifier, contentAlignment = Alignment.Center) {
-        if (dark) {
+        if (look == LogoLook.DARK) {
             CoilImage(
                 imageModel = { url },
                 imageOptions = ImageOptions(
@@ -764,21 +772,35 @@ private fun LogoImage(url: String, name: String, size: Dp, modifier: Modifier) {
             imageOptions = ImageOptions(contentScale = ContentScale.Fit),
             modifier = Modifier.fillMaxSize(),
             onImageStateChanged = { state ->
-                if (state is CoilImageState.Success && url !in DualScreenLibrary.darkLogos) {
-                    DualScreenLibrary.darkLogos[url] = isDark(state.drawable)
+                if (state is CoilImageState.Success && url !in DualScreenLibrary.logoLooks) {
+                    DualScreenLibrary.logoLooks[url] = lookOf(state.drawable)
                 }
             },
-            failure = { TileName(name, size) },
+            failure = { BannerOrName(game, size) },
         )
     }
 }
 
-/** True when a logo's visible pixels are mostly dark. */
-private fun isDark(drawable: Drawable?): Boolean {
-    val source = (drawable as? BitmapDrawable)?.bitmap ?: return false
+@Composable
+private fun BannerOrName(game: LibraryItem, size: Dp) {
+    if (game.headerImageUrl.isNotEmpty()) {
+        CoilImage(
+            imageModel = { game.headerImageUrl },
+            imageOptions = ImageOptions(contentScale = ContentScale.Fit),
+            modifier = Modifier.fillMaxSize(),
+            failure = { TileName(game.name, size) },
+        )
+    } else {
+        TileName(game.name, size)
+    }
+}
+
+/** Whether a logo's visible pixels are mostly dark, or there are none at all. */
+private fun lookOf(drawable: Drawable?): LogoLook {
+    val source = (drawable as? BitmapDrawable)?.bitmap ?: return LogoLook.NORMAL
     return runCatching {
         val soft = if (source.config == Bitmap.Config.HARDWARE) source.copy(Bitmap.Config.ARGB_8888, false) else source
-        val small = Bitmap.createScaledBitmap(soft, 48, maxOf(1, 48 * soft.height / maxOf(1, soft.width)), true)
+        val small = Bitmap.createScaledBitmap(soft, 64, maxOf(1, 64 * soft.height / maxOf(1, soft.width)), true)
         var total = 0.0
         var counted = 0
         for (y in 0 until small.height) {
@@ -790,8 +812,12 @@ private fun isDark(drawable: Drawable?): Boolean {
                 counted++
             }
         }
-        counted > 0 && total / counted < 0.3
-    }.getOrDefault(false)
+        when {
+            counted < 4 -> LogoLook.EMPTY
+            total / counted < 0.3 -> LogoLook.DARK
+            else -> LogoLook.NORMAL
+        }
+    }.getOrDefault(LogoLook.NORMAL)
 }
 
 /** The game's logo art. For Steam it's looked up once per game and remembered. */
