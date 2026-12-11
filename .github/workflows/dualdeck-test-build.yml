@@ -34,6 +34,10 @@ jobs:
           POSTHOG_HOST=https://us.i.posthog.com
           EOT
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          # By default only master saves the build cache; save it from every
+          # branch so later test builds reuse earlier work.
+          cache-read-only: false
       - name: Build modern debug APK
         run: ./gradlew :app:assembleModernDebug --no-configuration-cache
       - name: Name the APK
