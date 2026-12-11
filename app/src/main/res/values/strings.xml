@@ -3769,6 +3769,7 @@
     <string name="dualdeck_hours">%.1f h</string>
     <string name="dualdeck_hint_play">Tap again or press A to open · Play on the bottom screen</string>
     <string name="dualdeck_hint_install">Tap again or press A to open and install</string>
+    <string name="dualdeck_done">Done</string>
     <string name="dualdeck_library_empty">No games here yet.\nPick a tab or sign in on the top screen.</string>
     <plurals name="dualdeck_library_count">
         <item quantity="one">%d game</item>

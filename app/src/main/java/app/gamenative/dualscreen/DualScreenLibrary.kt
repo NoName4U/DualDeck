@@ -382,7 +382,12 @@ private val HeroBackground = Color(0xFF000000)
 @Composable
 private fun DualScreenPane(onBack: () -> Unit) {
     val libraryVisible by DualScreenLibrary.libraryVisible.collectAsState()
-    if (libraryVisible) DualScreenLibraryPane() else AwayPane(onBack)
+    val custom = DualBottom.content.value
+    when {
+        custom != null -> custom()
+        libraryVisible -> DualScreenLibraryPane()
+        else -> AwayPane(onBack)
+    }
 }
 
 /** Shown while the top screen is somewhere other than the library, such as Settings. */

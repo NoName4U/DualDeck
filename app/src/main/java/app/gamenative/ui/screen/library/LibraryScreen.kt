@@ -120,6 +120,7 @@ import app.gamenative.service.SteamService
 import app.gamenative.ui.component.dialog.state.GameManagerDialogState
 import app.gamenative.ui.screen.library.appscreen.SteamAppScreen
 import app.gamenative.dualscreen.DualScreenHero
+import app.gamenative.dualscreen.DualLibraryOptions
 import app.gamenative.dualscreen.DualScreenLibrary
 import app.gamenative.dualscreen.DualScreenLibraryHost
 import app.gamenative.ui.screen.PluviaScreen
@@ -1573,8 +1574,31 @@ private fun LibraryScreenContent(
 
         // Options panel (SELECT) - renders on top of everything
         if (selectedAppId == null) {
+            if (dualScreenShown && state.isOptionsPanelOpen) {
+                // DualDeck: filters and sort on the bottom touch screen; the top keeps the library.
+                DualLibraryOptions(
+                    state = state,
+                    isSteamConnected = isSteamConnected,
+                    showLayouts = dualClassicView,
+                    currentView = currentPaneType,
+                    onViewChanged = { newPaneType ->
+                        if (themed) {
+                            PrefManager.themedLibraryLayout = newPaneType
+                            themedPaneType = newPaneType
+                        } else {
+                            PrefManager.libraryLayout = newPaneType
+                            savedPaneType = newPaneType
+                        }
+                    },
+                    onClose = { onOptionsPanelToggle(false) },
+                    onFilterChanged = onFilterChanged,
+                    onSortOptionChanged = onSortOptionChanged,
+                    onSteamCollectionToggle = onSteamCollectionToggle,
+                    onCuratedListToggle = onCuratedListToggle,
+                )
+            }
             LibraryOptionsPanel(
-                isOpen = state.isOptionsPanelOpen,
+                isOpen = state.isOptionsPanelOpen && !dualScreenShown,
                 onDismiss = { onOptionsPanelToggle(false) },
                 selectedFilters = state.appInfoSortType,
                 onFilterChanged = onFilterChanged,

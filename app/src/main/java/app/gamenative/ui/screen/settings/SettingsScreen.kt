@@ -41,7 +41,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -99,6 +104,12 @@ private fun SettingsScreenContent(
     onPaletteStyle: (PaletteStyle) -> Unit,
     onBack: () -> Unit,
 ) {
+    // DualDeck: with a second screen, sections go on the bottom screen and the chosen one fills the top.
+    val dualScreenShown by app.gamenative.dualscreen.DualScreenLibrary.secondScreenShown.collectAsState()
+    if (dualScreenShown) {
+        DualSettings(appTheme, paletteStyle, onAppTheme, onPaletteStyle, onBack)
+        return
+    }
     val scrollState = rememberScrollState()
     val hasBackdrop = PluviaTheme.hasBackdrop
     val rowsFocus = remember { FocusRequester() }
@@ -342,6 +353,98 @@ private fun BackButton(
             tint = if (isFocused && focusColor != null) focusColor else themedHeaderOrNull()?.contentColor?.scaleAlpha(0.8f) ?: Color.White.copy(alpha = 0.8f),
             modifier = Modifier.size(24.dp),
         )
+    }
+}
+
+private class SettingsPage(
+    val titleRes: Int,
+    val icon: ImageVector,
+    val tint: Color,
+    val content: @Composable () -> Unit,
+)
+
+/** Settings across two screens: section buttons below, the chosen section above. */
+@Composable
+private fun DualSettings(
+    appTheme: AppTheme,
+    paletteStyle: PaletteStyle,
+    onAppTheme: (AppTheme) -> Unit,
+    onPaletteStyle: (PaletteStyle) -> Unit,
+    onBack: () -> Unit,
+) {
+    val colors = PluviaTheme.colors
+    val pages = listOf(
+        SettingsPage(R.string.settings_emulation_title, Icons.Default.Gamepad, colors.accentCyan) { SettingsGroupEmulation() },
+        SettingsPage(R.string.settings_performance_title, Icons.Default.Speed, colors.accentWarning) { SettingsGroupPerformance() },
+        SettingsPage(R.string.settings_interface_title, Icons.Default.Palette, colors.accentPurple) {
+            SettingsGroupInterface(
+                appTheme = appTheme,
+                paletteStyle = paletteStyle,
+                onAppTheme = onAppTheme,
+                onPaletteStyle = onPaletteStyle,
+            )
+        },
+        SettingsPage(R.string.settings_accounts_title, Icons.Default.ManageAccounts, colors.accentCyan) { SettingsGroupAccounts() },
+        SettingsPage(R.string.gamenative_account_title, Icons.Default.AccountCircle, colors.accentPurple) { SettingsGroupGameNativeAccount() },
+        SettingsPage(R.string.settings_info_title, Icons.Default.Info, colors.accentSuccess) { SettingsGroupInfo() },
+        SettingsPage(R.string.settings_debug_title, Icons.Default.BugReport, colors.accentWarning) { SettingsGroupDebug() },
+    )
+    var selected by rememberSaveable { mutableIntStateOf(0) }
+    val page = pages[selected.coerceIn(0, pages.size - 1)]
+    val rowsFocus = remember { FocusRequester() }
+
+    app.gamenative.dualscreen.DualSectionsHost(
+        title = stringResource(R.string.settings_title),
+        sections = pages.map { app.gamenative.dualscreen.DualSection(stringResource(it.titleRes), it.icon, it.tint) },
+        selected = selected,
+        onSelect = { selected = it },
+        onBack = onBack,
+    )
+
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .statusBarsPadding()
+            .displayCutoutPadding()
+            .focusOnNavigationKey(rowsFocus, fallback = rowsFocus),
+    ) {
+        // A slim header: the top screen is short, so the settings get the room.
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Box(
+                Modifier.size(32.dp).clip(RoundedCornerShape(9.dp)).background(page.tint.copy(alpha = 0.15f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(page.icon, contentDescription = null, tint = page.tint, modifier = Modifier.size(18.dp))
+            }
+            Text(
+                text = stringResource(page.titleRes),
+                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
+                color = Color.White,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                text = "${selected + 1} / ${pages.size}",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        key(selected) {
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .focusRequester(rowsFocus)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 12.dp),
+            ) {
+                page.content()
+                Spacer(Modifier.height(24.dp))
+            }
+        }
     }
 }
 
