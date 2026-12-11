@@ -49,6 +49,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -176,42 +177,28 @@ private fun DualOptionsPane(
     focusedIndex: Int,
     onClose: () -> Unit,
 ) {
-    Column(Modifier.fillMaxSize().background(DualColors.Background)) {
+    val palette = LocalDualPalette.current
+    Column(Modifier.fillMaxSize().dualStripes(palette)) {
         Row(
-            Modifier.fillMaxWidth().padding(start = 20.dp, end = 14.dp, top = 12.dp, bottom = 8.dp),
+            Modifier.fillMaxWidth().height(56.dp).glossyBar(palette).padding(horizontal = 18.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(Modifier.weight(1f)) {
-                Text(title, color = DualColors.TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                Text(summary, color = DualColors.TextMuted, fontSize = 13.sp)
-            }
-            Button(
-                onClick = onClose,
-                colors = ButtonDefaults.buttonColors(containerColor = DualColors.Accent, contentColor = Color.White),
-                contentPadding = PaddingValues(horizontal = 26.dp),
-                modifier = Modifier.height(44.dp),
-            ) {
-                Text(stringResource(R.string.dualdeck_done), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-            }
+            Text(title, color = palette.text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+            Text(summary, color = palette.muted, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         }
         Column(
             Modifier
                 .fillMaxWidth()
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+                .padding(horizontal = 18.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             var index = 0
-            sections.forEach { section ->
+            sections.forEachIndexed { sectionIndex, section ->
+                if (sectionIndex > 0) DottedDivider()
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        section.title.uppercase(),
-                        color = DualColors.TextMuted,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        letterSpacing = 1.sp,
-                    )
+                    Text(section.title, color = palette.muted, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -223,53 +210,60 @@ private fun DualOptionsPane(
                     }
                 }
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(8.dp))
         }
+        CloseBar(stringResource(R.string.dualdeck_close), onClose)
     }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun OptionChip(option: DualOption, focused: Boolean) {
+    val palette = LocalDualPalette.current
     val shape = RoundedCornerShape(50)
+    val blink = rememberBlink()
     val bringIntoView = remember { BringIntoViewRequester() }
     LaunchedEffect(focused) { if (focused) runCatching { bringIntoView.bringIntoView() } }
-    Row(
+    Box(
         Modifier
             .bringIntoViewRequester(bringIntoView)
-            .heightIn(min = 44.dp)
-            .clip(shape)
-            .background(if (option.selected) DualColors.Accent.copy(alpha = 0.22f) else DualColors.Surface)
-            .border(
-                width = if (focused) 2.dp else 1.dp,
-                color = when {
-                    focused -> Color.White
-                    option.selected -> DualColors.Accent
-                    else -> DualColors.Border
-                },
-                shape = shape,
-            )
-            .clickable(onClick = option.onClick)
-            .padding(horizontal = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+            .then(if (focused) Modifier.border(3.dp, blink, shape).padding(4.dp) else Modifier.padding(4.dp)),
     ) {
-        val icon = if (option.selected) Icons.Filled.Check else option.icon
-        if (icon != null) {
-            Icon(
-                icon,
-                contentDescription = null,
-                tint = if (option.selected) DualColors.Accent else DualColors.TextMuted,
-                modifier = Modifier.size(18.dp),
+        Row(
+            Modifier
+                .heightIn(min = 42.dp)
+                .then(
+                    if (option.selected) {
+                        Modifier
+                            .clip(shape)
+                            .background(Brush.verticalGradient(listOf(DualAccents.GreenLight, DualAccents.Green, DualAccents.PlayGreen)))
+                            .gloss(0.6f)
+                    } else {
+                        Modifier.chiclet(palette, shape)
+                    },
+                )
+                .clickable(onClick = option.onClick)
+                .padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            val icon = if (option.selected) Icons.Filled.Check else option.icon
+            if (icon != null) {
+                Icon(
+                    icon,
+                    contentDescription = null,
+                    tint = if (option.selected) Color.White else palette.muted,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+            Text(
+                option.label,
+                color = if (option.selected) Color.White else palette.text,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.ExtraBold,
+                maxLines = 1,
             )
         }
-        Text(
-            option.label,
-            color = if (option.selected) DualColors.TextPrimary else DualColors.TextMuted,
-            fontSize = 15.sp,
-            fontWeight = if (option.selected) FontWeight.SemiBold else FontWeight.Medium,
-            maxLines = 1,
-        )
     }
 }
 
@@ -317,72 +311,71 @@ private fun DualSectionsPane(
     onSelect: (Int) -> Unit,
     onBack: () -> Unit,
 ) {
-    Column(
-        Modifier.fillMaxSize().background(DualColors.Background).padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedButton(
-                onClick = onBack,
-                border = BorderStroke(1.dp, DualColors.Border),
-                contentPadding = PaddingValues(start = 10.dp, end = 18.dp),
-                modifier = Modifier.height(44.dp),
-            ) {
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null, tint = DualColors.TextPrimary)
-                Text(stringResource(R.string.dualdeck_library_back), color = DualColors.TextPrimary, fontSize = 15.sp)
-            }
-            Text(
-                title,
-                color = DualColors.TextPrimary,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f),
-            )
-            Text("L1 / R1", color = DualColors.TextMuted, fontSize = 12.sp)
+    val palette = LocalDualPalette.current
+    Column(Modifier.fillMaxSize().dualStripes(palette)) {
+        Row(
+            Modifier.fillMaxWidth().height(52.dp).glossyBar(palette).padding(horizontal = 18.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(title, color = palette.text, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+            Text("L  ‹  ›  R", color = palette.muted, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
         }
         LazyVerticalGrid(
-            columns = GridCells.Fixed(if (sections.size > 6) 4 else 3),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            columns = GridCells.Fixed(2),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+            contentPadding = PaddingValues(16.dp),
             modifier = Modifier.fillMaxWidth().weight(1f),
         ) {
             itemsIndexed(sections) { index, section ->
                 SectionTile(section, selected = index == selected) { onSelect(index) }
             }
         }
+        CloseBar(stringResource(R.string.dualdeck_close), onBack)
     }
 }
 
+/** A chunky glossy 3DS-style button with a colored badge. */
 @Composable
 private fun SectionTile(section: DualSection, selected: Boolean, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(18.dp)
-    Column(
+    val palette = LocalDualPalette.current
+    val blink = rememberBlink()
+    val shape = RoundedCornerShape(20.dp)
+    Box(
         Modifier
             .fillMaxWidth()
-            .aspectRatio(1.15f)
-            .clip(shape)
-            .background(if (selected) section.tint.copy(alpha = 0.18f) else DualColors.Surface)
-            .border(if (selected) 2.dp else 1.dp, if (selected) section.tint else DualColors.Border, shape)
-            .clickable(onClick = onClick)
-            .padding(12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically),
+            .height(96.dp)
+            .then(if (selected) Modifier.border(3.5.dp, blink, RoundedCornerShape(24.dp)) else Modifier)
+            .padding(5.dp),
     ) {
-        Box(
-            Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(section.tint.copy(alpha = 0.16f)),
-            contentAlignment = Alignment.Center,
+        Row(
+            Modifier
+                .fillMaxSize()
+                .chiclet(palette, shape)
+                .clickable(onClick = onClick)
+                .padding(horizontal = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Icon(section.icon, contentDescription = null, tint = section.tint, modifier = Modifier.size(28.dp))
+            Box(
+                Modifier
+                    .size(52.dp)
+                    .clip(RoundedCornerShape(15.dp))
+                    .background(Brush.verticalGradient(listOf(section.tint.lighten(0.25f), section.tint, section.tint.darken(0.25f))))
+                    .gloss(0.7f),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(section.icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(30.dp))
+            }
+            Text(
+                section.title,
+                color = palette.text,
+                fontSize = 17.sp,
+                fontWeight = FontWeight.ExtraBold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
         }
-        Text(
-            section.title,
-            color = if (selected) DualColors.TextPrimary else DualColors.TextMuted,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.SemiBold,
-            textAlign = TextAlign.Center,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.width(140.dp),
-        )
     }
 }
