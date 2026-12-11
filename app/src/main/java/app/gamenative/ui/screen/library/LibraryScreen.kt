@@ -52,6 +52,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -118,7 +119,10 @@ import app.gamenative.ui.model.LibraryViewModel
 import app.gamenative.service.SteamService
 import app.gamenative.ui.component.dialog.state.GameManagerDialogState
 import app.gamenative.ui.screen.library.appscreen.SteamAppScreen
+import app.gamenative.dualscreen.DualScreenHero
+import app.gamenative.dualscreen.DualScreenLibrary
 import app.gamenative.dualscreen.DualScreenLibraryHost
+import app.gamenative.ui.screen.PluviaScreen
 import app.gamenative.ui.screen.library.components.LibraryCarouselPane
 import app.gamenative.ui.screen.library.components.LibraryDetailPane
 import app.gamenative.ui.screen.library.components.LibraryListPane
@@ -443,8 +447,10 @@ private fun LibraryScreenContent(
     // DualDeck: share the library with the second screen and take its open/play requests.
     DualScreenLibraryHost(
         items = state.appInfoList,
+        totalCount = state.totalAppsInFilter,
         canLoadMore = state.currentPaginationPage < state.lastPaginationPage,
         selectedAppId = selectedAppId,
+        busy = state.isOptionsPanelOpen || isSystemMenuOpen || state.isSearching,
         onOpen = { item ->
             if (item == null) {
                 selectedAppId = null
@@ -457,7 +463,16 @@ private fun LibraryScreenContent(
         },
         onPlay = { item -> onClickPlay(item.appId, false) },
         onLoadMore = { onPageChange(1) },
+        onSettings = { onNavigateRoute(PluviaScreen.Settings.route) },
+        onDownloads = onDownloadsClick,
+        onSearch = { onIsSearching(true) },
+        onFilters = { onOptionsPanelToggle(true) },
+        onSystemMenu = { isSystemMenuOpen = true },
     )
+    val dualScreenShown by DualScreenLibrary.secondScreenShown.collectAsState()
+    val dualClassicView by DualScreenLibrary.classicView.collectAsState()
+    // 3DS-style: the top screen shows the highlighted game while the bottom screen shows the grid.
+    val dualHome = dualScreenShown && !dualClassicView && !state.isSearching
     val favorites by FavoritesManager.favorites.collectAsStateWithLifecycle()
     val favoritesLoaded by FavoritesManager.loaded.collectAsStateWithLifecycle()
     val filterFabExpanded by remember(currentPaneType, listState, carouselListState) {
@@ -982,7 +997,8 @@ private fun LibraryScreenContent(
     // Helper functions defined in composable scope to capture latest state on each recomposition.
     val canBootstrapContentFocus: () -> Boolean = {
         val now = SystemClock.uptimeMillis()
-        selectedAppId == null &&
+        !DualScreenLibrary.isHomeActive() &&
+            selectedAppId == null &&
             !isSystemMenuOpen &&
             !state.isOptionsPanelOpen &&
             !state.isSearching &&
@@ -1143,7 +1159,8 @@ private fun LibraryScreenContent(
                 // Handle gamepad buttons
                 if (keyEvent.nativeKeyEvent.action == KeyEvent.ACTION_DOWN) {
                     val keyCode = keyEvent.nativeKeyEvent.keyCode
-                    val canBootstrapContentFocus = selectedAppId == null &&
+                    val canBootstrapContentFocus = !DualScreenLibrary.isHomeActive() &&
+                        selectedAppId == null &&
                         !state.isOptionsPanelOpen &&
                         !isSystemMenuOpen &&
                         !state.isSearching &&
@@ -1295,6 +1312,9 @@ private fun LibraryScreenContent(
                         source = "hero",
                     )
                 }
+                if (dualHome) {
+                    DualScreenHero(Modifier.fillMaxSize())
+                } else {
                 // When on Steam/GOG/Epic/Amazon tab and not logged in, or LOCAL tab with no custom games, show splash
                 if (state.currentTab == LibraryTab.RECOMMENDED) {
                     if (recDisclosureShown) {
@@ -1434,6 +1454,7 @@ private fun LibraryScreenContent(
                             },
                         )
                     }
+                }
                 }
                 }
 
