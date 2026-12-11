@@ -54,6 +54,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -195,6 +196,19 @@ fun HomeDownloadsScreen(
             },
         )
     } else {
+        // DualDeck: with a second screen, the section buttons go on the bottom screen.
+        val dualScreenShown by app.gamenative.dualscreen.DualScreenLibrary.secondScreenShown.collectAsState()
+        if (dualScreenShown) {
+            app.gamenative.dualscreen.DualSectionsHost(
+                title = stringResource(R.string.downloads_section_title),
+                sections = sections.map {
+                    app.gamenative.dualscreen.DualSection(stringResource(it.titleResId), it.icon, PluviaTheme.colors.accentPurple)
+                },
+                selected = selectedSectionIndex,
+                onSelect = { selectedSectionIndex = it },
+                onBack = onBack,
+            )
+        }
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -230,7 +244,7 @@ fun HomeDownloadsScreen(
                     .padding(horizontal = 16.dp, vertical = if (isPortrait) 0.dp else 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                if (!isPortrait) {
+                if (!isPortrait && !dualScreenShown) {
                     DownloadsSidebar(
                         sections = sections,
                         selectedSection = selectedSection,

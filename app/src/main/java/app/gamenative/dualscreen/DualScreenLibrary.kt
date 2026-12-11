@@ -367,8 +367,8 @@ private class LibraryPresentation(
     }
 }
 
-private val Background = Color(0xFF0B0D13)
-private val Surface = Color(0xFF151923)
+private val Background = Color(0xFF000000)
+private val Surface = Color(0xFF111318)
 private val Border = Color(0xFF2B3140)
 private val Accent = Color(0xFF6C63F0)
 private val TextPrimary = Color(0xFFF2F4F6)
@@ -382,9 +382,9 @@ private val HeroBackground = Color(0xFF000000)
 @Composable
 private fun DualScreenPane(onBack: () -> Unit) {
     val libraryVisible by DualScreenLibrary.libraryVisible.collectAsState()
-    val custom = DualBottom.content.value
+    val custom by DualBottom.content.collectAsState()
     when {
-        custom != null -> custom()
+        custom != null -> custom!!()
         libraryVisible -> DualScreenLibraryPane()
         else -> AwayPane(onBack)
     }

@@ -44,7 +44,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
@@ -61,12 +60,14 @@ import androidx.compose.ui.unit.sp
 import app.gamenative.PluviaApp
 import app.gamenative.R
 import app.gamenative.events.AndroidEvent
+import kotlinx.coroutines.flow.MutableStateFlow
 
 /** DualDeck's colors, shared by every dual-screen surface. */
 internal object DualColors {
-    val Background = Color(0xFF0B0D13)
-    val Surface = Color(0xFF151923)
-    val SurfaceRaised = Color(0xFF1C2130)
+    // OLED: true black, so unlit pixels stay off.
+    val Background = Color(0xFF000000)
+    val Surface = Color(0xFF111318)
+    val SurfaceRaised = Color(0xFF1A1D26)
     val Border = Color(0xFF2B3140)
     val Accent = Color(0xFF6C63F0)
     val TextPrimary = Color(0xFFF2F4F6)
@@ -79,7 +80,9 @@ internal object DualColors {
  * from the library, a way back to it).
  */
 object DualBottom {
-    internal val content = mutableStateOf<(@Composable () -> Unit)?>(null)
+    // A StateFlow, not Compose state: the bottom screen is a separate window, and flows reach it
+    // right away (snapshot writes from the top screen only showed up on its next redraw).
+    internal val content = MutableStateFlow<(@Composable () -> Unit)?>(null)
 
     /** True while a second screen is up to show it. */
     fun isShown(): Boolean = DualScreenLibrary.secondScreenShown.value

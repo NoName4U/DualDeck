@@ -27,14 +27,14 @@ val pluviaSeedColor = Color(0x284561FF)
  */
 
 // Brand
-val PluviaPrimary = Color(0xFFA21CAF)
+val PluviaPrimary = Color(0xFF6C63F0) // DualDeck violet
 val PluviaSeed = Color(0x284561FF)
 
 // Backgrounds
-val PluviaBackground = Color(0xFF09090B)
+val PluviaBackground = Color(0xFF000000) // OLED black
 val PluviaSurface = Color(0xFF12121A)
 val PluviaSurfaceElevated = Color(0xFF1A1A24)
-val PluviaCard = Color(0xFF09090B)
+val PluviaCard = Color(0xFF000000)
 
 // Foregrounds
 val PluviaForeground = Color(0xFFFAFAFA)
