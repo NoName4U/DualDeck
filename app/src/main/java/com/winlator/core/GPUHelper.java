@@ -2,6 +2,7 @@ package com.winlator.core;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.Build;
 import androidx.collection.ArrayMap;
 import android.util.Log;
 import java.util.Locale;
@@ -31,7 +32,21 @@ public abstract class GPUHelper {
 
     // start the work immediately; runs exactly once
     private static final CompletableFuture<Integer> apiVersionFuture =
-            CompletableFuture.supplyAsync(GPUHelper::vkGetApiVersion, io);
+            CompletableFuture.supplyAsync(
+                    () -> isEmulator() ? VK_API_VERSION_1_3 : vkGetApiVersion(), io);
+
+    /**
+     * DualDeck: true on the Android Studio emulator. Its Vulkan driver, reached
+     * through ARM translation, reports a GPU but returns a null handle, and the
+     * prebuilt native probe crashes on it. Callers skip native Vulkan probing
+     * there so the app can open for UI testing.
+     */
+    public static boolean isEmulator() {
+        String hw = Build.HARDWARE == null ? "" : Build.HARDWARE;
+        String product = Build.PRODUCT == null ? "" : Build.PRODUCT;
+        return hw.equals("ranchu") || hw.equals("goldfish")
+                || product.startsWith("sdk_gphone") || product.startsWith("sdk_google");
+    }
 
     // Note: Removed @CriticalNative to allow proper JNI error handling and logging
     // in the native implementation. Performance is not impacted since this is

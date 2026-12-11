@@ -739,6 +739,8 @@ fun ContainerConfigDialog(
                     "VK_KHR_maintenance1",
                     "VK_KHR_timeline_semaphore",
                 )
+            } else if (GPUHelper.isEmulator()) {
+                emptyList()
             } else {
                 GPUHelper.vkGetDeviceExtensions().toList()
             }

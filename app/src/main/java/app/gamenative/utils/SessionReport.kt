@@ -121,7 +121,7 @@ object DeviceInfo {
         GPUInformation.getRenderer(context)?.takeIf { it.isNotBlank() }?.let { put("gpu_name", it) }
         GPUInformation.getVendor(context)?.takeIf { it.isNotBlank() }?.let { put("gpu_vendor", it) }
         GPUInformation.getVersion(context)?.takeIf { it.isNotBlank() }?.let { put("gpu_driver_version", it) }
-        runCatching { GPUHelper.vkGetApiVersion() }.getOrNull()?.let { api ->
+        if (!GPUHelper.isEmulator()) runCatching { GPUHelper.vkGetApiVersion() }.getOrNull()?.let { api ->
             put("vulkan_api_version", "${GPUHelper.vkVersionMajor(api)}.${GPUHelper.vkVersionMinor(api)}.${api and 0xFFF}")
         }
     }
