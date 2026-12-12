@@ -150,10 +150,16 @@ fun DualOptionsHost(
         val down = event.action == KeyEvent.ACTION_DOWN
         val first = down && event.repeatCount == 0
         when (event.keyCode) {
-            KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_UP ->
-                if (down) focus.intValue = (focus.intValue - 1).coerceAtLeast(0)
-            KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_DOWN ->
-                if (down) focus.intValue = (focus.intValue + 1).coerceAtMost(maxOf(0, all.size - 1))
+            KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_UP -> if (down) {
+                val next = (focus.intValue - 1).coerceAtLeast(0)
+                if (next != focus.intValue) DualSounds.nav()
+                focus.intValue = next
+            }
+            KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_DOWN -> if (down) {
+                val next = (focus.intValue + 1).coerceAtMost(maxOf(0, all.size - 1))
+                if (next != focus.intValue) DualSounds.nav()
+                focus.intValue = next
+            }
             KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER ->
                 if (first) all.getOrNull(focus.intValue)?.onClick?.invoke()
             KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_BACK ->
@@ -292,8 +298,8 @@ fun DualSectionsHost(
             return@DualKeyHandler event.keyCode == KeyEvent.KEYCODE_BUTTON_L1 || event.keyCode == KeyEvent.KEYCODE_BUTTON_R1
         }
         when (event.keyCode) {
-            KeyEvent.KEYCODE_BUTTON_L1 -> onSelect((selected - 1 + count) % count)
-            KeyEvent.KEYCODE_BUTTON_R1 -> onSelect((selected + 1) % count)
+            KeyEvent.KEYCODE_BUTTON_L1 -> { DualSounds.nav(); onSelect((selected - 1 + count) % count) }
+            KeyEvent.KEYCODE_BUTTON_R1 -> { DualSounds.nav(); onSelect((selected + 1) % count) }
             else -> return@DualKeyHandler false
         }
         true
@@ -328,7 +334,10 @@ private fun DualSectionsPane(
             modifier = Modifier.fillMaxWidth().weight(1f),
         ) {
             itemsIndexed(sections) { index, section ->
-                SectionTile(section, selected = index == selected) { onSelect(index) }
+                SectionTile(section, selected = index == selected) {
+                    if (index != selected) DualSounds.nav()
+                    onSelect(index)
+                }
             }
         }
         CloseBar(stringResource(R.string.dualdeck_close), onBack)

@@ -369,6 +369,7 @@ class MainActivity : ComponentActivity() {
                     // DualDeck's menu music waits for the intro to finish.
                     androidx.compose.runtime.SideEffect {
                         app.gamenative.dualscreen.DualMenuMusic.init(this@MainActivity)
+                        app.gamenative.dualscreen.DualSounds.init(this@MainActivity)
                         app.gamenative.dualscreen.DualMenuMusic.setIntroPlaying(showIntro)
                     }
                     PluviaMain()

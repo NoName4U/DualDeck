@@ -87,6 +87,7 @@ internal fun DualScreenLibraryPane() {
     val gridSize by DualScreenLibrary.gridSize.collectAsState()
     val classic by DualScreenLibrary.classicView.collectAsState()
     val canLoadMore by DualScreenLibrary.canLoadMore.collectAsState()
+    val installedOnly by DualScreenLibrary.installedOnly.collectAsState()
     val games = DualScreenLibrary.games(items)
     val opened = games.firstOrNull { it.appId == openedAppId }
     val gridState = rememberLazyGridState()
@@ -122,21 +123,27 @@ internal fun DualScreenLibraryPane() {
 
     Box(Modifier.fillMaxSize().dualStripes(palette)) {
         Column(Modifier.fillMaxSize()) {
-            HomeToolbar(
-                position = focusedIndex + 1,
-                count = maxOf(totalCount, games.size),
-                gridSize = gridSize,
-                onSun = { popup = true },
-            )
+            HomeToolbar(gridSize = gridSize, installedOnly = installedOnly, onSun = { popup = true })
             if (games.isEmpty()) {
-                Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                Column(
+                    Modifier.fillMaxWidth().weight(1f).padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically),
+                ) {
                     Text(
-                        stringResource(R.string.dualdeck_library_empty),
+                        stringResource(if (installedOnly) R.string.dualdeck_none_installed else R.string.dualdeck_library_empty),
                         color = palette.muted,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center,
                     )
+                    if (installedOnly) {
+                        GlossyButton(
+                            stringResource(R.string.dualdeck_show_all_games),
+                            Modifier.width(260.dp),
+                            color = DualAccents.Blue,
+                        ) { DualScreenLibrary.actions.onToggleInstalled() }
+                    }
                 }
             } else {
                 ChicletGrid(
@@ -147,10 +154,15 @@ internal fun DualScreenLibraryPane() {
                     openedAppId = openedAppId,
                     classic = classic,
                     showEmptySlots = !canLoadMore,
+                    showAllGamesTile = installedOnly && !canLoadMore,
                     modifier = Modifier.fillMaxWidth().weight(1f),
                 )
             }
-            HomeBottomBar(opened ?: games.getOrNull(focusedIndex), isOpen = opened != null)
+            HomeBottomBar(
+                opened ?: games.getOrNull(focusedIndex),
+                isOpen = opened != null,
+                position = stringResource(R.string.dualdeck_position, focusedIndex + 1, maxOf(totalCount, games.size)),
+            )
         }
         if (popup) ThemePopup(onClose = { popup = false })
     }
@@ -161,7 +173,7 @@ internal fun DualScreenLibraryPane() {
 // ---------------------------------------------------------------------------------------------
 
 @Composable
-private fun HomeToolbar(position: Int, count: Int, gridSize: DualGridSize, onSun: () -> Unit) {
+private fun HomeToolbar(gridSize: DualGridSize, installedOnly: Boolean, onSun: () -> Unit) {
     val palette = LocalDualPalette.current
     val context = LocalContext.current
     val actions = DualScreenLibrary.actions
@@ -192,15 +204,14 @@ private fun HomeToolbar(position: Int, count: Int, gridSize: DualGridSize, onSun
             if (gridSize.ordinal == sizes.size - 1) DualAccents.Green else palette.muted,
             R.string.dualdeck_grid_more,
         ) { if (gridSize.ordinal < sizes.size - 1) DualScreenLibrary.setGridSize(context, sizes[gridSize.ordinal + 1]) }
-        Text(
-            stringResource(R.string.dualdeck_position, position, count),
-            color = palette.muted,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center,
-            maxLines = 1,
-            modifier = Modifier.weight(1f),
-        )
+        // Installed (the default) or every game: always in sight, and X on the controller.
+        Box(Modifier.weight(1f).padding(horizontal = 4.dp)) {
+            Segmented(
+                listOf(stringResource(R.string.dualdeck_installed_short), stringResource(R.string.dualdeck_all_games)),
+                selected = if (installedOnly) 0 else 1,
+                height = 38.dp,
+            ) { if ((it == 0) != installedOnly) DualScreenLibrary.actions.onToggleInstalled() }
+        }
         ToolIcon(Icons.Filled.Search, DualAccents.Orange, R.string.dualdeck_search) { actions.onSearch() }
         ToolIcon(Icons.Filled.Download, DualAccents.DownloadGreen, R.string.dualdeck_downloads) { actions.onDownloads() }
         ToolIcon(Icons.Filled.Tune, DualAccents.FilterBlue, R.string.dualdeck_filters) { actions.onFilters() }
@@ -235,16 +246,19 @@ private fun ChicletGrid(
     openedAppId: String?,
     classic: Boolean,
     showEmptySlots: Boolean,
+    showAllGamesTile: Boolean,
     modifier: Modifier,
 ) {
     val columns = gridSize.columns
     val rows = gridSize.rows
     val blink = rememberBlink()
     // Like the 3DS, fill the screen and the last row with empty slots.
+    // After the installed games, a tile that shows every game.
+    val shown = games.size + if (showAllGamesTile) 1 else 0
     val slots = if (showEmptySlots) {
-        maxOf(gridSize.pageSize, (games.size + columns - 1) / columns * columns)
+        maxOf(gridSize.pageSize, (shown + columns - 1) / columns * columns)
     } else {
-        games.size
+        shown
     }
     BoxWithConstraints(modifier.padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp)) {
         val scrollbar = 14.dp
@@ -265,7 +279,9 @@ private fun ChicletGrid(
                 ) {
                     items(slots, key = { games.getOrNull(it)?.appId ?: "empty-$it" }) { index ->
                         val game = games.getOrNull(index)
-                        if (game == null) {
+                        if (game == null && showAllGamesTile && index == games.size) {
+                            AllGamesTile(tile)
+                        } else if (game == null) {
                             EmptySlot(tile)
                         } else {
                             ChicletTile(
@@ -277,6 +293,7 @@ private fun ChicletGrid(
                                 onClick = {
                                     val alreadyHighlighted = index == DualScreenLibrary.focusedIndex.value
                                     DualScreenLibrary.focusedIndex.value = index
+                                    if (!alreadyHighlighted) DualSounds.nav()
                                     when {
                                         game.appId == openedAppId && game.isInstalled -> DualScreenLibrary.actions.onPlay(game)
                                         // In classic view, or on a second tap, open the game's page.
@@ -403,6 +420,41 @@ private fun ChicletTile(
     }
 }
 
+/** The tile after the installed games: shows every game, installed or not. */
+@Composable
+private fun AllGamesTile(size: Dp) {
+    val palette = LocalDualPalette.current
+    Box(Modifier.size(size).clickable { DualScreenLibrary.actions.onToggleInstalled() }, contentAlignment = Alignment.Center) {
+        Column(
+            Modifier
+                .size(size * 0.9f)
+                .chiclet(palette, RoundedCornerShape(size * 0.2f))
+                .padding(size * 0.06f),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(size * 0.04f, Alignment.CenterVertically),
+        ) {
+            Box(
+                Modifier
+                    .size(size * 0.34f)
+                    .clip(CircleShape)
+                    .background(Brush.verticalGradient(listOf(DualAccents.BlueLight, DualAccents.Blue)))
+                    .gloss(0.7f),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Filled.GridView, contentDescription = null, tint = Color.White, modifier = Modifier.size(size * 0.2f))
+            }
+            Text(
+                stringResource(R.string.dualdeck_all_games),
+                color = palette.text,
+                fontSize = (size.value * 0.12f).coerceIn(10f, 16f).sp,
+                fontWeight = FontWeight.ExtraBold,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+            )
+        }
+    }
+}
+
 @Composable
 private fun EmptySlot(size: Dp) {
     val palette = LocalDualPalette.current
@@ -423,7 +475,7 @@ private fun EmptySlot(size: Dp) {
 
 /** "Details | Play": the highlighted game's page, and playing it. */
 @Composable
-private fun HomeBottomBar(game: LibraryItem?, isOpen: Boolean) {
+private fun HomeBottomBar(game: LibraryItem?, isOpen: Boolean, position: String) {
     val palette = LocalDualPalette.current
     Row(
         Modifier
@@ -443,16 +495,18 @@ private fun HomeBottomBar(game: LibraryItem?, isOpen: Boolean) {
                 game?.let { DualScreenLibrary.openRequests.tryEmit(it) }
             }
         }
-        Text(
-            game?.name.orEmpty(),
-            color = palette.text,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.ExtraBold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.weight(1f),
-        )
+        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                game?.name.orEmpty(),
+                color = palette.text,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.ExtraBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+            )
+            Text(position, color = palette.muted, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        }
         when {
             game == null -> Spacer(Modifier.width(150.dp))
             game.isInstalled -> GlossyButton(
@@ -488,6 +542,7 @@ private fun ThemePopup(onClose: () -> Unit) {
     val classic by DualScreenLibrary.classicView.collectAsState()
     val gridSize by DualScreenLibrary.gridSize.collectAsState()
     val music by DualMenuMusic.enabled.collectAsState()
+    val sounds by DualSounds.enabled.collectAsState()
     Box(
         Modifier
             .fillMaxSize()
@@ -515,6 +570,13 @@ private fun ThemePopup(onClose: () -> Unit) {
                     listOf(stringResource(R.string.dualdeck_top_dual), stringResource(R.string.dualdeck_top_classic)),
                     selected = if (classic) 1 else 0,
                 ) { DualScreenLibrary.setClassicView(context, it == 1) }
+            }
+            DottedDivider()
+            PopupRow(stringResource(R.string.dualdeck_sounds)) {
+                Segmented(
+                    listOf(stringResource(R.string.dualdeck_off), stringResource(R.string.dualdeck_on)),
+                    selected = if (sounds) 1 else 0,
+                ) { DualSounds.setEnabled(context, it == 1) }
             }
             DottedDivider()
             PopupRow(stringResource(R.string.dualdeck_music)) {
@@ -557,13 +619,13 @@ private fun PopupRow(label: String, content: @Composable () -> Unit) {
 
 /** A 3DS-style segmented switch: the chosen part lights up green. */
 @Composable
-internal fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
+internal fun Segmented(options: List<String>, selected: Int, height: Dp = 42.dp, onSelect: (Int) -> Unit) {
     val palette = LocalDualPalette.current
     val shape = RoundedCornerShape(50)
     Row(
         Modifier
             .fillMaxWidth()
-            .height(42.dp)
+            .height(height)
             .clip(shape)
             .background(palette.inset)
             .border(1.dp, palette.insetBorder, shape)

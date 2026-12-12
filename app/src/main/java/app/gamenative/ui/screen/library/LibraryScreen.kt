@@ -472,6 +472,8 @@ private fun LibraryScreenContent(
         tabLabel = stringResource(state.currentTab.labelResId),
         onPreviousTab = onPreviousTab,
         onNextTab = onNextTab,
+        installedOnly = state.appInfoSortType.contains(AppFilter.INSTALLED),
+        onToggleInstalled = { onFilterChanged(AppFilter.INSTALLED) },
     )
     val dualScreenShown by DualScreenLibrary.secondScreenShown.collectAsState()
     val dualClassicView by DualScreenLibrary.classicView.collectAsState()

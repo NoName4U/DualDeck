@@ -171,6 +171,9 @@ object DualScreenLibrary {
     /** True while the bottom screen shows the library. */
     val secondScreenShown = MutableStateFlow(false)
 
+    /** True while the library shows installed games only (the default). */
+    val installedOnly = MutableStateFlow(true)
+
     /** Name of the library tab shown, such as "Steam". */
     val tabLabel = MutableStateFlow("")
 
@@ -256,6 +259,7 @@ object DualScreenLibrary {
             // Down onto a short last row: its last game.
             dy > 0 && (i / columns + 1) * columns < count -> focusedIndex.value = count - 1
         }
+        if (focusedIndex.value != i) DualSounds.nav()
         maybeLoadMore()
     }
 
@@ -266,6 +270,7 @@ object DualScreenLibrary {
         val size = gridSize.value
         val i = focusedIndex.value.coerceIn(0, count - 1)
         focusedIndex.value = (i + delta * size.pageSize).coerceIn(i % size.columns, count - 1)
+        if (focusedIndex.value != i) DualSounds.nav()
         maybeLoadMore()
     }
 
@@ -289,6 +294,7 @@ internal class DualScreenActions(
     val onSystemMenu: () -> Unit = {},
     val onPreviousTab: () -> Unit = {},
     val onNextTab: () -> Unit = {},
+    val onToggleInstalled: () -> Unit = {},
 )
 
 /** Shows [DualScreenLibraryPane] on the first presentation display that isn't the activity's own. */
@@ -442,6 +448,8 @@ fun DualScreenLibraryHost(
     tabLabel: String,
     onPreviousTab: () -> Unit,
     onNextTab: () -> Unit,
+    installedOnly: Boolean = false,
+    onToggleInstalled: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val imageLoader = LocalCoilImageLoader.current
@@ -449,6 +457,7 @@ fun DualScreenLibraryHost(
     val currentActions by rememberUpdatedState(
         DualScreenActions(
             onPlay, onLoadMore, onSettings, onDownloads, onSearch, onFilters, onSystemMenu, onPreviousTab, onNextTab,
+            onToggleInstalled,
         ),
     )
 
@@ -460,6 +469,7 @@ fun DualScreenLibraryHost(
         DualScreenLibrary.openedAppId.value = selectedAppId
         DualScreenLibrary.libraryBusy.value = busy
         DualScreenLibrary.tabLabel.value = tabLabel
+        DualScreenLibrary.installedOnly.value = installedOnly
         DualScreenLibrary.actions = currentActions
         // A new tab, filter or sort starts at the first game; more pages keep the highlight.
         val games = DualScreenLibrary.games()
@@ -507,6 +517,7 @@ fun DualScreenPresenter(enabled: Boolean) {
     val imageLoader = LocalCoilImageLoader.current
     DisposableEffect(context, imageLoader, enabled) {
         DualScreenLibrary.loadPrefs(context)
+        DualSounds.init(context)
         val activity = context.findComponentActivity()
         val controller = if (enabled && activity != null && imageLoader != null) {
             DualScreenLibraryController(activity, imageLoader).also { it.start() }
@@ -539,6 +550,7 @@ private fun handleKey(event: KeyEvent): Boolean {
         KeyEvent.KEYCODE_BUTTON_B,
         -> if (first) actions.onSystemMenu()
         KeyEvent.KEYCODE_BUTTON_Y -> if (first) actions.onSearch()
+        KeyEvent.KEYCODE_BUTTON_X -> if (first) actions.onToggleInstalled()
         else -> return false
     }
     return true

@@ -242,6 +242,14 @@ class LibraryViewModel @Inject constructor(
     }
 
     init {
+        // DualDeck: the library opens on installed games; "All games" is one tap away.
+        _state.update { s ->
+            if (s.appInfoSortType.contains(AppFilter.INSTALLED)) {
+                s
+            } else {
+                s.copy(appInfoSortType = EnumSet.copyOf(s.appInfoSortType).apply { add(AppFilter.INSTALLED) })
+            }
+        }
         // A source that never reports must not hold the first list back.
         viewModelScope.launch(Dispatchers.IO) {
             delay(1_500L)

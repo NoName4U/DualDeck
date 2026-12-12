@@ -55,7 +55,7 @@ object UiSoundCues {
 
     /** Non-reactive check for the composable hooks: with sounds off they compose nothing at all. */
     internal val hooksEnabled: Boolean
-        get() = SoundPackManager.settings.value.enabled
+        get() = SoundPackManager.settings.value.enabled || app.gamenative.dualscreen.DualSounds.enabled.value
 
     private fun now() = SystemClock.uptimeMillis()
 
@@ -103,11 +103,14 @@ object UiSoundCues {
      * input since start rather than input just before the move.
      */
     fun navigate() {
-        if (!active) return
+        if (gameRunning) return
+        val packSounds = SoundPackManager.settings.value.enabled
+        if (!packSounds && !app.gamenative.dualscreen.DualSounds.enabled.value) return
         val now = now()
         if (lastInputAt < foregroundAt) return
         if (now - lastCueAt < NAVIGATE_QUIET_MS) return
-        repeatable(UiSound.NAVIGATE)
+        // DualDeck's own tick, unless a sound pack's sounds are on.
+        if (packSounds) repeatable(UiSound.NAVIGATE) else app.gamenative.dualscreen.DualSounds.nav()
     }
 
     fun quiet() {
@@ -236,7 +239,8 @@ fun UiSoundLifecycle(gameRunning: Boolean) {
     }
 
     // The input listeners exist only while sounds are on, so with sounds off no key or motion event reaches this code.
-    val soundsOn = SoundPackManager.settings.collectAsState().value.enabled
+    val dualSounds = app.gamenative.dualscreen.DualSounds.enabled.collectAsState().value
+    val soundsOn = SoundPackManager.settings.collectAsState().value.enabled || dualSounds
     if (soundsOn) {
         DisposableEffect(Unit) {
             val onKey: (AndroidEvent.KeyEvent) -> Boolean = { androidEvent ->

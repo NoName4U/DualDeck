@@ -69,6 +69,7 @@ private fun HeroContent(modifier: Modifier) {
     val items by DualScreenLibrary.items.collectAsState()
     val focusedIndex by DualScreenLibrary.focusedIndex.collectAsState()
     val tabLabel by DualScreenLibrary.tabLabel.collectAsState()
+    val installedOnly by DualScreenLibrary.installedOnly.collectAsState()
     val playtimes by DualScreenLibrary.steamPlaytimes.collectAsState()
     val games = DualScreenLibrary.games(items)
     val game = games.getOrNull(focusedIndex)
@@ -77,7 +78,10 @@ private fun HeroContent(modifier: Modifier) {
         // Scale the mockup's 960×540 layout to the screen.
         val u = min(maxWidth / 960f, maxHeight / 540f)
         Column(Modifier.fillMaxSize()) {
-            DualStatusBar(tabLabel, u)
+            DualStatusBar(
+                if (installedOnly) "$tabLabel · ${stringResource(R.string.dualdeck_installed_short)}" else tabLabel,
+                u,
+            )
             Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                 if (game == null) {
                     Text(
