@@ -401,7 +401,6 @@ private fun DualScreenPane(onBack: () -> Unit) {
 private fun AwayPane(onBack: () -> Unit) {
     val palette = LocalDualPalette.current
     Box(Modifier.fillMaxSize().dualStripes(palette)) {
-        Bubbles()
         Column(
             Modifier.fillMaxSize().padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,

@@ -76,7 +76,6 @@ private fun HeroContent(modifier: Modifier) {
     BoxWithConstraints(modifier.fillMaxSize().dualStripes(palette)) {
         // Scale the mockup's 960×540 layout to the screen.
         val u = min(maxWidth / 960f, maxHeight / 540f)
-        Bubbles()
         Column(Modifier.fillMaxSize()) {
             DualStatusBar(tabLabel, u)
             Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {

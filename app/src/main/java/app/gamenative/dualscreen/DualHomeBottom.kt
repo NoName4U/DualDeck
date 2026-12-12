@@ -487,6 +487,7 @@ private fun ThemePopup(onClose: () -> Unit) {
     val theme by DualScreenLibrary.theme.collectAsState()
     val classic by DualScreenLibrary.classicView.collectAsState()
     val gridSize by DualScreenLibrary.gridSize.collectAsState()
+    val music by DualMenuMusic.enabled.collectAsState()
     Box(
         Modifier
             .fillMaxSize()
@@ -514,6 +515,13 @@ private fun ThemePopup(onClose: () -> Unit) {
                     listOf(stringResource(R.string.dualdeck_top_dual), stringResource(R.string.dualdeck_top_classic)),
                     selected = if (classic) 1 else 0,
                 ) { DualScreenLibrary.setClassicView(context, it == 1) }
+            }
+            DottedDivider()
+            PopupRow(stringResource(R.string.dualdeck_music)) {
+                Segmented(
+                    listOf(stringResource(R.string.dualdeck_off), stringResource(R.string.dualdeck_on)),
+                    selected = if (music) 1 else 0,
+                ) { DualMenuMusic.setEnabled(context, it == 1) }
             }
             DottedDivider()
             PopupRow(stringResource(R.string.dualdeck_tile_size)) {

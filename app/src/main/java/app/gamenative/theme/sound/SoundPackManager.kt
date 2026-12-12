@@ -155,12 +155,16 @@ object SoundPackManager {
     }
 
     /** Menu music runs only while the app's own UI is in the foreground. */
-    fun setUiForeground(foreground: Boolean) = MenuMusic.setForeground(foreground)
+    fun setUiForeground(foreground: Boolean) {
+        MenuMusic.setForeground(foreground)
+        app.gamenative.dualscreen.DualMenuMusic.setForeground(foreground)
+    }
 
     /** While a game is running nothing plays: no UI sounds, no music. */
     fun setGameRunning(running: Boolean) {
         UiSounds.setSuspended(running)
         MenuMusic.setGameRunning(running)
+        app.gamenative.dualscreen.DualMenuMusic.setGameRunning(running)
     }
 
     fun preview(sound: UiSound) = UiSounds.preview(sound)
@@ -222,6 +226,7 @@ object SoundPackManager {
             enabled = current.musicEnabled,
             volume = current.musicVolume,
         )
+        app.gamenative.dualscreen.DualMenuMusic.setPackMusic(current.musicEnabled && music != null)
     }
 
     private fun loadLocked() {

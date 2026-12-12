@@ -62,6 +62,9 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.sp
 import app.gamenative.R
 import java.text.SimpleDateFormat
@@ -173,7 +176,14 @@ fun DualThemeProvider(content: @Composable () -> Unit) {
     val palette = if (mode == DualThemeMode.CLASSIC) DualPalettes.Classic else DualPalettes.Oled
     CompositionLocalProvider(
         LocalDualPalette provides palette,
-        LocalTextStyle provides LocalTextStyle.current.copy(fontFamily = DualFont, color = palette.text),
+        // Center text on its line box: Nunito's tall ascent otherwise sits it low in pills and buttons.
+        LocalTextStyle provides LocalTextStyle.current.copy(
+            fontFamily = DualFont,
+            color = palette.text,
+            lineHeight = 1.15.em,
+            lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both),
+            platformStyle = PlatformTextStyle(includeFontPadding = false),
+        ),
         content = content,
     )
 }
@@ -255,43 +265,6 @@ internal fun rememberBlink(): Color {
         label = "blinkValue",
     )
     return androidx.compose.ui.graphics.lerp(DualAccents.Green, DualAccents.GreenLight, t)
-}
-
-/** Soap bubbles drifting up behind the menu. */
-@Composable
-internal fun Bubbles(modifier: Modifier = Modifier) {
-    val palette = LocalDualPalette.current
-    val t by rememberInfiniteTransition(label = "bubbles").animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(24_000, easing = LinearEasing)),
-        label = "bubbleDrift",
-    )
-    // x (fraction), start y (fraction), radius (fraction of height), speed.
-    val bubbles = remember {
-        listOf(
-            floatArrayOf(0.08f, 0.85f, 0.09f, 1f),
-            floatArrayOf(0.22f, 0.35f, 0.05f, 2f),
-            floatArrayOf(0.86f, 0.70f, 0.12f, 1f),
-            floatArrayOf(0.70f, 0.20f, 0.04f, 3f),
-            floatArrayOf(0.95f, 0.30f, 0.06f, 2f),
-            floatArrayOf(0.40f, 0.95f, 0.035f, 3f),
-        )
-    }
-    Canvas(modifier.fillMaxSize()) {
-        bubbles.forEach { (x, y0, r, speed) ->
-            val radius = r * size.height
-            val travel = size.height + radius * 4
-            val y = ((y0 * size.height - t * speed * travel) % travel + travel) % travel - radius * 2
-            val center = Offset(x * size.width, y)
-            drawCircle(palette.bubble, radius, center, style = Stroke(1.5.dp.toPx()))
-            drawCircle(
-                Color.White.copy(alpha = if (palette.isDark) 0.10f else 0.35f),
-                radius * 0.22f,
-                center + Offset(-radius * 0.4f, -radius * 0.4f),
-            )
-        }
-    }
 }
 
 // ---------------------------------------------------------------------------------------------

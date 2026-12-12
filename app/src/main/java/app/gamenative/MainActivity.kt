@@ -366,6 +366,11 @@ class MainActivity : ComponentActivity() {
             ) {
                 // DualDeck: the launch intro plays over the app while it loads underneath.
                 Box(Modifier.fillMaxSize()) {
+                    // DualDeck's menu music waits for the intro to finish.
+                    androidx.compose.runtime.SideEffect {
+                        app.gamenative.dualscreen.DualMenuMusic.init(this@MainActivity)
+                        app.gamenative.dualscreen.DualMenuMusic.setIntroPlaying(showIntro)
+                    }
                     PluviaMain()
                     if (showIntro) {
                         DualDeckIntro(onFinished = { showIntro = false })

@@ -3782,6 +3782,9 @@
     <string name="dualdeck_ok">OK</string>
     <string name="dualdeck_close">Close</string>
     <string name="dualdeck_tile_size">Tile size</string>
+    <string name="dualdeck_music">Music</string>
+    <string name="dualdeck_on">On</string>
+    <string name="dualdeck_off">Off</string>
     <string name="dualdeck_library_empty">No games here yet.\nPick a tab or sign in on the top screen.</string>
     <plurals name="dualdeck_library_count">
         <item quantity="one">%d game</item>
