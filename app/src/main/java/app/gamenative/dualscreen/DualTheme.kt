@@ -96,6 +96,8 @@ internal class DualPalette(
     val insetBorder: Color,
     val dots: Color,
     val emptySlot: Color,
+    /** Toolbar and control icons: silver on black, violet on cream. */
+    val icon: Color,
 )
 
 internal object DualPalettes {
@@ -119,6 +121,7 @@ internal object DualPalettes {
         insetBorder = Color(0xFF2A2C33),
         dots = Color(0xFF3A3D46),
         emptySlot = Color(0xFF0C0D10),
+        icon = Color(0xFFE3E7EE),
     )
 
     val Classic = DualPalette(
@@ -141,21 +144,23 @@ internal object DualPalettes {
         insetBorder = Color(0xFFD8D4C4),
         dots = Color(0xFFC9C5B4),
         emptySlot = Color(0xFFE9E6D8),
+        icon = Color(0xFF5243E0),
     )
 }
 
-/** Fixed accents, shared by both looks. */
+/** Accents, taken from the DualDeck logo: its violet gradient and its silver. */
 internal object DualAccents {
-    val Green = Color(0xFF41C95B)
-    val GreenLight = Color(0xFF7BE38F)
-    val PlayGreen = Color(0xFF2FA84F)
-    val Blue = Color(0xFF2C9BE0)
-    val BlueLight = Color(0xFF6CCBFF)
-    val Orange = Color(0xFFF0A53A)
-    val DownloadGreen = Color(0xFF3FBF6A)
-    val FilterBlue = Color(0xFF2F9FE0)
-    val Wrench = Color(0xFF8D93A0)
-    val Sun = Color(0xFFF5C542)
+    /** The logo's violet. */
+    val Accent = Color(0xFF6C63F0)
+    /** The top of the logo's gradient. */
+    val AccentLight = Color(0xFF8E8CFF)
+    /** The selection ring's bright beat. */
+    val AccentGlow = Color(0xFFB4B1FF)
+    /** The bottom of the logo's gradient. */
+    val AccentDeep = Color(0xFF5243E0)
+    /** The logo's silver. */
+    val Silver = Color(0xFFE3E7EE)
+    val SilverDark = Color(0xFFCFD6E2)
 }
 
 internal val DualFont = FontFamily(
@@ -264,7 +269,7 @@ internal fun rememberBlink(): Color {
         animationSpec = infiniteRepeatable(tween(650, easing = LinearEasing), RepeatMode.Reverse),
         label = "blinkValue",
     )
-    return androidx.compose.ui.graphics.lerp(DualAccents.Green, DualAccents.GreenLight, t)
+    return androidx.compose.ui.graphics.lerp(DualAccents.Accent, DualAccents.AccentGlow, t)
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -299,7 +304,7 @@ internal fun DualStatusBar(store: String, u: Dp, modifier: Modifier = Modifier) 
         SignalBars(online, u)
         Pill(
             if (online) "Online" else "Offline",
-            if (online) Brush.verticalGradient(listOf(DualAccents.BlueLight, DualAccents.Blue))
+            if (online) Brush.verticalGradient(listOf(DualAccents.AccentLight, DualAccents.Accent))
             else Brush.verticalGradient(listOf(Color(0xFF8D93A0), Color(0xFF5A5D66))),
             u,
         )
@@ -337,7 +342,7 @@ private fun SignalBars(online: Boolean, u: Dp) {
                     .width(u * 4)
                     .height(u * h)
                     .clip(RoundedCornerShape(u * 1))
-                    .background(if (online) DualAccents.Blue else palette.dots),
+                    .background(if (online) DualAccents.Accent else palette.dots),
             )
         }
     }
@@ -347,9 +352,9 @@ private fun SignalBars(online: Boolean, u: Dp) {
 private fun BatteryIcon(level: Int, charging: Boolean, u: Dp) {
     val palette = LocalDualPalette.current
     val fill = when {
-        charging -> DualAccents.Green
+        charging -> DualAccents.Silver
         level <= 15 -> Color(0xFFE5484D)
-        else -> DualAccents.Blue
+        else -> DualAccents.Accent
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
         BoxWithConstraints(

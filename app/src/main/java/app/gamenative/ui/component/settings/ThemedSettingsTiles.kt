@@ -57,6 +57,11 @@ fun SettingsTileScaffold(
     shadowElevation: Dp = SettingsTileDefaults.Elevation,
     action: @Composable (() -> Unit)? = null,
 ) {
+    // DualDeck: on two screens, settings are 3DS-style pill rows.
+    if (app.gamenative.dualscreen.LocalDualSettingsStyle.current) {
+        app.gamenative.dualscreen.DualSettingsRow(title, modifier, enabled, subtitle, icon, action)
+        return
+    }
     if (!hasThemedRowFocus) {
         LibrarySettingsTileScaffold(
             title = title,
@@ -168,7 +173,9 @@ fun SettingsSwitch(
         // the tile toggles as a whole (taps on the switch included); a switch with its own handler would be a second
         // focus target inside the tile, which takes focus without the tile's ring. without a handler the switch drops
         // its touch-target size, so it is kept here and the row height stays the same
-        if (switchStyle != null) {
+        if (app.gamenative.dualscreen.LocalDualSettingsStyle.current) {
+            app.gamenative.dualscreen.DualToggle(checked = state, enabled = enabled)
+        } else if (switchStyle != null) {
             ThemedSwitch(
                 checked = state,
                 onCheckedChange = null,
@@ -215,9 +222,14 @@ internal fun Modifier.settingsTileClickable(enabled: Boolean, onClick: () -> Uni
  */
 @Composable
 private fun Modifier.settingsTileRing(interactionSource: MutableInteractionSource): Modifier =
-    padding(horizontal = TileRingInset)
-        .focusRing(interactionSource, PluviaTheme.shape(8.dp), width = 2.dp)
-        .outsetHorizontal(TileRingInset)
+    // DualDeck's pill rows draw their own ring.
+    if (app.gamenative.dualscreen.LocalDualSettingsStyle.current) {
+        this
+    } else {
+        padding(horizontal = TileRingInset)
+            .focusRing(interactionSource, PluviaTheme.shape(8.dp), width = 2.dp)
+            .outsetHorizontal(TileRingInset)
+    }
 
 private fun Modifier.outsetHorizontal(outset: Dp): Modifier = layout { measurable, constraints ->
     val px = outset.roundToPx()

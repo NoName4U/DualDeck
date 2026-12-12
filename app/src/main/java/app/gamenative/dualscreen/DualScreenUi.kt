@@ -242,7 +242,7 @@ private fun OptionChip(option: DualOption, focused: Boolean) {
                     if (option.selected) {
                         Modifier
                             .clip(shape)
-                            .background(Brush.verticalGradient(listOf(DualAccents.GreenLight, DualAccents.Green, DualAccents.PlayGreen)))
+                            .background(Brush.verticalGradient(listOf(DualAccents.AccentLight, DualAccents.Accent, DualAccents.AccentDeep)))
                             .gloss(0.6f)
                     } else {
                         Modifier.chiclet(palette, shape)
@@ -370,7 +370,7 @@ private fun SectionTile(section: DualSection, selected: Boolean, onClick: () -> 
                 Modifier
                     .size(52.dp)
                     .clip(RoundedCornerShape(15.dp))
-                    .background(Brush.verticalGradient(listOf(section.tint.lighten(0.25f), section.tint, section.tint.darken(0.25f))))
+                    .background(Brush.verticalGradient(listOf(DualAccents.AccentLight, DualAccents.Accent, DualAccents.AccentDeep)))
                     .gloss(0.7f),
                 contentAlignment = Alignment.Center,
             ) {

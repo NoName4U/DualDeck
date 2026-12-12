@@ -14,7 +14,7 @@ import timber.log.Timber
  * when turned on, play instead.
  */
 object DualSounds {
-    private const val VOLUME = 0.7f
+    private const val VOLUME = 1f
     private const val MIN_GAP_MS = 45L
     private const val PREF_SOUNDS = "nav_sounds"
 
@@ -36,7 +36,7 @@ object DualSounds {
                 .setMaxStreams(3)
                 .setAudioAttributes(
                     AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                        .setUsage(AudioAttributes.USAGE_GAME)
                         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                         .build(),
                 )

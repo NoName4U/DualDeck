@@ -141,7 +141,7 @@ internal fun DualScreenLibraryPane() {
                         GlossyButton(
                             stringResource(R.string.dualdeck_show_all_games),
                             Modifier.width(260.dp),
-                            color = DualAccents.Blue,
+                            color = DualAccents.Accent,
                         ) { DualScreenLibrary.actions.onToggleInstalled() }
                     }
                 }
@@ -183,12 +183,12 @@ private fun HomeToolbar(gridSize: DualGridSize, installedOnly: Boolean, onSun: (
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        ToolIcon(Icons.Filled.WbSunny, DualAccents.Sun, R.string.dualdeck_theme, onClick = onSun)
+        ToolIcon(Icons.Filled.WbSunny, palette.icon, R.string.dualdeck_theme, onClick = onSun)
         Spacer(Modifier.width(4.dp))
         // 3DS-style zoom: fewer, bigger tiles or more, smaller ones.
         ToolIcon(
             Icons.Filled.CropSquare,
-            if (gridSize.ordinal == 0) DualAccents.Green else palette.muted,
+            if (gridSize.ordinal == 0) DualAccents.Accent else palette.muted,
             R.string.dualdeck_grid_fewer,
         ) { if (gridSize.ordinal > 0) DualScreenLibrary.setGridSize(context, sizes[gridSize.ordinal - 1]) }
         Text(
@@ -201,7 +201,7 @@ private fun HomeToolbar(gridSize: DualGridSize, installedOnly: Boolean, onSun: (
         )
         ToolIcon(
             Icons.Filled.GridView,
-            if (gridSize.ordinal == sizes.size - 1) DualAccents.Green else palette.muted,
+            if (gridSize.ordinal == sizes.size - 1) DualAccents.Accent else palette.muted,
             R.string.dualdeck_grid_more,
         ) { if (gridSize.ordinal < sizes.size - 1) DualScreenLibrary.setGridSize(context, sizes[gridSize.ordinal + 1]) }
         // Installed (the default) or every game: always in sight, and X on the controller.
@@ -212,10 +212,10 @@ private fun HomeToolbar(gridSize: DualGridSize, installedOnly: Boolean, onSun: (
                 height = 38.dp,
             ) { if ((it == 0) != installedOnly) DualScreenLibrary.actions.onToggleInstalled() }
         }
-        ToolIcon(Icons.Filled.Search, DualAccents.Orange, R.string.dualdeck_search) { actions.onSearch() }
-        ToolIcon(Icons.Filled.Download, DualAccents.DownloadGreen, R.string.dualdeck_downloads) { actions.onDownloads() }
-        ToolIcon(Icons.Filled.Tune, DualAccents.FilterBlue, R.string.dualdeck_filters) { actions.onFilters() }
-        ToolIcon(Icons.Filled.Build, DualAccents.Wrench, R.string.dualdeck_settings) { actions.onSettings() }
+        ToolIcon(Icons.Filled.Search, palette.icon, R.string.dualdeck_search) { actions.onSearch() }
+        ToolIcon(Icons.Filled.Download, palette.icon, R.string.dualdeck_downloads) { actions.onDownloads() }
+        ToolIcon(Icons.Filled.Tune, palette.icon, R.string.dualdeck_filters) { actions.onFilters() }
+        ToolIcon(Icons.Filled.Build, palette.icon, R.string.dualdeck_settings) { actions.onSettings() }
     }
 }
 
@@ -370,7 +370,7 @@ private fun ChicletTile(
             Box(
                 Modifier
                     .size(size)
-                    .border(3.5.dp, if (highlighted) ring else DualAccents.Green, RoundedCornerShape(size * 0.24f)),
+                    .border(3.5.dp, if (highlighted) ring else DualAccents.Accent, RoundedCornerShape(size * 0.24f)),
             )
         }
         Box(
@@ -412,7 +412,7 @@ private fun ChicletTile(
                         .padding(4.dp)
                         .size(10.dp)
                         .clip(CircleShape)
-                        .background(DualAccents.Green)
+                        .background(DualAccents.Accent)
                         .border(1.5.dp, Color.White.copy(alpha = 0.8f), CircleShape),
                 )
             }
@@ -437,7 +437,7 @@ private fun AllGamesTile(size: Dp) {
                 Modifier
                     .size(size * 0.34f)
                     .clip(CircleShape)
-                    .background(Brush.verticalGradient(listOf(DualAccents.BlueLight, DualAccents.Blue)))
+                    .background(Brush.verticalGradient(listOf(DualAccents.AccentLight, DualAccents.Accent)))
                     .gloss(0.7f),
                 contentAlignment = Alignment.Center,
             ) {
@@ -512,7 +512,7 @@ private fun HomeBottomBar(game: LibraryItem?, isOpen: Boolean, position: String)
             game.isInstalled -> GlossyButton(
                 stringResource(R.string.dualdeck_library_play),
                 Modifier.width(150.dp),
-                color = DualAccents.PlayGreen,
+                color = DualAccents.AccentDeep,
             ) { DualScreenLibrary.actions.onPlay(game) }
             isOpen -> Text(
                 stringResource(R.string.dualdeck_library_install_on_top),
@@ -522,7 +522,7 @@ private fun HomeBottomBar(game: LibraryItem?, isOpen: Boolean, position: String)
                 textAlign = TextAlign.Center,
                 modifier = Modifier.width(150.dp),
             )
-            else -> GlossyButton(stringResource(R.string.dualdeck_open), Modifier.width(150.dp), color = DualAccents.Blue) {
+            else -> GlossyButton(stringResource(R.string.dualdeck_open), Modifier.width(150.dp), color = DualAccents.Accent) {
                 DualScreenLibrary.openRequests.tryEmit(game)
             }
         }
@@ -595,7 +595,7 @@ private fun ThemePopup(onClose: () -> Unit) {
             GlossyButton(
                 stringResource(R.string.dualdeck_ok),
                 Modifier.align(Alignment.CenterHorizontally).width(180.dp),
-                color = DualAccents.PlayGreen,
+                color = DualAccents.AccentDeep,
                 onClick = onClose,
             )
         }
@@ -641,7 +641,7 @@ internal fun Segmented(options: List<String>, selected: Int, height: Dp = 42.dp,
                     .then(
                         if (on) {
                             Modifier
-                                .background(Brush.verticalGradient(listOf(DualAccents.GreenLight, DualAccents.Green, DualAccents.PlayGreen)))
+                                .background(Brush.verticalGradient(listOf(DualAccents.AccentLight, DualAccents.Accent, DualAccents.AccentDeep)))
                                 .gloss(0.6f)
                         } else {
                             Modifier

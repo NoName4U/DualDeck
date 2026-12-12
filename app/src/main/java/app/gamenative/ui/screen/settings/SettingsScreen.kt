@@ -401,45 +401,22 @@ private fun DualSettings(
         onBack = onBack,
     )
 
-    Column(
-        Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+    app.gamenative.dualscreen.DualSettingsTop(
+        title = stringResource(page.titleRes),
+        icon = page.icon,
+        position = "${selected + 1} / ${pages.size}",
+        modifier = Modifier
             .statusBarsPadding()
             .displayCutoutPadding()
             .focusOnNavigationKey(rowsFocus, fallback = rowsFocus),
     ) {
-        // A slim header: the top screen is short, so the settings get the room.
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Box(
-                Modifier.size(32.dp).clip(RoundedCornerShape(9.dp)).background(page.tint.copy(alpha = 0.15f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(page.icon, contentDescription = null, tint = page.tint, modifier = Modifier.size(18.dp))
-            }
-            Text(
-                text = stringResource(page.titleRes),
-                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
-                color = Color.White,
-                modifier = Modifier.weight(1f),
-            )
-            Text(
-                text = "${selected + 1} / ${pages.size}",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
         key(selected) {
             Column(
                 Modifier
                     .fillMaxSize()
                     .focusRequester(rowsFocus)
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 12.dp),
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
             ) {
                 page.content()
                 Spacer(Modifier.height(24.dp))
