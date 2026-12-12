@@ -60,35 +60,8 @@ fun DualSettingsTop(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    DualThemeProvider {
+    DualMaterialTheme {
         val palette = LocalDualPalette.current
-        val base = MaterialTheme.typography
-        // Group headings and any stock text inside the page take the rounded font and the violet.
-        val typography = remember(base) {
-            fun TextStyle.rounded() = copy(fontFamily = DualFont)
-            Typography(
-                displayLarge = base.displayLarge.rounded(), displayMedium = base.displayMedium.rounded(),
-                displaySmall = base.displaySmall.rounded(), headlineLarge = base.headlineLarge.rounded(),
-                headlineMedium = base.headlineMedium.rounded(), headlineSmall = base.headlineSmall.rounded(),
-                titleLarge = base.titleLarge.rounded(), titleMedium = base.titleMedium.rounded(),
-                titleSmall = base.titleSmall.rounded(), bodyLarge = base.bodyLarge.rounded(),
-                bodyMedium = base.bodyMedium.rounded(), bodySmall = base.bodySmall.rounded(),
-                labelLarge = base.labelLarge.rounded(), labelMedium = base.labelMedium.rounded(),
-                labelSmall = base.labelSmall.rounded(),
-            )
-        }
-        MaterialTheme(
-            colorScheme = MaterialTheme.colorScheme.copy(
-                primary = DualAccents.AccentLight,
-                secondary = DualAccents.AccentLight,
-                tertiary = DualAccents.AccentLight,
-                background = palette.background,
-                surface = palette.background,
-                onSurface = palette.text,
-                onSurfaceVariant = palette.muted,
-            ),
-            typography = typography,
-        ) {
             Column(modifier.fillMaxSize().dualStripes(palette)) {
                 Row(
                     Modifier.fillMaxWidth().height(60.dp).glossyBar(palette).padding(horizontal = 20.dp),
@@ -118,7 +91,58 @@ fun DualSettingsTop(
                     content()
                 }
             }
+    }
+}
+
+/** True on the top screen's game page while two screens are up: it draws in the 3DS style. */
+val LocalDualPage = staticCompositionLocalOf { false }
+
+/**
+ * The 3DS look for stock Material content: the palette, the rounded font everywhere, and the
+ * logo's violet as the primary color.
+ */
+@Composable
+fun DualMaterialTheme(content: @Composable () -> Unit) {
+    DualThemeProvider {
+        val palette = LocalDualPalette.current
+        val base = MaterialTheme.typography
+        val typography = remember(base) {
+            fun TextStyle.rounded() = copy(fontFamily = DualFont)
+            Typography(
+                displayLarge = base.displayLarge.rounded(), displayMedium = base.displayMedium.rounded(),
+                displaySmall = base.displaySmall.rounded(), headlineLarge = base.headlineLarge.rounded(),
+                headlineMedium = base.headlineMedium.rounded(), headlineSmall = base.headlineSmall.rounded(),
+                titleLarge = base.titleLarge.rounded(), titleMedium = base.titleMedium.rounded(),
+                titleSmall = base.titleSmall.rounded(), bodyLarge = base.bodyLarge.rounded(),
+                bodyMedium = base.bodyMedium.rounded(), bodySmall = base.bodySmall.rounded(),
+                labelLarge = base.labelLarge.rounded(), labelMedium = base.labelMedium.rounded(),
+                labelSmall = base.labelSmall.rounded(),
+            )
         }
+        MaterialTheme(
+            colorScheme = MaterialTheme.colorScheme.copy(
+                primary = DualAccents.AccentLight,
+                onPrimary = Color.White,
+                primaryContainer = DualAccents.AccentDeep,
+                onPrimaryContainer = Color.White,
+                secondary = DualAccents.AccentLight,
+                tertiary = DualAccents.AccentLight,
+                background = palette.background,
+                onBackground = palette.text,
+                surface = palette.background,
+                onSurface = palette.text,
+                surfaceVariant = palette.tileMid,
+                onSurfaceVariant = palette.muted,
+                surfaceContainer = palette.tileMid,
+                surfaceContainerHigh = palette.tileMid,
+                surfaceContainerHighest = palette.tileTop,
+                surfaceContainerLow = palette.tileBottom,
+                outline = palette.tileBorder,
+                outlineVariant = palette.insetBorder,
+            ),
+            typography = typography,
+            content = content,
+        )
     }
 }
 

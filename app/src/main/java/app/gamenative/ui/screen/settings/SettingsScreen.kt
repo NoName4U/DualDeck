@@ -175,14 +175,6 @@ private fun SettingsScreenContent(
                     SettingsGroupEmulation()
                 }
 
-                SettingsSection(
-                    title = stringResource(R.string.gamenative_account_title),
-                    icon = Icons.Default.AccountCircle,
-                    iconTint = PluviaTheme.colors.accentPurple,
-                ) {
-                    SettingsGroupGameNativeAccount()
-                }
-
                 // Game launcher accounts section
                 SettingsSection(
                     title = stringResource(R.string.settings_accounts_title),
@@ -385,7 +377,6 @@ private fun DualSettings(
             )
         },
         SettingsPage(R.string.settings_accounts_title, Icons.Default.ManageAccounts, colors.accentCyan) { SettingsGroupAccounts() },
-        SettingsPage(R.string.gamenative_account_title, Icons.Default.AccountCircle, colors.accentPurple) { SettingsGroupGameNativeAccount() },
         SettingsPage(R.string.settings_info_title, Icons.Default.Info, colors.accentSuccess) { SettingsGroupInfo() },
         SettingsPage(R.string.settings_debug_title, Icons.Default.BugReport, colors.accentWarning) { SettingsGroupDebug() },
     )

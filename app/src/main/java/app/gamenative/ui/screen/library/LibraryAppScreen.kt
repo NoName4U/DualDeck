@@ -86,6 +86,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.border
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -170,6 +171,7 @@ import androidx.compose.ui.unit.dp
 import app.gamenative.NetworkMonitor
 import app.gamenative.PrefManager
 import app.gamenative.R
+import app.gamenative.dualscreen.dualPageBackground
 import app.gamenative.data.CommunityCompatibilitySummary
 import app.gamenative.data.LibraryItem
 import app.gamenative.data.StoreGameDetails
@@ -296,21 +298,50 @@ private fun PrimaryActionButton(
         else -> PluviaTheme.colors.statusAvailable
     }
     val gradient = PluviaTheme.accentGradientBrush.takeIf { !isDownloading }
-    val labelColor = if (gradient != null) MaterialTheme.colorScheme.onPrimary else Color.White
+    val labelColor = if (gradient != null && !app.gamenative.dualscreen.LocalDualPage.current) {
+        MaterialTheme.colorScheme.onPrimary
+    } else {
+        Color.White
+    }
 
+    val dualPage = app.gamenative.dualscreen.LocalDualPage.current
+    val dualRing = if (dualPage) app.gamenative.dualscreen.rememberBlink() else Color.Transparent
     Box(
         modifier = modifier
             .heightIn(min = 52.dp)
             .scale(scale)
-            .clip(PluviaTheme.shape(8.dp))
             .then(
-                if (gradient != null) {
+                if (dualPage && isFocused) {
+                    Modifier.border(3.dp, dualRing, RoundedCornerShape(50)).padding(4.dp)
+                } else if (dualPage) {
+                    Modifier.padding(4.dp)
+                } else {
+                    Modifier
+                },
+            )
+            .clip(if (dualPage) RoundedCornerShape(50) else PluviaTheme.shape(8.dp))
+            .then(
+                if (dualPage) {
+                    // 3DS-style glossy pill in the logo's violet.
+                    Modifier
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(
+                                    app.gamenative.dualscreen.DualAccents.AccentLight,
+                                    app.gamenative.dualscreen.DualAccents.Accent,
+                                    app.gamenative.dualscreen.DualAccents.AccentDeep,
+                                ),
+                            ),
+                            alpha = if (enabled) 1f else 0.5f,
+                        )
+                        .then(app.gamenative.dualscreen.glossModifier())
+                } else if (gradient != null) {
                     Modifier.slidingFill(gradient, PluviaTheme.fillSlideSec, alpha = if (enabled) 1f else 0.5f)
                 } else {
                     Modifier.background(if (enabled) buttonColor else buttonColor.copy(alpha = 0.5f))
                 },
             )
-            .focusRing(interactionSource, PluviaTheme.shape(8.dp), width = 2.dp)
+            .then(if (dualPage) Modifier else Modifier.focusRing(interactionSource, PluviaTheme.shape(8.dp), width = 2.dp))
             .focusRequester(focusRequester)
             .selectable(
                 selected = isFocused,
@@ -407,6 +438,23 @@ private fun ActionIconButton(
         label = "actionIconScale",
     )
 
+    val dualPage = app.gamenative.dualscreen.LocalDualPage.current
+    if (dualPage) {
+        app.gamenative.dualscreen.DualIconButton(
+            icon = icon,
+            contentDescription = contentDescription,
+            focused = isFocused,
+            modifier = modifier
+                .scale(scale)
+                .selectable(
+                    selected = isFocused,
+                    interactionSource = interactionSource,
+                    indication = null,
+                    onClick = onClick,
+                ),
+        )
+        return
+    }
     Box(
         modifier = modifier
             .scale(scale)
@@ -1000,6 +1048,69 @@ internal fun AppScreenContent(
     immersiveMode: ImmersiveModeUiState = ImmersiveModeUiState(),
     communityCompatibility: CommunityCompatibilityUiState = CommunityCompatibilityUiState(),
 ) {
+    // DualDeck: with two screens, the game page draws in the 3DS style.
+    val dualShown by app.gamenative.dualscreen.DualScreenLibrary.secondScreenShown.collectAsState()
+    if (dualShown) {
+        app.gamenative.dualscreen.DualMaterialTheme {
+            androidx.compose.runtime.CompositionLocalProvider(app.gamenative.dualscreen.LocalDualPage provides true) {
+                AppScreenContentInner(
+                    modifier = modifier,
+                    displayInfo = displayInfo,
+                    resetHeroOnFirstArtworkChange = resetHeroOnFirstArtworkChange,
+                    downloadDisplayDetails = downloadDisplayDetails,
+                    downloadInfo = downloadInfo,
+                    onDownloadInstallClick = onDownloadInstallClick,
+                    onPauseResumeClick = onPauseResumeClick,
+                    onDeleteDownloadClick = onDeleteDownloadClick,
+                    onUpdateClick = onUpdateClick,
+                    onBack = onBack,
+                    achievements = achievements,
+                    optionsMenu = optionsMenu,
+                    dialogOpen = dialogOpen,
+                    immersiveMode = immersiveMode,
+                    communityCompatibility = communityCompatibility,
+                )
+            }
+        }
+    } else {
+        AppScreenContentInner(
+        modifier = modifier,
+        displayInfo = displayInfo,
+        resetHeroOnFirstArtworkChange = resetHeroOnFirstArtworkChange,
+        downloadDisplayDetails = downloadDisplayDetails,
+        downloadInfo = downloadInfo,
+        onDownloadInstallClick = onDownloadInstallClick,
+        onPauseResumeClick = onPauseResumeClick,
+        onDeleteDownloadClick = onDeleteDownloadClick,
+        onUpdateClick = onUpdateClick,
+        onBack = onBack,
+        achievements = achievements,
+        optionsMenu = optionsMenu,
+        dialogOpen = dialogOpen,
+        immersiveMode = immersiveMode,
+        communityCompatibility = communityCompatibility,
+        )
+    }
+}
+
+@Composable
+private fun AppScreenContentInner(
+    modifier: Modifier = Modifier,
+    displayInfo: GameDisplayInfo,
+    resetHeroOnFirstArtworkChange: Boolean = false,
+    downloadDisplayDetails: DownloadDisplayDetails,
+    downloadInfo: app.gamenative.data.DownloadInfo? = null,
+    onDownloadInstallClick: () -> Unit,
+    onPauseResumeClick: () -> Unit,
+    onDeleteDownloadClick: () -> Unit,
+    onUpdateClick: () -> Unit,
+    onBack: () -> Unit = {},
+    achievements: List<Achievement>? = null,
+    optionsMenu: List<AppMenuOption>,
+    dialogOpen: Boolean = false,
+    immersiveMode: ImmersiveModeUiState = ImmersiveModeUiState(),
+    communityCompatibility: CommunityCompatibilityUiState = CommunityCompatibilityUiState(),
+) {
     // Unpacked so the body below is unchanged; bundling the params avoids a Compose VerifyError.
     val isInstalled = downloadDisplayDetails.isInstalled
     val isValidToDownload = downloadDisplayDetails.isValidToDownload
@@ -1251,9 +1362,267 @@ internal fun AppScreenContent(
         optionsMenuVisible = false
     }
 
+    val dualPage = app.gamenative.dualscreen.LocalDualPage.current
+    val heroPagerContent: @Composable () -> Unit = {
+        if (heroMedia.isNotEmpty()) {
+            HorizontalPager(
+                state = heroPagerState,
+                key = { heroMedia[it].url },
+                modifier = Modifier.fillMaxSize(),
+            ) { page ->
+                StoreMediaPage(
+                    item = heroMedia[page],
+                    gameName = displayInfo.name,
+                    videoFallback = videoFallback,
+                    active = fullscreenHeroPage == null &&
+                        heroPlaybackVisible &&
+                        page == heroPagerState.currentPage,
+                    fullscreen = false,
+                    autoplay = hasWifiOrEthernet,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+        } else {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        brush = Brush.verticalGradient(
+                            colors = listOf(
+                                MaterialTheme.colorScheme.primary,
+                                MaterialTheme.colorScheme.primaryContainer,
+                            ),
+                        ),
+                    ),
+            )
+        }
+    }
+    val heroActionBar: @Composable () -> Unit = {
+        // Integrated action bar - overlaid on hero
+        val isPortrait = LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(PluviaTheme.shape(12.dp))
+                .background(if (dualPage) Color.Transparent else Color.Black.copy(alpha = 0.5f))
+                .padding(if (dualPage) 0.dp else 12.dp),
+        ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .focusGroup(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            // Primary action button (left-aligned)
+            if (isDownloading || hasPartialDownload) {
+                PrimaryActionButton(
+                    text = if (isDownloading) {
+                        stringResource(R.string.pause_download)
+                    } else {
+                        stringResource(R.string.resume_download)
+                    },
+                    onClick = onPauseResumeClick,
+                    enabled = pauseResumeEnabled,
+                    isInstalled = false,
+                    isDownloading = isDownloading,
+                    downloadProgress = downloadProgress,
+                    focusRequester = playButtonFocusRequester,
+                    onProgressBarPositioned = { progressBarBounds = it },
+                )
+            } else {
+                val text = when {
+                    isInstalled -> stringResource(R.string.run_app)
+                    !hasInternet -> stringResource(R.string.library_need_internet)
+                    !hasWifiOrEthernet && PrefManager.downloadOnWifiOnly -> stringResource(R.string.library_wifi_only_enabled)
+                    else -> stringResource(R.string.install_app)
+                }
+                PrimaryActionButton(
+                    text = text,
+                    onClick = onDownloadInstallClick,
+                    enabled = buttonEnabled,
+                    isInstalled = isInstalled,
+                    focusRequester = playButtonFocusRequester,
+                )
+            }
+
+            // Download size / ETA text — inline only in landscape
+            if (isDownloading && !isPortrait) {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = 8.dp),
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    if (downloadSizeText.isNotEmpty()) {
+                        Text(
+                            text = downloadSizeText,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color.White.copy(alpha = 0.9f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    if (downloadTimeLeftText.isNotEmpty()) {
+                        Text(
+                            text = downloadTimeLeftText,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color.White.copy(alpha = 0.65f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            } else {
+                // the html5 offer sits in the bar in landscape; portrait has no room beside Play.
+                Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                    if (!isPortrait) downloadDisplayDetails.html5SwitchHint?.invoke(Modifier)
+                }
+            }
+
+            // Secondary action icons (right-aligned)
+            ActionIconButton(
+                icon = Icons.Default.Settings,
+                contentDescription = stringResource(R.string.options),
+                onClick = { optionsMenuVisible = true },
+            )
+
+            if (isInstalled || hasPartialDownload || hasLeftoverInstall) {
+                ActionIconButton(
+                    icon = Icons.Default.Delete,
+                    contentDescription = if (isInstalled || hasLeftoverInstall) stringResource(R.string.uninstall) else stringResource(R.string.delete_app),
+                    onClick = onDeleteDownloadClick,
+                )
+            }
+        }
+
+        if (isPortrait) {
+            downloadDisplayDetails.html5SwitchHint?.invoke(Modifier.fillMaxWidth().padding(top = 8.dp))
+        }
+
+        if (immersiveMode.isSupported && isInstalled) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 4.dp)
+                    .clickable { immersiveMode.onChange(!immersiveMode.isEnabled) },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Checkbox(
+                    checked = immersiveMode.isEnabled,
+                    onCheckedChange = immersiveMode.onChange,
+                    colors = CheckboxDefaults.colors(
+                        uncheckedColor = Color.White.copy(alpha = 0.7f),
+                    ),
+                )
+                Text(
+                    text = stringResource(R.string.launch_immersive_mode),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.White,
+                )
+            }
+            if (immersiveMode.isEnabled) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 24.dp)
+                        .clickable { immersiveMode.onVrChange(!immersiveMode.isVrEnabled) },
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Checkbox(
+                        checked = immersiveMode.isVrEnabled,
+                        onCheckedChange = immersiveMode.onVrChange,
+                        colors = CheckboxDefaults.colors(
+                            uncheckedColor = Color.White.copy(alpha = 0.7f),
+                        ),
+                    )
+                    Text(
+                        text = stringResource(R.string.xr_windows_vr_toggle),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color.White,
+                    )
+                }
+            }
+        }
+
+        if (isDownloading && isPortrait) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (downloadSizeText.isNotEmpty()) {
+                    Text(
+                        text = downloadSizeText,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.White.copy(alpha = 0.9f),
+                        maxLines = 1,
+                    )
+                }
+                if (downloadTimeLeftText.isNotEmpty()) {
+                    Text(
+                        text = downloadTimeLeftText,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color.White.copy(alpha = 0.65f),
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+
+        if (displayInfo.isLoadingPreferredCopy) {
+            Spacer(modifier = Modifier.height(10.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(14.dp),
+                    strokeWidth = 2.dp,
+                    color = Color.White.copy(alpha = 0.8f),
+                )
+                Text(
+                    text = stringResource(R.string.loading_preferred_copy),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.White.copy(alpha = 0.8f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        } else if (displayInfo.showChangePreferredCopy && displayInfo.onChangePreferredCopy != null) {
+            Spacer(modifier = Modifier.height(10.dp))
+            Column(modifier = Modifier.fillMaxWidth()) {
+                displayInfo.preferredCopyStatusText?.let { status ->
+                    Text(
+                        text = status,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.White.copy(alpha = 0.8f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                }
+                Text(
+                    text = stringResource(R.string.change_preferred_copy),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.clickable(
+                        role = Role.Button,
+                        onClick = displayInfo.onChangePreferredCopy,
+                    ),
+                )
+            }
+        }
+        }
+    }
+
     Box(
         modifier = modifier
             .fillMaxSize()
+            .then(if (dualPage) Modifier.dualPageBackground() else Modifier)
             .pointerInput(Unit) {
                 awaitPointerEventScope {
                     while (true) {
@@ -1283,6 +1652,25 @@ internal fun AppScreenContent(
                 .barBlurSource(LocalBarBlur.current, zIndex = 1f)
                 .verticalScroll(scrollState),
         ) {
+            if (dualPage) {
+                app.gamenative.dualscreen.DualGameHero(
+                    title = displayInfo.name,
+                    subtitle = remember(displayInfo.developer, displayInfo.releaseDate) { displayInfo.developerAndYear() },
+                    pageLabel = if (heroMedia.size > 1) {
+                        stringResource(R.string.library_store_media_page, heroPagerState.currentPage + 1, heroMedia.size)
+                    } else {
+                        null
+                    },
+                    onFullscreen = if (heroMedia.isNotEmpty()) {
+                        { fullscreenHeroPage = heroPagerState.currentPage }
+                    } else {
+                        null
+                    },
+                    media = { heroPagerContent() },
+                    actions = { heroActionBar() },
+                    modifier = Modifier.onSizeChanged { heroHeightPx = it.height },
+                )
+            } else {
             // Hero Section (Parallax)
             val heroLook = PluviaTheme.hero
             Box(
@@ -1301,38 +1689,7 @@ internal fun AppScreenContent(
                         }
                         .heroFade(heroLook?.fadeBottom),
                 ) {
-                    if (heroMedia.isNotEmpty()) {
-                        HorizontalPager(
-                            state = heroPagerState,
-                            key = { heroMedia[it].url },
-                            modifier = Modifier.fillMaxSize(),
-                        ) { page ->
-                            StoreMediaPage(
-                                item = heroMedia[page],
-                                gameName = displayInfo.name,
-                                videoFallback = videoFallback,
-                                active = fullscreenHeroPage == null &&
-                                    heroPlaybackVisible &&
-                                    page == heroPagerState.currentPage,
-                                fullscreen = false,
-                                autoplay = hasWifiOrEthernet,
-                                modifier = Modifier.fillMaxSize(),
-                            )
-                        }
-                    } else {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(
-                                    brush = Brush.verticalGradient(
-                                        colors = listOf(
-                                            MaterialTheme.colorScheme.primary,
-                                            MaterialTheme.colorScheme.primaryContainer,
-                                        ),
-                                    ),
-                                ),
-                        )
-                    }
+                    heroPagerContent()
                 }
 
                 // Gradient overlay (bottom, for title/action bar)
@@ -1487,227 +1844,11 @@ internal fun AppScreenContent(
 
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    // Integrated action bar - overlaid on hero
-                    val isPortrait = LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(PluviaTheme.shape(12.dp))
-                            .background(Color.Black.copy(alpha = 0.5f))
-                            .padding(12.dp),
-                    ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .focusGroup(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        // Primary action button (left-aligned)
-                        if (isDownloading || hasPartialDownload) {
-                            PrimaryActionButton(
-                                text = if (isDownloading) {
-                                    stringResource(R.string.pause_download)
-                                } else {
-                                    stringResource(R.string.resume_download)
-                                },
-                                onClick = onPauseResumeClick,
-                                enabled = pauseResumeEnabled,
-                                isInstalled = false,
-                                isDownloading = isDownloading,
-                                downloadProgress = downloadProgress,
-                                focusRequester = playButtonFocusRequester,
-                                onProgressBarPositioned = { progressBarBounds = it },
-                            )
-                        } else {
-                            val text = when {
-                                isInstalled -> stringResource(R.string.run_app)
-                                !hasInternet -> stringResource(R.string.library_need_internet)
-                                !hasWifiOrEthernet && PrefManager.downloadOnWifiOnly -> stringResource(R.string.library_wifi_only_enabled)
-                                else -> stringResource(R.string.install_app)
-                            }
-                            PrimaryActionButton(
-                                text = text,
-                                onClick = onDownloadInstallClick,
-                                enabled = buttonEnabled,
-                                isInstalled = isInstalled,
-                                focusRequester = playButtonFocusRequester,
-                            )
-                        }
-
-                        // Download size / ETA text — inline only in landscape
-                        if (isDownloading && !isPortrait) {
-                            Column(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .padding(horizontal = 8.dp),
-                                verticalArrangement = Arrangement.Center,
-                            ) {
-                                if (downloadSizeText.isNotEmpty()) {
-                                    Text(
-                                        text = downloadSizeText,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = Color.White.copy(alpha = 0.9f),
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                }
-                                if (downloadTimeLeftText.isNotEmpty()) {
-                                    Text(
-                                        text = downloadTimeLeftText,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = Color.White.copy(alpha = 0.65f),
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                }
-                            }
-                        } else {
-                            // the html5 offer sits in the bar in landscape; portrait has no room beside Play.
-                            Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                                if (!isPortrait) downloadDisplayDetails.html5SwitchHint?.invoke(Modifier)
-                            }
-                        }
-
-                        // Secondary action icons (right-aligned)
-                        ActionIconButton(
-                            icon = Icons.Default.Settings,
-                            contentDescription = stringResource(R.string.options),
-                            onClick = { optionsMenuVisible = true },
-                        )
-
-                        if (isInstalled || hasPartialDownload || hasLeftoverInstall) {
-                            ActionIconButton(
-                                icon = Icons.Default.Delete,
-                                contentDescription = if (isInstalled || hasLeftoverInstall) stringResource(R.string.uninstall) else stringResource(R.string.delete_app),
-                                onClick = onDeleteDownloadClick,
-                            )
-                        }
-                    }
-
-                    if (isPortrait) {
-                        downloadDisplayDetails.html5SwitchHint?.invoke(Modifier.fillMaxWidth().padding(top = 8.dp))
-                    }
-
-                    if (immersiveMode.isSupported && isInstalled) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 4.dp)
-                                .clickable { immersiveMode.onChange(!immersiveMode.isEnabled) },
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Checkbox(
-                                checked = immersiveMode.isEnabled,
-                                onCheckedChange = immersiveMode.onChange,
-                                colors = CheckboxDefaults.colors(
-                                    uncheckedColor = Color.White.copy(alpha = 0.7f),
-                                ),
-                            )
-                            Text(
-                                text = stringResource(R.string.launch_immersive_mode),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = Color.White,
-                            )
-                        }
-                        if (immersiveMode.isEnabled) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(start = 24.dp)
-                                    .clickable { immersiveMode.onVrChange(!immersiveMode.isVrEnabled) },
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Checkbox(
-                                    checked = immersiveMode.isVrEnabled,
-                                    onCheckedChange = immersiveMode.onVrChange,
-                                    colors = CheckboxDefaults.colors(
-                                        uncheckedColor = Color.White.copy(alpha = 0.7f),
-                                    ),
-                                )
-                                Text(
-                                    text = stringResource(R.string.xr_windows_vr_toggle),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = Color.White,
-                                )
-                            }
-                        }
-                    }
-
-                    if (isDownloading && isPortrait) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 8.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            if (downloadSizeText.isNotEmpty()) {
-                                Text(
-                                    text = downloadSizeText,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = Color.White.copy(alpha = 0.9f),
-                                    maxLines = 1,
-                                )
-                            }
-                            if (downloadTimeLeftText.isNotEmpty()) {
-                                Text(
-                                    text = downloadTimeLeftText,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = Color.White.copy(alpha = 0.65f),
-                                    maxLines = 1,
-                                )
-                            }
-                        }
-                    }
-
-                    if (displayInfo.isLoadingPreferredCopy) {
-                        Spacer(modifier = Modifier.height(10.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(14.dp),
-                                strokeWidth = 2.dp,
-                                color = Color.White.copy(alpha = 0.8f),
-                            )
-                            Text(
-                                text = stringResource(R.string.loading_preferred_copy),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = Color.White.copy(alpha = 0.8f),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    } else if (displayInfo.showChangePreferredCopy && displayInfo.onChangePreferredCopy != null) {
-                        Spacer(modifier = Modifier.height(10.dp))
-                        Column(modifier = Modifier.fillMaxWidth()) {
-                            displayInfo.preferredCopyStatusText?.let { status ->
-                                Text(
-                                    text = status,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = Color.White.copy(alpha = 0.8f),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                                Spacer(modifier = Modifier.height(2.dp))
-                            }
-                            Text(
-                                text = stringResource(R.string.change_preferred_copy),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.clickable(
-                                    role = Role.Button,
-                                    onClick = displayInfo.onChangePreferredCopy,
-                                ),
-                            )
-                        }
-                    }
-                    }
+                    heroActionBar()
 
                 }
+            }
+
             }
 
             fullscreenHeroPage?.let { initialPage ->
@@ -1775,7 +1916,8 @@ internal fun AppScreenContent(
                 ),
             ),
             modifier = Modifier.align(Alignment.BottomCenter),
-            visible = !optionsMenuVisible,
+            // On two screens the bottom screen has the buttons.
+            visible = !optionsMenuVisible && !dualPage,
         )
 
         // Options panel - slides in from right
@@ -1810,11 +1952,12 @@ private fun AppDetailsColumn(
     onUpdateClick: () -> Unit,
 ) {
     val context = LocalContext.current
+    val dualPage = app.gamenative.dualscreen.LocalDualPage.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.background)
-            .padding(20.dp),
+            .background(if (dualPage) Color.Transparent else MaterialTheme.colorScheme.background)
+            .padding(horizontal = if (dualPage) 28.dp else 20.dp, vertical = 20.dp),
     ) {
         // Update available banner
         if (isUpdatePending) {

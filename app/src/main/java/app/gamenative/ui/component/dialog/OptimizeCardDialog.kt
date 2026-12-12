@@ -428,11 +428,7 @@ private fun OptimizeCardDialog(request: OptimizeController.CardRequest) {
                 // What each plan adds, so Basic's monthly games are never read as every game.
                 body = freeUsed?.let { planText(OptimizeStatus.upsellPlanLine(it)) },
                 accent = OptimizeAccent(Icons.Filled.WorkspacePremium, PluviaTheme.colors.accentPurple),
-                primary = CardAction(stringResource(R.string.optimize_see_membership)) {
-                    answer(OptimizeCards.ACTION_MEMBERSHIP)
-                    Membership.plansRequested.value = true
-                },
-                secondary = CardAction(stringResource(R.string.close)) { answer(OptimizeCards.ACTION_DISMISSED) },
+                primary = CardAction(stringResource(R.string.close)) { answer(OptimizeCards.ACTION_DISMISSED) },
                 premiumBorder = true,
             )
         }

@@ -340,16 +340,6 @@ private fun consumePendingSteamLoginError(context: Context) {
     SnackbarManager.show(context.getString(R.string.intent_launch_steam_login_failed))
 }
 
-private const val LAUNCH_PITCH_COOLDOWN_MS = 5 * 24 * 60 * 60 * 1000L
-
-private fun trackMembershipPrompt(event: String, trigger: String) {
-    if (PrefManager.usageAnalyticsEnabled) {
-        PostHog.capture(
-            event = event,
-            properties = mapOf("trigger" to trigger),
-        )
-    }
-}
 
 private const val SUPPORT_PROMPT_SIGN_IN = "sign_in"
 
@@ -478,7 +468,6 @@ fun PluviaMain(
         mutableStateOf(MessageDialogState(false))
     }
     val setMessageDialogState: (MessageDialogState) -> Unit = { msgDialogState = it }
-    var membershipPitchTrigger by rememberSaveable { mutableStateOf("launch") }
 
     var gameFeedbackState by rememberSaveable(stateSaver = GameFeedbackDialogState.Saver) {
         mutableStateOf(GameFeedbackDialogState(false))
@@ -488,16 +477,7 @@ fun PluviaMain(
         mutableStateOf(DebugReportDialogState(false))
     }
     var debugPaywallReason by rememberSaveable { mutableStateOf<String?>(null) }
-    var membershipPlansVisible by rememberSaveable { mutableStateOf(false) }
-    var membershipSignInVisible by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) { Membership.refresh() }
-    val plansRequested by Membership.plansRequested
-    LaunchedEffect(plansRequested) {
-        if (plansRequested) {
-            Membership.plansRequested.value = false
-            membershipPlansVisible = true
-        }
-    }
     var debugAccountPrompt by rememberSaveable { mutableStateOf<String?>(null) }
     var aiDebugOfferAppId by rememberSaveable { mutableStateOf("") }
     var aiDebugOfferTrigger by rememberSaveable { mutableStateOf("") }
@@ -871,25 +851,6 @@ fun PluviaMain(
                     )
                 }
 
-                is MainViewModel.MainUiEvent.ShowMembershipPitch -> {
-                    val gameName = ContainerUtils.resolveGameName(event.appId)
-                    PrefManager.lastWarmPitchTime = System.currentTimeMillis()
-                    membershipPitchTrigger = event.trigger
-                    trackMembershipPrompt("membership_prompt_shown", event.trigger)
-                    msgDialogState = MessageDialogState(
-                        visible = true,
-                        type = DialogType.SUPPORT,
-                        title = if (event.trigger == "five_star") {
-                            context.getString(R.string.pitch_five_star_title, gameName)
-                        } else {
-                            context.getString(R.string.pitch_session_title, gameName)
-                        },
-                        message = Membership.pitchMessage(context),
-                        confirmBtnText = context.getString(R.string.main_join_kofi),
-                        dismissBtnText = context.getString(R.string.close),
-                    )
-                }
-
                 is MainViewModel.MainUiEvent.ShowDebugReportDialog -> {
                     val runConversationId = SupportSession.conversationForRun(event.appId)
                     if (runConversationId != null) {
@@ -1125,19 +1086,6 @@ fun PluviaMain(
             }
         }
 
-        DialogType.SUPPORT -> {
-            onConfirmClick = {
-                trackMembershipPrompt("membership_prompt_clicked", membershipPitchTrigger)
-                msgDialogState = MessageDialogState(visible = false)
-                membershipPlansVisible = true
-            }
-            onDismissRequest = {
-                msgDialogState = MessageDialogState(visible = false)
-            }
-            onDismissClick = {
-                msgDialogState = MessageDialogState(visible = false)
-            }
-        }
 
         DialogType.SYNC_CONFLICT -> {
             onConfirmClick = {
@@ -1870,11 +1818,7 @@ fun PluviaMain(
                                 "ai_debug_report_result",
                                 mapOf("result" to "forbidden", "reason" to reason, "path" to "discord"),
                             )
-                            if (reason == "not_linked" && !PrefManager.discordRelayTokenPresent.value) {
-                                debugPaywallReason = reason
-                            } else {
-                                membershipPlansVisible = true
-                            }
+                            debugPaywallReason = reason
                         }
 
                         is DebugReportApi.SubmitResult.Failure -> {
@@ -2088,34 +2032,10 @@ fun PluviaMain(
                 submitDebugReport()
             }
 
-            SupportUpgradeDialog(
-                visible = membershipPlansVisible,
-                reason = SupportApi.REASON_MEMBERSHIP,
-                onPlanChanged = { membershipPlansVisible = false },
-                onDismiss = { membershipPlansVisible = false },
-                onSignIn = {
-                    membershipPlansVisible = false
-                    membershipSignInVisible = true
-                },
-                onConnectDiscord = openDiscordConnect,
-            )
-
-            AccountSignInDialog(
-                visible = membershipSignInVisible,
-                onSignedIn = {
-                    membershipSignInVisible = false
-                    if (!Membership.isMember()) membershipPlansVisible = true
-                },
-                onDismiss = {
-                    membershipSignInVisible = false
-                    if (!Membership.isMember()) membershipPlansVisible = true
-                },
-            )
-
             OptimizeCardHost(
                 gameRunning = state.currentScreen == PluviaScreen.XServer,
                 blocked = msgDialogState.visible || gameFeedbackState.visible || debugReportState.visible ||
-                    membershipPlansVisible || membershipSignInVisible || debugAccountPrompt != null,
+                    debugAccountPrompt != null,
             )
 
             debugPaywallReason?.let { reason ->
@@ -2128,7 +2048,6 @@ fun PluviaMain(
                         onSubscribe = {
                             trackAiDebug("ai_debug_paywall_subscribe_clicked", mapOf("store" to "plans", "reason" to reason))
                             debugPaywallReason = null
-                            membershipPlansVisible = true
                         },
                         onConnectDiscord = openDiscordConnect,
                         onRetry = {
@@ -2260,23 +2179,6 @@ fun PluviaMain(
                                     title = context.getString(R.string.main_recent_crash_title),
                                     message = context.getString(R.string.main_recent_crash_message),
                                     confirmBtnText = context.getString(R.string.ok),
-                                )
-                            } else if (Membership.canPitch() &&
-                                PrefManager.hasAttemptedGameLaunch &&
-                                !MainViewModel.gamePlayedThisSession &&
-                                System.currentTimeMillis() - PrefManager.lastLaunchPitchTime >= LAUNCH_PITCH_COOLDOWN_MS
-                            ) {
-                                viewModel.setAnnoyingDialogShown(true)
-                                PrefManager.lastLaunchPitchTime = System.currentTimeMillis()
-                                membershipPitchTrigger = "launch"
-                                trackMembershipPrompt("membership_prompt_shown", "launch")
-                                msgDialogState = MessageDialogState(
-                                    visible = true,
-                                    type = DialogType.SUPPORT,
-                                    title = context.getString(R.string.main_thank_you_title),
-                                    message = Membership.pitchMessage(context),
-                                    confirmBtnText = context.getString(R.string.main_join_kofi),
-                                    dismissBtnText = context.getString(R.string.close),
                                 )
                             }
                         }

@@ -10,7 +10,6 @@ import app.gamenative.ui.theme.DialogDefaultFocus
 // defaultFocus: the button a controller user lands on. confirm only where it neither destroys nor overwrites data.
 enum class DialogType(val icon: ImageVector? = null, val defaultFocus: DialogDefaultFocus = DialogDefaultFocus.Dismiss) {
     CRASH,
-    SUPPORT,
     DISCORD,
     SYNC_CONFLICT,
     EA_SYNC_CONFLICT,

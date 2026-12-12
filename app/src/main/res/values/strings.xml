@@ -1530,7 +1530,7 @@
     <string name="settings_info_ask_tip_title">Membership offers</string>
     <string name="settings_info_ask_tip_subtitle">Show occasional offers to become a GameNative member</string>
     <string name="settings_info_source_title">Source code</string>
-    <string name="settings_info_source_subtitle">View the source code of this project</string>
+    <string name="settings_info_source_subtitle">DualDeck\'s source code on GitHub</string>
     <string name="settings_info_libraries_title">Libraries Used</string>
     <string name="settings_info_libraries_subtitle">See what technologies make DualDeck possible</string>
     <string name="settings_info_privacy_title">Privacy Policy</string>

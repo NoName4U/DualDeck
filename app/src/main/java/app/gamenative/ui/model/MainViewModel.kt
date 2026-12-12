@@ -83,8 +83,6 @@ class MainViewModel @Inject constructor(
 
     companion object {
         private const val KEY_CURRENT_SCREEN_ROUTE = "current_screen_route"
-        private const val MIN_WARM_PITCH_SESSION_MS = 7 * 60 * 1000L
-        private const val WARM_PITCH_COOLDOWN_MS = 3 * 24 * 60 * 60 * 1000L
         private const val SHORT_SESSION_MS = 90 * 1000L
         private const val AI_DEBUG_OFFER_INTERVAL_MS = 3 * 24 * 60 * 60 * 1000L
         private const val BOOT_GAME_SEEN_GRACE_MS = 15_000L
@@ -103,28 +101,14 @@ class MainViewModel @Inject constructor(
     private var bootAdDwellReported = false
     private var bootAwaitingGameWindow = false
     private var gameWindowSeen = false
-    private var pendingWarmPitch: Pair<String, Boolean>? = null
-
-    private fun warmPitchAllowed(): Boolean {
-        if (!Membership.canPitch()) return false
-        return System.currentTimeMillis() - PrefManager.lastWarmPitchTime >= WARM_PITCH_COOLDOWN_MS
-    }
+    /** The game whose feedback dialog is open, for the help offer after a low rating. */
+    private var pendingFeedbackAppId: String? = null
 
     fun onGameFeedbackResolved(context: Context, rating: Int?, tags: Set<String> = emptySet()) {
-        val (appId, sessionLongEnough) = pendingWarmPitch ?: return
-        pendingWarmPitch = null
+        val appId = pendingFeedbackAppId ?: return
+        pendingFeedbackAppId = null
         if (rating != null && (rating <= LOW_RATING_MAX || tags.any { it in FAILURE_TAGS })) {
             viewModelScope.launch { offerAiDebugRun(context, appId, "low_rating") }
-            return
-        }
-        val trigger = when {
-            rating == 5 -> "five_star"
-            rating == null && sessionLongEnough -> "long_session"
-            else -> return
-        }
-        if (!warmPitchAllowed()) return
-        viewModelScope.launch {
-            _uiEvent.send(MainUiEvent.ShowMembershipPitch(appId, trigger))
         }
     }
 
@@ -137,7 +121,6 @@ class MainViewModel @Inject constructor(
         data class SteamDisconnected(val isTerminal: Boolean) : MainUiEvent()
         data object ShowDiscordSupportDialog : MainUiEvent()
         data class ShowGameFeedbackDialog(val appId: String) : MainUiEvent()
-        data class ShowMembershipPitch(val appId: String, val trigger: String) : MainUiEvent()
         data class ShowDebugReportDialog(val appId: String) : MainUiEvent()
         data class ShowAiDebugOffer(val appId: String, val trigger: String) : MainUiEvent()
         data class UbisoftExit(val appId: String, val outcome: app.gamenative.service.ubisoft.UbisoftExitOutcome) : MainUiEvent()
@@ -825,7 +808,6 @@ class MainViewModel @Inject constructor(
                 } else {
                     0L
                 }
-                val sessionLongEnough = sessionLengthMs >= MIN_WARM_PITCH_SESSION_MS
                 gameSessionStartTime = 0L
 
                 if (debugRun) {
@@ -892,11 +874,7 @@ class MainViewModel @Inject constructor(
                     Timber.w(e, "Failed to check/update feedback dialog state for $appId")
                 }
 
-                if (feedbackRequested) {
-                    pendingWarmPitch = appId to sessionLongEnough
-                } else if (sessionLongEnough && warmPitchAllowed()) {
-                    _uiEvent.send(MainUiEvent.ShowMembershipPitch(appId, "long_session"))
-                }
+                if (feedbackRequested) pendingFeedbackAppId = appId
             } finally {
                 onComplete?.invoke()
             }

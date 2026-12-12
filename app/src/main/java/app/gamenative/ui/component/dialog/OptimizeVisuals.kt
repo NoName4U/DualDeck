@@ -326,12 +326,6 @@ fun OptimizeUpsell(line: EntitlementLine?, modifier: Modifier = Modifier, button
                 iconTint = accent,
                 compact = true,
             )
-            PremiumDialogButton(
-                text = stringResource(R.string.support_see_plans),
-                onClick = { Membership.plansRequested.value = true },
-                subtitle = OptimizeStatus.upsellSubtitle(line)?.let { planText(it) },
-                modifier = buttonModifier,
-            )
         }
     }
 }
