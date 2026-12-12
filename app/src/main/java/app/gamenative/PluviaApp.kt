@@ -25,7 +25,6 @@ import app.gamenative.sync.FrontendSyncManager
 import app.gamenative.ui.screen.xserver.RadialMenuCoordinator
 import app.gamenative.utils.AppExitRecorder
 import app.gamenative.utils.ContainerMigrator
-import app.gamenative.utils.DebugReportUtils
 import app.gamenative.utils.DeviceInfo
 import app.gamenative.utils.IntentLaunchManager
 import app.gamenative.utils.PlayIntegrity
@@ -37,7 +36,6 @@ import com.google.android.play.core.splitcompat.SplitCompatApplication
 import com.posthog.PersonProfiles
 
 // Add PostHog imports
-import app.gamenative.billing.PlayBilling
 import com.posthog.android.PostHogAndroid
 import com.posthog.PostHogPropertiesSanitizer
 import com.posthog.android.PostHogAndroidConfig
@@ -94,14 +92,12 @@ class PluviaApp : SplitCompatApplication() {
         // Init our custom crash handler.
         CrashHandler.initialize(this)
 
-        // Android's record of why the last process died, then any debug run it never finished.
-        DebugReportUtils.recovery = appScope.async {
+        // Android's record of why the last process died.
+        appScope.launch {
             try {
                 AppExitRecorder.record(applicationContext)
-                DebugReportUtils.recoverInterruptedRuns(applicationContext)
             } catch (e: Throwable) {
-                Timber.w(e, "[PluviaApp]: exit record / run recovery failed")
-                emptyList()
+                Timber.w(e, "[PluviaApp]: exit record failed")
             }
         }
 
@@ -109,8 +105,6 @@ class PluviaApp : SplitCompatApplication() {
         PrefManager.init(this)
         app.gamenative.theme.ThemeManager.init(this) { spec -> app.gamenative.ui.theme.preloadThemeFont(spec.fontFile) }
         app.gamenative.theme.sound.SoundPackManager.init(this)
-        PlayBilling.init(this)
-        app.gamenative.api.PendingCheckout.init(this)
         NexusAuthManager.initialize(this)
         FrontendSyncManager.init(this)
 

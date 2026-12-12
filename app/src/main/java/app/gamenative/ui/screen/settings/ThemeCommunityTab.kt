@@ -26,7 +26,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -71,7 +70,6 @@ import kotlinx.coroutines.delay
 internal class CommunityState {
     var query by mutableStateOf("")
     var sort by mutableStateOf(CommunitySort.POPULAR)
-    var mineOnly by mutableStateOf(false)
     val items = mutableStateListOf<CommunityTheme>()
     var page by mutableStateOf(0)
     var loading by mutableStateOf(false)
@@ -79,7 +77,6 @@ internal class CommunityState {
     var hasMore by mutableStateOf(false)
     var loaded by mutableStateOf(false)
     val installing = mutableStateListOf<String>()
-    val deleting = mutableStateListOf<String>()
     var job: Job? = null
 
     /** Row whose Delete or Report button should take focus back after a dialog; a row that is gone gives it to a neighbor. */
@@ -108,32 +105,24 @@ internal fun communityErrorText(ctx: Context, e: Throwable): String {
 internal fun CommunityThemesTab(
     state: CommunityState,
     installedByCommunityId: Map<String, InstalledTheme>,
-    signedIn: Boolean,
     onSearch: () -> Unit,
     onSortChange: (CommunitySort) -> Unit,
-    onMineToggle: () -> Unit,
     onLoadMore: () -> Unit,
     onRetry: () -> Unit,
     onInstall: (CommunityTheme) -> Unit,
-    onReport: (CommunityTheme) -> Unit,
-    onDelete: (CommunityTheme) -> Unit,
-    onShareTheme: () -> Unit,
 ) {
     val focusManager = LocalFocusManager.current
-    val secondaryFocus = remember { HashMap<String, FocusRequester>() }
     val actionFocus = remember { HashMap<String, FocusRequester>() }
     val searchFocus = remember { FocusRequester() }
     val fieldFocus = remember { FocusRequester() }
-    val uploadFocus = remember { FocusRequester() }
     var lastIndex by remember { mutableStateOf(0) }
 
-    // After a delete or report dialog the window gives focus back late, so ask a few times.
-    LaunchedEffect(state.focusRow, state.items.size, state.deleting.size) {
+    LaunchedEffect(state.focusRow, state.items.size) {
         val id = state.focusRow ?: return@LaunchedEffect
         val index = state.items.indexOfFirst { it.id == id }
         if (index >= 0) lastIndex = index
         val target = when {
-            index >= 0 -> secondaryFocus[id]
+            index >= 0 -> actionFocus[id]
             state.items.isNotEmpty() -> actionFocus[state.items[lastIndex.coerceAtMost(state.items.size - 1)].id]
             else -> searchFocus
         }
@@ -141,7 +130,7 @@ internal fun CommunityThemesTab(
             delay(COMMUNITY_FOCUS_SETTLE_MS)
             runCatching { target?.requestFocus() }
         }
-        if (state.focusRow == id && (index < 0 || id !in state.deleting)) state.focusRow = null
+        if (state.focusRow == id && index >= 0) state.focusRow = null
     }
 
     // the results sit under the on-screen keyboard, so searching closes it
@@ -162,8 +151,7 @@ internal fun CommunityThemesTab(
                 onValueChange = { state.query = it },
                 modifier = Modifier
                     .weight(1f)
-                    .focusRequester(fieldFocus)
-                    .focusProperties { down = uploadFocus },
+                    .focusRequester(fieldFocus),
                 placeholder = { Text(stringResource(R.string.themes_search_hint)) },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 singleLine = true,
@@ -186,23 +174,6 @@ internal fun CommunityThemesTab(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            item(key = "share") {
-                Button(
-                    onClick = onShareTheme,
-                    // first in its row, under the search field: left stays, up goes to the field
-                    modifier = Modifier
-                        .focusRequester(uploadFocus)
-                        .focusProperties {
-                            up = fieldFocus
-                            left = FocusRequester.Cancel
-                        }
-                        .focusOutline(CircleShape),
-                ) {
-                    Icon(imageVector = Icons.Default.Upload, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(stringResource(R.string.themes_share_a_theme), maxLines = 1)
-                }
-            }
             item(key = "popular") {
                 FilterChip(
                     selected = state.sort == CommunitySort.POPULAR,
@@ -218,21 +189,9 @@ internal fun CommunityThemesTab(
                     label = { Text(stringResource(R.string.themes_community_sort_new), maxLines = 1) },
                     // the last chip of the row keeps focus on a right press
                     modifier = Modifier
-                        .focusProperties { if (!signedIn) right = FocusRequester.Cancel }
+                        .focusProperties { right = FocusRequester.Cancel }
                         .focusOutline(RoundedCornerShape(8.dp)),
                 )
-            }
-            if (signedIn) {
-                item(key = "mine") {
-                    FilterChip(
-                        selected = state.mineOnly,
-                        onClick = onMineToggle,
-                        label = { Text(stringResource(R.string.themes_community_mine), maxLines = 1) },
-                        modifier = Modifier
-                            .focusProperties { right = FocusRequester.Cancel }
-                            .focusOutline(RoundedCornerShape(8.dp)),
-                    )
-                }
             }
         }
 
@@ -248,7 +207,7 @@ internal fun CommunityThemesTab(
             state.items.isEmpty() && state.loaded -> CenteredBox {
                 Text(
                     text = stringResource(
-                        if (state.mineOnly) R.string.themes_community_mine_empty else R.string.themes_community_empty,
+                        R.string.themes_community_empty,
                     ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -265,12 +224,8 @@ internal fun CommunityThemesTab(
                         theme = theme,
                         installedTheme = installedByCommunityId[theme.id],
                         installing = theme.id in state.installing,
-                        deleting = theme.id in state.deleting,
                         onInstall = { onInstall(theme) },
-                        onReport = { onReport(theme) },
-                        onDelete = { onDelete(theme) },
                         actionFocus = actionFocus.getOrPut(theme.id) { FocusRequester() },
-                        secondaryFocus = secondaryFocus.getOrPut(theme.id) { FocusRequester() },
                     )
                 }
                 item {
@@ -312,12 +267,8 @@ private fun CommunityThemeRow(
     theme: CommunityTheme,
     installedTheme: InstalledTheme?,
     installing: Boolean,
-    deleting: Boolean,
     onInstall: () -> Unit,
-    onReport: () -> Unit,
-    onDelete: () -> Unit,
     actionFocus: FocusRequester,
-    secondaryFocus: FocusRequester,
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -367,59 +318,20 @@ private fun CommunityThemeRow(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                if (theme.mine && theme.hidden) {
-                    Text(
-                        text = stringResource(
-                            when (theme.hiddenReason) {
-                                "reports" -> R.string.themes_community_hidden_reports
-                                "copyright" -> R.string.themes_community_hidden_copyright
-                                else -> R.string.themes_community_hidden_other
-                            },
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
-                    )
-                    if (theme.hiddenReason == "copyright") CopyrightPolicyButton()
-                }
             }
 
             Column(
                 horizontalAlignment = Alignment.End,
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                if (!deleting) {
-                    val hasUpdate = installedTheme?.updateAvailable != null
-                    RowActionButton(
-                        label = stringResource(if (hasUpdate) R.string.themes_update else R.string.install),
-                        onClick = onInstall,
-                        modifier = Modifier.focusRequester(actionFocus),
-                        busy = installing,
-                        doneLabel = if (installedTheme != null && !hasUpdate) stringResource(R.string.installed) else null,
-                    )
-                }
-                // One button in every state, so focus stays on it while the listing is deleted.
-                TextButton(
-                    onClick = { if (!deleting) (if (theme.mine) onDelete else onReport)() },
-                    modifier = Modifier
-                        .focusRequester(secondaryFocus)
-                        .focusOutline(CircleShape),
-                ) {
-                    when {
-                        theme.mine && deleting -> {
-                            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = stringResource(R.string.deleting),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        theme.mine -> Text(
-                            text = stringResource(R.string.delete),
-                            color = MaterialTheme.colorScheme.error,
-                        )
-                        else -> Text(stringResource(R.string.themes_community_report))
-                    }
-                }
+                val hasUpdate = installedTheme?.updateAvailable != null
+                RowActionButton(
+                    label = stringResource(if (hasUpdate) R.string.themes_update else R.string.install),
+                    onClick = onInstall,
+                    modifier = Modifier.focusRequester(actionFocus),
+                    busy = installing,
+                    doneLabel = if (installedTheme != null && !hasUpdate) stringResource(R.string.installed) else null,
+                )
             }
         }
     }

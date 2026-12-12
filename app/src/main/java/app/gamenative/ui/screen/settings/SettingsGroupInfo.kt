@@ -14,7 +14,6 @@ import androidx.compose.ui.res.stringResource
 import app.gamenative.Constants
 import app.gamenative.PrefManager
 import app.gamenative.R
-import app.gamenative.billing.Membership
 import app.gamenative.ui.component.dialog.LibrariesDialog
 import app.gamenative.ui.theme.settingsTileColors
 import app.gamenative.ui.theme.settingsTileColorsAlt

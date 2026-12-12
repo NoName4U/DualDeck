@@ -44,9 +44,6 @@ object CodeMapApi {
         if (integrityToken != null) {
             builder.header("X-Integrity-Token", integrityToken)
         }
-        runBlocking(Dispatchers.IO) { AccountApi.currentAccessTokenOrNull() }?.let {
-            builder.header("Authorization", "Bearer $it")
-        }
 
         return GameNativeApi.executeRequest(builder.build()) { responseBody ->
             val json = JSONObject(responseBody)

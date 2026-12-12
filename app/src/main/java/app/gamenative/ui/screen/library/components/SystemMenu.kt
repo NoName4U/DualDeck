@@ -49,7 +49,6 @@ import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.ScreenRotation
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.SupportAgent
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -93,12 +92,10 @@ import app.gamenative.events.AndroidEvent
 import app.gamenative.events.SteamEvent
 import app.gamenative.service.SteamService
 import app.gamenative.ui.component.RingIconButton
-import app.gamenative.ui.component.dialog.SupportersDialog
 import app.gamenative.ui.component.focusOnNavigationKey
 import app.gamenative.ui.component.focusRing
 import app.gamenative.ui.screen.PluviaScreen
 import app.gamenative.ui.screen.settings.ThemeManagerDialog
-import app.gamenative.ui.screen.support.SupportReplyWatcher
 import app.gamenative.ui.theme.MenuColorScope
 import app.gamenative.ui.theme.PluviaTheme
 import app.gamenative.ui.theme.ThemedDropdownMenu
@@ -309,7 +306,6 @@ fun SystemMenu(
 
     var persona by remember { mutableStateOf<SteamFriend?>(null) }
     var selectedStatus by remember(persona) { mutableStateOf(persona?.state ?: EPersonaState.Online) }
-    var showSupporters by remember { mutableStateOf(false) }
     var showThemeManager by rememberSaveable { mutableStateOf(false) }
     var showStatusPicker by remember { mutableStateOf(false) }
 
@@ -348,7 +344,6 @@ fun SystemMenu(
         onDismiss()
     }
 
-    SupportersDialog(visible = showSupporters, onDismiss = { showSupporters = false })
     if (showThemeManager) {
         // Material pads small controls to a 48dp touch target; the focus outline is drawn on
         // those padded bounds, so without this it is larger than the control it surrounds.
@@ -674,16 +669,6 @@ fun SystemMenu(
                         )
 
                         SystemMenuItem(
-                            text = stringResource(R.string.support_title),
-                            icon = Icons.Default.SupportAgent,
-                            onClick = {
-                                onNavigateRoute(PluviaScreen.Support.route)
-                                onDismiss()
-                            },
-                            badge = SupportReplyWatcher.unread.value.isNotEmpty(),
-                        )
-
-                        SystemMenuItem(
                             text = stringResource(R.string.app_downloads),
                             icon = Icons.Default.Download,
                             onClick = {
@@ -698,12 +683,6 @@ fun SystemMenu(
                             onClick = {
                                 uriHandler.openUri("https://discord.gg/2hKv4VfZfE")
                             },
-                        )
-
-                        SystemMenuItem(
-                            text = stringResource(R.string.hall_of_fame),
-                            icon = Icons.AutoMirrored.Filled.StarHalf,
-                            onClick = { showSupporters = true },
                         )
 
                         Spacer(modifier = Modifier.height(16.dp))

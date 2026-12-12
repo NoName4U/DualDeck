@@ -67,7 +67,6 @@ import app.gamenative.ui.component.focusRing
 import app.gamenative.ui.component.themedBar
 import app.gamenative.ui.component.themedHeaderOrNull
 import app.gamenative.ui.enums.LibraryTab
-import app.gamenative.ui.screen.support.SupportReplyWatcher
 import app.gamenative.ui.theme.PluviaTheme
 import app.gamenative.ui.theme.scaleAlpha
 import app.gamenative.ui.theme.slidingFill
@@ -331,7 +330,6 @@ private fun CompactLibraryTabBar(
                     contentDescription = stringResource(R.string.menu),
                     onClick = onMenuClick,
                 )
-                SupportUnreadDot(modifier = Modifier.align(Alignment.TopEnd))
             }
         }
     }
@@ -350,16 +348,6 @@ private fun barContentColor(alpha: Float): Color {
 @ReadOnlyComposable
 private fun tabPillShape(default: Dp): Shape =
     if (PluviaTheme.cornerRadius == null) PluviaTheme.shape(default) else PluviaTheme.pillShape
-
-@Composable
-private fun SupportUnreadDot(modifier: Modifier = Modifier) {
-    if (SupportReplyWatcher.unread.value.isEmpty()) return
-    Box(
-        modifier = modifier
-            .size(10.dp)
-            .background(MaterialTheme.colorScheme.primary, CircleShape),
-    )
-}
 
 /**
  * Simple icon button for compact tab bar.
@@ -594,7 +582,6 @@ private fun ExpandedLibraryTabBar(
                     contentDescription = stringResource(R.string.menu),
                     onClick = onMenuClick,
                 )
-                SupportUnreadDot(modifier = Modifier.align(Alignment.TopEnd))
             }
         }
     }

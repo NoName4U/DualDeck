@@ -178,9 +178,7 @@ object ShaderCacheApi {
     private suspend fun call(name: String, build: (Request.Builder) -> Request.Builder): ApiResult<Raw> =
         withContext(Dispatchers.IO) {
             try {
-                val token = AccountApi.currentAccessTokenOrNull()
-                var raw = send(request(build, token))
-                if (raw.code == 401 && token != null) raw = send(request(build, AccountApi.refreshedAccessTokenOrNull(token)))
+                val raw = send(build(Request.Builder()).build())
                 if (raw.code in 200..299 || (name == "pools" && raw.code == 404)) {
                     ApiResult.Success(raw)
                 } else {
@@ -194,9 +192,6 @@ object ShaderCacheApi {
                 ApiResult.NetworkError(e)
             }
         }
-
-    private fun request(build: (Request.Builder) -> Request.Builder, token: String?): Request =
-        build(Request.Builder()).apply { if (token != null) header("Authorization", "Bearer $token") }.build()
 
     private suspend fun send(request: Request): Raw = suspendCancellableCoroutine { continuation ->
         val call = GameNativeApi.httpClient.newCall(request)

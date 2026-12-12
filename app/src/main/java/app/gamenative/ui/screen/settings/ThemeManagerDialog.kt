@@ -46,7 +46,6 @@ import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -112,7 +111,6 @@ import app.gamenative.R
 import app.gamenative.service.SteamService
 import app.gamenative.theme.CommunityTheme
 import app.gamenative.theme.InstalledTheme
-import app.gamenative.theme.ShareBlocker
 import app.gamenative.theme.StoreTheme
 import app.gamenative.theme.ThemeCompat
 import app.gamenative.theme.ThemeCompatStatus
@@ -127,7 +125,6 @@ import app.gamenative.ui.theme.PluviaTheme
 import app.gamenative.ui.component.NoExtractOutlinedTextField
 import app.gamenative.ui.component.RingTextButton
 import app.gamenative.ui.component.QuickMenuTickSlider
-import app.gamenative.ui.component.dialog.AccountSignInDialog
 import app.gamenative.ui.component.topbar.BackButton
 import app.gamenative.ui.theme.ThemedAlertDialog
 import app.gamenative.ui.theme.ThemedDropdownMenu
@@ -217,20 +214,10 @@ fun ThemeManagerDialog(
     val store = remember { StoreState() }
     val updating = remember { mutableStateListOf<String>() }
     val community = remember { CommunityState() }
-    val signedInPref by PrefManager.gameNativeSignedIn
-    val signedIn = signedInPref && ThemeManager.isSignedIn
-    var shareTarget by remember { mutableStateOf<InstalledTheme?>(null) }
-    var shareBlocked by remember { mutableStateOf<ShareBlocker?>(null) }
     var newThemeOpen by remember { mutableStateOf(false) }
     var renameTarget by remember { mutableStateOf<InstalledTheme?>(null) }
-    var sharePickerOpen by remember { mutableStateOf(false) }
     var scrollTo by remember { mutableStateOf<String?>(null) }
     var focusRow by remember { mutableStateOf<String?>(null) }
-    var reportTarget by remember { mutableStateOf<CommunityTheme?>(null) }
-    var communityDeleteTarget by remember { mutableStateOf<CommunityTheme?>(null) }
-    var signInNeeded by remember { mutableStateOf(false) }
-    var showSignIn by remember { mutableStateOf(false) }
-    var afterSignIn by remember { mutableStateOf<(() -> Unit)?>(null) }
 
     fun failureText(e: Throwable): String =
         ctx.getString(R.string.themes_failed_message, e.message ?: e.javaClass.simpleName)
@@ -293,15 +280,6 @@ fun ThemeManagerDialog(
         }
     }
 
-    fun requireSignIn(action: () -> Unit) {
-        if (signedIn) {
-            action()
-        } else {
-            afterSignIn = action
-            signInNeeded = true
-        }
-    }
-
     fun loadCommunity(reset: Boolean) {
         if (!reset && community.loading) return
         community.job?.cancel()
@@ -310,7 +288,7 @@ fun ThemeManagerDialog(
             community.error = null
             val nextPage = if (reset) 1 else community.page + 1
             val result = withContext(Dispatchers.IO) {
-                ThemeManager.communityList(community.query.trim(), nextPage, community.sort, community.mineOnly)
+                ThemeManager.communityList(community.query.trim(), nextPage, community.sort)
             }
             result.onSuccess { page ->
                 if (reset) community.items.clear()
@@ -336,36 +314,6 @@ fun ThemeManagerDialog(
             snackbarHostState.showSnackbar(
                 result.fold({ ctx.getString(R.string.themes_installed_message, it.name) }, { communityErrorText(ctx, it) }),
             )
-        }
-    }
-
-    fun deleteFromCommunity(theme: CommunityTheme) {
-        if (theme.id in community.deleting) return
-        scope.launch {
-            community.deleting.add(theme.id)
-            val result = withContext(Dispatchers.IO) { ThemeManager.deleteCommunityTheme(theme.id) }
-            community.deleting.remove(theme.id)
-            result.onSuccess { community.items.removeAll { it.id == theme.id } }
-            community.focusRow = theme.id
-            snackbarHostState.showSnackbar(
-                result.fold({ ctx.getString(R.string.themes_community_deleted) }, { communityErrorText(ctx, it) }),
-            )
-        }
-    }
-
-    fun startShare(theme: InstalledTheme) {
-        val blocker = ThemeManager.shareBlocker(theme.id)
-        if (blocker != null) {
-            shareBlocked = blocker
-        } else {
-            requireSignIn { shareTarget = theme }
-        }
-    }
-
-    LaunchedEffect(signedIn) {
-        if (!signedIn && community.mineOnly) {
-            community.mineOnly = false
-            if (community.loaded) loadCommunity(reset = true)
         }
     }
 
@@ -519,7 +467,6 @@ fun ThemeManagerDialog(
                         },
                         onAction = { runAction(it) },
                         onDelete = { deleteTarget = it },
-                        onShare = { startShare(it) },
                         onEditColor = { id, option -> colorTarget = id to option },
                         onPickFile = { id, key ->
                             SteamService.isImporting = true
@@ -537,7 +484,6 @@ fun ThemeManagerDialog(
                     ThemeTab.COMMUNITY -> CommunityThemesTab(
                         state = community,
                         installedByCommunityId = themes.filter { it.communityInstalled }.mapNotNull { t -> t.communityId?.let { it to t } }.toMap(),
-                        signedIn = signedIn,
                         onSearch = { loadCommunity(reset = true) },
                         onSortChange = { sort ->
                             if (sort != community.sort) {
@@ -545,18 +491,9 @@ fun ThemeManagerDialog(
                                 loadCommunity(reset = true)
                             }
                         },
-                        onMineToggle = {
-                            requireSignIn {
-                                community.mineOnly = !community.mineOnly
-                                loadCommunity(reset = true)
-                            }
-                        },
                         onLoadMore = { loadCommunity(reset = false) },
                         onRetry = { loadCommunity(reset = community.items.isEmpty()) },
                         onInstall = { installFromCommunity(it) },
-                        onReport = { theme -> requireSignIn { reportTarget = theme } },
-                        onDelete = { communityDeleteTarget = it },
-                        onShareTheme = { sharePickerOpen = true },
                     )
 
                     ThemeTab.STEAM_DECK -> BrowseThemesTab(
@@ -599,25 +536,6 @@ fun ThemeManagerDialog(
             }
         }
 
-        shareTarget?.let { target ->
-            ShareThemeDialog(
-                theme = target,
-                onDismiss = { shareTarget = null },
-                onShared = { shared ->
-                    shareTarget = null
-                    val message = ctx.getString(
-                        if (target.sharedFromHere) R.string.themes_share_updated else R.string.themes_share_done,
-                        shared.name,
-                    )
-                    scope.launch { snackbarHostState.showSnackbar(message) }
-                    if (community.loaded) loadCommunity(reset = true)
-                },
-            )
-        }
-
-        shareBlocked?.let { blocker ->
-            ShareBlockedDialog(blocker = blocker, onDismiss = { shareBlocked = null })
-        }
 
         if (newThemeOpen) {
             ThemeNameDialog(
@@ -652,81 +570,6 @@ fun ThemeManagerDialog(
             )
         }
 
-        if (sharePickerOpen) {
-            ShareThemePickerDialog(
-                // themes made here come first
-                themes = themes.filter { ThemeManager.shareBlocker(it.id) == null }.sortedByDescending { it.custom },
-                onDismiss = { sharePickerOpen = false },
-                onPick = {
-                    sharePickerOpen = false
-                    startShare(it)
-                },
-                onNewTheme = {
-                    sharePickerOpen = false
-                    tab = ThemeTab.INSTALLED
-                    newThemeOpen = true
-                },
-            )
-        }
-
-        reportTarget?.let { target ->
-            ReportThemeDialog(
-                theme = target,
-                onDismiss = {
-                    reportTarget = null
-                    community.focusRow = target.id
-                },
-                onSent = {
-                    reportTarget = null
-                    community.focusRow = target.id
-                    val message = ctx.getString(R.string.themes_community_report_sent)
-                    scope.launch { snackbarHostState.showSnackbar(message) }
-                },
-            )
-        }
-
-        communityDeleteTarget?.let { target ->
-            DeleteCommunityThemeDialog(
-                theme = target,
-                onDismiss = {
-                    communityDeleteTarget = null
-                    community.focusRow = target.id
-                },
-                onConfirm = {
-                    communityDeleteTarget = null
-                    community.focusRow = target.id
-                    deleteFromCommunity(target)
-                },
-            )
-        }
-
-        if (signInNeeded) {
-            ThemeSignInNeededDialog(
-                onDismiss = {
-                    signInNeeded = false
-                    afterSignIn = null
-                },
-                onSignIn = {
-                    signInNeeded = false
-                    showSignIn = true
-                },
-            )
-        }
-
-        AccountSignInDialog(
-            visible = showSignIn,
-            reason = stringResource(R.string.themes_sign_in_message),
-            onSignedIn = {
-                showSignIn = false
-                val action = afterSignIn
-                afterSignIn = null
-                action?.invoke()
-            },
-            onDismiss = {
-                showSignIn = false
-                afterSignIn = null
-            },
-        )
 
         colorTarget?.let { (themeId, option) ->
             ColorPickerDialog(
@@ -849,7 +692,6 @@ private fun InstalledThemesTab(
     onToggleExpanded: (String) -> Unit,
     onAction: (suspend () -> Unit) -> Unit,
     onDelete: (InstalledTheme) -> Unit,
-    onShare: (InstalledTheme) -> Unit,
     onEditColor: (String, ThemeOption.Color) -> Unit,
     onPickFile: (String, String) -> Unit,
 ) {
@@ -941,7 +783,6 @@ private fun InstalledThemesTab(
                 onToggleExpanded = { onToggleExpanded(theme.id) },
                 onAction = onAction,
                 onDelete = { onDelete(theme) },
-                onShare = { onShare(theme) },
                 onRename = { onRename(theme) },
                 onEditColor = { onEditColor(theme.id, it) },
                 onPickFile = { key -> onPickFile(theme.id, key) },
@@ -979,7 +820,6 @@ private fun InstalledThemeCard(
     onToggleExpanded: () -> Unit,
     onAction: (suspend () -> Unit) -> Unit,
     onDelete: () -> Unit,
-    onShare: () -> Unit,
     onRename: () -> Unit,
     onEditColor: (ThemeOption.Color) -> Unit,
     onPickFile: (String) -> Unit,
@@ -1062,35 +902,11 @@ private fun InstalledThemeCard(
                 Icon(Icons.Default.KeyboardArrowDown, contentDescription = stringResource(R.string.themes_move_down))
             }
             if (theme.custom) {
-                // themes made here show Upload by name; the others keep the icon
-                TextButton(
-                    onClick = onShare,
-                    modifier = Modifier.focusOutline(CircleShape),
-                ) {
-                    Icon(imageVector = Icons.Default.Upload, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = stringResource(if (theme.sharedFromHere) R.string.themes_update else R.string.themes_share),
-                        maxLines = 1,
-                    )
-                }
                 IconButton(
                     onClick = onRename,
                     modifier = Modifier.focusOutline(CircleShape),
                 ) {
                     Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.themes_rename))
-                }
-            } else {
-                IconButton(
-                    onClick = onShare,
-                    modifier = Modifier.focusOutline(CircleShape),
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Upload,
-                        contentDescription = stringResource(
-                            if (theme.sharedFromHere) R.string.themes_share_update else R.string.themes_share,
-                        ),
-                    )
                 }
             }
             IconButton(
@@ -1143,15 +959,6 @@ private fun InstalledThemeCard(
                     } else {
                         Text(
                             text = changesText(theme.appliedFields),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.primary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                    if (theme.sharedFromHere) {
-                        Text(
-                            text = stringResource(R.string.themes_shared_note),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.primary,
                             maxLines = 1,

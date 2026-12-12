@@ -111,14 +111,6 @@ data class CommunityTheme(
     val hiddenReason: String? = null,
 )
 
-/** Current upload terms of the community list; [version] is sent with every upload. */
-data class CommunityTerms(
-    val version: String,
-    val uploadTerms: String,
-    val copyrightPolicy: String,
-    val contact: String? = null,
-)
-
 data class CommunityPage(
     val themes: List<CommunityTheme>,
     val hasMore: Boolean,

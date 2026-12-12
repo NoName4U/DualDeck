@@ -4,11 +4,9 @@ import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -23,9 +21,9 @@ class CommunityThemeClientTest {
     @get:Rule
     val tmp = TemporaryFolder()
 
-    private class Fake(var respond: (CommunityThemeClient.Request) -> CommunityThemeClient.Response?) : CommunityThemeClient.Transport {
+    private class Fake(var respond: (CommunityThemeClient.Request) -> CommunityThemeClient.Response) : CommunityThemeClient.Transport {
         val requests = ArrayList<CommunityThemeClient.Request>()
-        override suspend fun send(request: CommunityThemeClient.Request): CommunityThemeClient.Response? {
+        override suspend fun send(request: CommunityThemeClient.Request): CommunityThemeClient.Response {
             requests.add(request)
             return respond(request)
         }
@@ -33,7 +31,7 @@ class CommunityThemeClientTest {
 
     private fun ok(body: String, code: Int = 200) = CommunityThemeClient.Response(code, body.toByteArray())
 
-    private fun client(fake: Fake) = CommunityThemeClient(fake, baseUrl = { "https://api.test" }, boundary = { "BOUNDARY" })
+    private fun client(fake: Fake) = CommunityThemeClient(fake, baseUrl = { "https://api.test" })
 
     private fun argb(hex: String) = CssValues.parseColor(hex)!!.toArgb()
 
@@ -61,11 +59,10 @@ class CommunityThemeClientTest {
     @Test
     fun listSendsTheQueryAndParsesThemes() = runBlocking {
         val fake = Fake { ok(listBody) }
-        val page = client(fake).list(" neon blue ", 2, CommunitySort.NEW, mineOnly = true)
+        val page = client(fake).list(" neon blue ", 2, CommunitySort.NEW)
         val r = fake.requests.single()
         assertEquals("GET", r.method)
-        assertEquals("https://api.test/api/themes?q=neon+blue&page=2&per_page=20&sort=new&mine=1", r.url)
-        assertEquals(CommunityThemeClient.Auth.REQUIRED, r.auth)
+        assertEquals("https://api.test/api/themes?q=neon+blue&page=2&per_page=20&sort=new", r.url)
         assertTrue(page.hasMore)
         assertEquals(2, page.themes.size)
         val a = page.themes[0]
@@ -101,32 +98,10 @@ class CommunityThemeClientTest {
     }
 
     @Test
-    fun termsArePublicAndParsed() = runBlocking {
-        val fake = Fake {
-            ok("""{"version":"2026-11-12","upload_terms":"Be nice.\nOnly your own work.","copyright_policy":"Send notices to us.","contact":"legal@example.test"}""")
-        }
-        val terms = client(fake).terms()
-        val r = fake.requests.single()
-        assertEquals("GET", r.method)
-        assertEquals("https://api.test/api/themes/terms", r.url)
-        assertEquals(CommunityThemeClient.Auth.NONE, r.auth)
-        assertEquals(CommunityTerms("2026-11-12", "Be nice.\nOnly your own work.", "Send notices to us.", "legal@example.test"), terms)
-
-        fake.respond = { ok("""{"upload_terms":"T"}""") }
-        fails("server") { client(fake).terms() }
-        fake.respond = { ok("""{"version":"  "}""") }
-        fails("server") { client(fake).terms() }
-        assertNull(CommunityThemeClient.parseTerms("""{"version":"v2","upload_terms":"T","copyright_policy":"C","contact":null}""").contact)
-        assertNull(CommunityThemeClient.parseTerms("""{"version":"v2","upload_terms":"T","copyright_policy":"C","contact":"  "}""").contact)
-        assertEquals("", CommunityThemeClient.parseTerms("""{"version":"v2"}""").uploadTerms)
-    }
-
-    @Test
-    fun publicListIsOptionalAuthWithoutEmptyQuery() = runBlocking {
+    fun publicListWithoutEmptyQuery() = runBlocking {
         val fake = Fake { ok("""{"themes":[],"page":1,"has_more":false}""") }
-        val page = client(fake).list("", 0, CommunitySort.POPULAR, mineOnly = false)
+        val page = client(fake).list("", 0, CommunitySort.POPULAR)
         assertEquals("https://api.test/api/themes?page=1&per_page=20&sort=popular", fake.requests.single().url)
-        assertEquals(CommunityThemeClient.Auth.OPTIONAL, fake.requests.single().auth)
         assertTrue(page.themes.isEmpty())
         assertFalse(page.hasMore)
     }
@@ -135,88 +110,41 @@ class CommunityThemeClientTest {
     fun errorsMapToCodes() {
         val fake = Fake { ok("""{"error":"too_large","message":"Zip is too big"}""", 413) }
         val c = client(fake)
-        assertEquals("Zip is too big", fails("too_large") { c.delete("x") }.message)
+        assertEquals("Zip is too big", fails("too_large") { c.list("", 1, CommunitySort.POPULAR) }.message)
         fake.respond = { ok("""{"error":"text_rejected","message":"Name not allowed"}""", 422) }
-        fails("text_rejected") { c.delete("x") }
+        fails("text_rejected") { c.list("", 1, CommunitySort.POPULAR) }
         fake.respond = { ok("""{"error":"invalid_theme","message":"Bad css"}""", 422) }
-        fails("invalid_theme") { c.delete("x") }
+        fails("invalid_theme") { c.list("", 1, CommunitySort.POPULAR) }
         fake.respond = { ok("", 429) }
-        fails("rate_limited") { c.delete("x") }
+        fails("rate_limited") { c.list("", 1, CommunitySort.POPULAR) }
         fake.respond = { ok("""{"error":"not_found"}""", 404) }
-        assertEquals("not_found", fails("not_found") { c.delete("x") }.message)
+        assertEquals("not_found", fails("not_found") { c.list("", 1, CommunitySort.POPULAR) }.message)
         fake.respond = { ok("""{"error":"terms_required","message":"Accept the terms"}""", 422) }
-        assertEquals("Accept the terms", fails("terms_required") { c.delete("x") }.message)
+        assertEquals("Accept the terms", fails("terms_required") { c.list("", 1, CommunitySort.POPULAR) }.message)
         fake.respond = { ok("""{"error":"terms_outdated"}""", 422) }
-        fails("terms_outdated") { c.delete("x") }
+        fails("terms_outdated") { c.list("", 1, CommunitySort.POPULAR) }
         fake.respond = { ok("""{"error":"forbidden"}""", 403) }
-        fails("forbidden") { c.delete("x") }
+        fails("forbidden") { c.list("", 1, CommunitySort.POPULAR) }
         fake.respond = { ok("", 403) }
-        fails("forbidden") { c.delete("x") }
+        fails("forbidden") { c.list("", 1, CommunitySort.POPULAR) }
         fake.respond = { ok("<html>oops</html>", 502) }
-        fails("server") { c.delete("x") }
+        fails("server") { c.list("", 1, CommunitySort.POPULAR) }
         fake.respond = { ok("""{"error":"something_new"}""", 500) }
-        fails("server") { c.delete("x") }
+        fails("server") { c.list("", 1, CommunitySort.POPULAR) }
         fake.respond = { ok("", 401) }
-        fails("unauthorized") { c.delete("x") }
-        fake.respond = { null }
-        fails("unauthorized") { c.delete("x") }
+        fails("unauthorized") { c.list("", 1, CommunitySort.POPULAR) }
         fake.respond = { throw IOException("timeout") }
-        fails("network") { c.list("", 1, CommunitySort.POPULAR, false) }
+        fails("network") { c.list("", 1, CommunitySort.POPULAR) }
         fake.respond = { ok("not json") }
-        fails("server") { c.list("", 1, CommunitySort.POPULAR, false) }
+        fails("server") { c.list("", 1, CommunitySort.POPULAR) }
     }
 
     @Test
-    fun uploadIsMultipartWithMetaAndZip() = runBlocking {
-        val fake = Fake { ok("""{"id":"new-id","version":2}""", 201) }
-        val zip = byteArrayOf(0x50, 0x4b, 3, 4, 0, -1, 10, 13)
-        val preview = ThemeSpec(primary = argb("#123456"), fontFile = "/abs/font.ttf")
-        val meta = CommunityThemeClient.uploadMeta("Blue", "Calm", "Sam", preview, "old-id", "2026-11-12")
-        val up = client(fake).upload(meta, zip)
-        assertEquals(CommunityThemeClient.Upload("new-id", 2), up)
-        val r = fake.requests.single()
-        assertEquals("POST", r.method)
-        assertEquals("https://api.test/api/themes", r.url)
-        assertEquals(CommunityThemeClient.Auth.REQUIRED, r.auth)
-        assertEquals("multipart/form-data; boundary=BOUNDARY", r.contentType)
-        val body = r.body!!
-        val head = "--BOUNDARY\r\nContent-Disposition: form-data; name=\"meta\"\r\n\r\n$meta\r\n" +
-            "--BOUNDARY\r\nContent-Disposition: form-data; name=\"file\"; filename=\"theme.zip\"\r\nContent-Type: application/zip\r\n\r\n"
-        val tail = "\r\n--BOUNDARY--\r\n"
-        assertArrayEquals(head.toByteArray() + zip + tail.toByteArray(), body)
-
-        val m = Json.parseToJsonElement(meta.toString()).jsonObject
-        assertEquals(setOf("name", "description", "author_name", "preview", "replaces_id", "terms_version"), m.keys)
-        assertEquals("old-id", m["replaces_id"]!!.jsonPrimitive.content)
-        assertEquals("2026-11-12", m["terms_version"]!!.jsonPrimitive.content)
-        val p = m["preview"]!!.jsonObject
-        assertEquals("#FF123456", p["primary"]!!.jsonPrimitive.content)
-        assertEquals("true", p["hasFont"]!!.jsonPrimitive.content)
-        assertFalse(p.toString().contains("/abs/"))
-        assertEquals(JsonNull, CommunityThemeClient.uploadMeta("B", "", "S", null, null, "v")["replaces_id"])
-        assertEquals(JsonNull, CommunityThemeClient.uploadMeta("B", "", "S", null, null, "v")["preview"])
-    }
-
-    @Test
-    fun reportDeleteAndDownloadRequests() = runBlocking {
-        val fake = Fake { r -> if (r.url.endsWith("/download")) ok("PKzip") else CommunityThemeClient.Response(204, ByteArray(0)) }
-        val c = client(fake)
-        c.report("t-1", "copyright", "Copied from somewhere")
-        c.report("t-1", "broken", "  ")
-        c.delete("t-1")
+    fun downloadRequest() = runBlocking {
+        val fake = Fake { ok("PKzip") }
         val dest = File(tmp.root, "dl.zip")
-        c.download("t-1", dest)
-        val (rep, repNull, del, dl) = fake.requests
-        assertEquals("POST", rep.method)
-        assertEquals("https://api.test/api/themes/t-1/report", rep.url)
-        assertEquals("application/json", rep.contentType)
-        val o = Json.parseToJsonElement(rep.body!!.decodeToString()) as JsonObject
-        assertEquals("copyright", o["reason"]!!.jsonPrimitive.content)
-        assertEquals("Copied from somewhere", o["details"]!!.jsonPrimitive.content)
-        assertEquals(JsonNull, (Json.parseToJsonElement(repNull.body!!.decodeToString()) as JsonObject)["details"])
-        assertEquals("DELETE", del.method)
-        assertEquals("https://api.test/api/themes/t-1", del.url)
-        assertEquals(CommunityThemeClient.Auth.REQUIRED, del.auth)
+        client(fake).download("t-1", dest)
+        val dl = fake.requests.single()
         assertEquals("https://api.test/api/themes/t-1/download", dl.url)
         assertEquals(CommunityThemeClient.MAX_DOWNLOAD_BYTES, dl.maxResponseBytes)
         assertEquals("PKzip", dest.readText())
@@ -324,7 +252,7 @@ class CommunityThemeClientTest {
     @Test
     fun listWithoutAThemeArrayIsAServerError() {
         val fake = Fake { CommunityThemeClient.Response(200, """{"updateAvailable":true,"versionCode":8}""".toByteArray()) }
-        fails("server") { client(fake).list("", 1, CommunitySort.POPULAR, mineOnly = false) }
+        fails("server") { client(fake).list("", 1, CommunitySort.POPULAR) }
         assertTrue(CommunityThemeClient.parsePage("""{"themes":[]}""").themes.isEmpty())
     }
 

@@ -82,8 +82,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import app.gamenative.R
 import app.gamenative.runtime.requireWineRuntime
-import app.gamenative.optimize.OptimizeCards
-import app.gamenative.optimize.OptimizeController
 import app.gamenative.shadercache.FossilizeManager
 import app.gamenative.ui.theme.ThemedAlertDialog
 import app.gamenative.ui.util.applyScreenEffectsConfig
@@ -162,11 +160,8 @@ import app.gamenative.utils.ContainerUtils
 import app.gamenative.utils.downloader.CoreDriverDownloader
 import app.gamenative.utils.protonFixes.CommonControlsV6
 import app.gamenative.utils.CustomGameScanner
-import app.gamenative.utils.DebugReportUtils
 import app.gamenative.utils.GameSessionId
 import app.gamenative.utils.GuestOutputTail
-import app.gamenative.utils.DebugRunParams
-import app.gamenative.utils.DebugRunParamsHolder
 import app.gamenative.utils.DotNetCoreDetector
 import app.gamenative.utils.ExecutableSelectionUtils
 import app.gamenative.utils.FexCodeCaches
@@ -177,7 +172,6 @@ import app.gamenative.utils.LsfgVkManager
 import app.gamenative.utils.ManifestComponentHelper
 import app.gamenative.utils.ModDllOverrides
 import app.gamenative.utils.WindowActivity
-import app.gamenative.utils.PerfSampler
 import app.gamenative.utils.GameCompatibilityService
 import app.gamenative.utils.SessionReport
 import app.gamenative.utils.launchdependencies.BionicSteamAssetsDependency
@@ -194,7 +188,6 @@ import app.gamenative.utils.SteamTokenLogin
 import app.gamenative.enums.Marker
 import app.gamenative.utils.MarkerUtils
 import app.gamenative.utils.OpenALRedist
-import app.gamenative.utils.OptimizeState
 import app.gamenative.utils.PhysXLayout
 import app.gamenative.utils.SteamUtils
 import app.gamenative.utils.VcSideBySide
@@ -584,7 +577,6 @@ fun XServerScreen(
     bootToContainer: Boolean,
     testGraphics: Boolean = false,
     diagnostics: Boolean = false,
-    debugRun: Boolean = false,
     isOffline: Boolean = false,
     registerBackAction: ( ( ) -> Unit ) -> Unit,
     navigateBack: () -> Unit,
@@ -622,10 +614,6 @@ fun XServerScreen(
         runCatching { windowActivity.start(context) }
         withContext(Dispatchers.IO) {
             runCatching { AppExitRecorder.markSessionStart(context, ContainerUtils.resolveGameName(appId)) }
-            // Only a launch with a step on trial needs its container read here.
-            if (OptimizeState.templateId != null) {
-                runCatching { ContainerUtils.getContainer(context, appId) }.getOrNull()?.let { OptimizeController.trialStarted(it) }
-            }
         }
     }
 
@@ -2658,7 +2646,6 @@ fun XServerScreen(
                                 bootToContainer,
                                 testGraphics,
                                 diagnostics,
-                                debugRun,
                                 xServerState,
                                 envVars,
                                 container,
@@ -2693,14 +2680,6 @@ fun XServerScreen(
                                 android.os.Handler(android.os.Looper.getMainLooper()).post {
                                     ContainerAffinity.arm(handler, taskAffinityMask, taskAffinityMaskWoW64)
                                 }
-                            }
-
-                            if (debugRun) {
-                                PerfSampler.start(
-                                    context,
-                                    fpsProvider = fpsProvider,
-                                    drives = container.drives,
-                                )
                             }
 
                             // Pin game process to performance cores (CPUs 4-7)
@@ -4563,7 +4542,6 @@ private fun setupXEnvironment(
     bootToContainer: Boolean,
     testGraphics: Boolean,
     diagnostics: Boolean,
-    debugRun: Boolean,
     xServerState: MutableState<XServerState>,
     envVars: EnvVars,
     container: Container?,
@@ -4624,12 +4602,7 @@ private fun setupXEnvironment(
     val enableBox86Logs = WinlatorPrefManager.getBoolean("enable_box86_64_logs", false)
     val wineDebugChannels = PrefManager.wineDebugChannels
     // explicitly enable or disable Wine debug channels
-    if (debugRun) {
-        envVars.put("WINEDEBUG", "warn+seh,+loaddll,+process,+timestamp,+pid,+tid")
-        envVars.put("DXVK_LOG_LEVEL", "info")
-        envVars.put("DXVK_LOG_PATH", "none")
-        envVars.put("VKD3D_DEBUG", "warn")
-    } else if (diagnostics) {
+    if (diagnostics) {
         envVars.put("WRAPPER_DIAG", "1")
         envVars.put("WRAPPER_DIAG_APPID", appId)
         envVars.put("WRAPPER_LOG_LEVEL", "info")
@@ -4647,13 +4620,12 @@ private fun setupXEnvironment(
     }
     // capture debug output to file if either Wine or Box86/64 logging is enabled
     var logFile: File? = null
-    val captureLogs = debugRun || enableWineDebug || enableBox86Logs
+    val captureLogs = enableWineDebug || enableBox86Logs
     if (captureLogs) {
         val wineLogDir = File(context.getExternalFilesDir(null), "wine_logs")
         wineLogDir.mkdirs()
-        logFile = File(wineLogDir, if (debugRun) "debug_run_$appId.log" else "wine_debug.log")
+        logFile = File(wineLogDir, "wine_debug.log")
         if (logFile.exists()) logFile.delete()
-        if (debugRun) DebugReportUtils.startLogcatCapture(context, appId)
     }
 
     GuestOutputTail.reset()
@@ -4782,10 +4754,6 @@ private fun setupXEnvironment(
             envVars.remove("WRAPPER_MAX_IMAGE_COUNT")
         }
         if (!envVars.has("WINEESYNC")) envVars.put("WINEESYNC", "1")
-        if (debugRun) {
-            DebugRunParamsHolder.get(appId)?.let { DebugRunParams.applyToDebugEnv(envVars, appId, it) }
-            PerfSampler.armCpuProfile(DebugRunParamsHolder.get(appId)?.attach?.contains(DebugRunParams.ATTACH_CPU) == true)
-        }
 
         val graphicsDriverConfig = KeyValueSet(container.getGraphicsDriverConfig())
         if (graphicsDriverConfig.get("version").lowercase(Locale.getDefault()).contains("gen8")) {
@@ -5759,7 +5727,6 @@ private fun exit(
         container.saveData()
     }
 
-    PerfSampler.halt()
 
     val sessionProperties = mapOf(
         "game_name" to ContainerUtils.resolveGameName(appId),
@@ -5779,18 +5746,13 @@ private fun exit(
         val fingerprint = CoroutineScope(Dispatchers.IO).async { SessionReport.crashFingerprintProperties(container, reason) }
         runBlocking { withTimeoutOrNull(200) { fingerprint.await() } }
     }.getOrNull().orEmpty()
-    val exitProperties = OptimizeController.exitProperties(
-        (frameRating?.context ?: PluviaApp.xServerView?.context)?.applicationContext, container, sessionProperties,
-    )
+    val exitProperties = sessionProperties
     PostHog.capture(
         event = "game_exited",
         properties = exitProperties,
     )
-    val optimizeContext = (frameRating?.context ?: PluviaApp.xServerView?.context)?.applicationContext
-    val judging = CoroutineScope(Dispatchers.IO).launch {
-        val run = SessionReport.recordRun(container, exitProperties)
-        val judged = OptimizeCards.withCard(exitProperties, OptimizeController.afterExit(optimizeContext, appId, container, exitProperties))
-        if (run != null && judged !== exitProperties) SessionReport.rewriteRun(run, judged)
+    CoroutineScope(Dispatchers.IO).launch {
+        SessionReport.recordRun(container, exitProperties)
     }
     (frameRating?.context ?: PluviaApp.xServerView?.context)?.let { ctx -> runCatching { AppExitRecorder.markSessionEnd(ctx) } }
     runCatching { windowActivity.stop() }
@@ -5835,13 +5797,6 @@ private fun exit(
                 .onFailure { Timber.w(it, "Code map upload failed") }
             runCatching { FexCodePages.uploadAfterSession(appContext, container, appId, codePages) }
                 .onFailure { Timber.w(it, "Code page upload failed") }
-        }
-    }
-    // A step judged a crash comes off now that Wine is down, not at the next launch.
-    optimizeContext?.let { appContext ->
-        CoroutineScope(Dispatchers.IO).launch {
-            judging.join()
-            OptimizeController.revertCrashed(appContext, container)
         }
     }
     GogGalaxyService.stop(blocking = false)

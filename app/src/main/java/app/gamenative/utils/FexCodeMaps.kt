@@ -7,7 +7,6 @@ import app.gamenative.PrefManager
 import app.gamenative.api.ApiResult
 import app.gamenative.api.CodeMapApi
 import app.gamenative.data.GameSource
-import app.gamenative.optimize.OptimizeIdentity
 import com.winlator.container.Container
 import com.winlator.contents.ContentsManager
 import com.winlator.core.GPUInformation
@@ -974,7 +973,7 @@ object FexCodeMaps {
         val source = ContainerUtils.extractGameSourceFromContainerId(containerId)
         runCatching {
             val install = container.drives?.let { ContainerUtils.getADrivePath(it) }?.let { File(it) }
-            OptimizeIdentity.build(source, ContainerUtils.extractGameIdFromContainerId(containerId), install)
+            GameBuildIdentity.build(source, ContainerUtils.extractGameIdFromContainerId(containerId), install)
         }.getOrNull()?.let { put("storeBuildId", it) }
         container.dxWrapper?.takeIf { it.isNotEmpty() }?.let { put("dxWrapper", it.take(64)) }
         container.graphicsDriver?.takeIf { it.isNotEmpty() }?.let { put("graphicsDriver", it.take(64)) }

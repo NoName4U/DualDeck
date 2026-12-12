@@ -51,7 +51,6 @@ import app.gamenative.mods.ModContainerResolver
 import app.gamenative.mods.NexusModManager
 import app.gamenative.html5.Html5OptInService
 import app.gamenative.html5.host.Html5Routing
-import app.gamenative.optimize.OptimizeController
 import app.gamenative.ui.component.dialog.CommunityConfigsDialog
 import app.gamenative.ui.component.dialog.CommunityHardwareScope
 import app.gamenative.ui.component.dialog.ContainerConfigDialog
@@ -60,7 +59,6 @@ import app.gamenative.ui.component.dialog.ExportFilesDialog
 import app.gamenative.ui.component.dialog.ImportFilesDialog
 import app.gamenative.ui.component.dialog.LoadingDialog
 import app.gamenative.ui.component.dialog.NexusModsDialog
-import app.gamenative.ui.component.dialog.OptimizeDialog
 import app.gamenative.ui.component.dialog.SaveBackupRestoreDialog
 import app.gamenative.ui.component.dialog.dialogScrollKeys
 import app.gamenative.ui.data.AppMenuOption
@@ -205,7 +203,6 @@ abstract class BaseAppScreen {
         private val exportSavesRequests = mutableStateMapOf<String, Boolean>()
         private val importSavesRequests = mutableStateMapOf<String, Boolean>()
         private val restoreSaveBackupRequests = mutableStateMapOf<String, Boolean>()
-        private val optimizeRequests = mutableStateMapOf<String, Boolean>()
         private var saveBackupsRevision by mutableIntStateOf(0)
         private val importFilesRequests = mutableStateMapOf<String, Boolean>()
         private val exportFilesRequests = mutableStateMapOf<String, Boolean>()
@@ -271,10 +268,6 @@ abstract class BaseAppScreen {
 
         fun shouldImportSaves(appId: String): Boolean {
             return importSavesRequests[appId] == true
-        }
-
-        fun requestOptimize(appId: String) {
-            optimizeRequests[appId] = true
         }
 
         fun requestRestoreSaveBackup(appId: String) {
@@ -559,18 +552,6 @@ abstract class BaseAppScreen {
     }
 
     @Composable
-    protected open fun getAiDebugRunOption(
-        context: Context,
-        libraryItem: LibraryItem,
-        onAiDebugRun: () -> Unit,
-    ): AppMenuOption? {
-        return AppMenuOption(
-            AppOptionMenuType.AiDebugRun,
-            onClick = { onAiDebugRun() },
-        )
-    }
-
-    @Composable
     protected open fun getShareDiagnosticsOption(
         context: Context,
         libraryItem: LibraryItem,
@@ -709,22 +690,6 @@ abstract class BaseAppScreen {
                     applyKnownConfigForLibraryItem(context, libraryItem)
                 }
             },
-        )
-    }
-
-    @Composable
-    protected open fun getOptimizeOption(
-        context: Context,
-        libraryItem: LibraryItem,
-    ): AppMenuOption? {
-        // optimize tunes the wine container from wine session samples; html5 runs never produce any.
-        val isHtml5 = Html5Routing.rememberIsHtml5App(context, libraryItem.appId)
-        if (isHtml5) return null
-        return AppMenuOption(
-            optionType = AppOptionMenuType.Optimize,
-            onClick = { requestOptimize(libraryItem.appId) },
-            // A goal can only be picked once the game has run in its container.
-            enabled = SessionReport.hasRun(context, libraryItem.appId),
         )
     }
 
@@ -869,7 +834,6 @@ abstract class BaseAppScreen {
         val configOptions = if (supportsContainerConfig()) {
             listOfNotNull(
                 getUseKnownConfigOption(context, libraryItem),
-                getOptimizeOption(context, libraryItem),
                 getBrowseCommunityConfigsOption(context, libraryItem),
                 getExportConfigOption(context, libraryItem),
                 getImportConfigOption(context, libraryItem),
@@ -1382,7 +1346,6 @@ abstract class BaseAppScreen {
         onClickPlay: (Boolean) -> Unit,
         onTestGraphics: () -> Unit,
         onPlayWithDiagnostics: () -> Unit,
-        onAiDebugRun: () -> Unit,
         exportFrontendLauncher: ActivityResultLauncher<String>,
         onOpenStorePage: (() -> Unit)?,
         isInstalled: Boolean,
@@ -1397,7 +1360,6 @@ abstract class BaseAppScreen {
             getRunContainerOption(context, libraryItem, onClickPlay)?.let { menuOptions.add(it) }
             getTestGraphicsOption(context, libraryItem, onTestGraphics)?.let { menuOptions.add(it) }
             getPlayWithDiagnosticsOption(context, libraryItem, onPlayWithDiagnostics)?.let { menuOptions.add(it) }
-            getAiDebugRunOption(context, libraryItem, onAiDebugRun)?.let { menuOptions.add(it) }
             getShareDiagnosticsOption(context, libraryItem)?.let { menuOptions.add(it) }
             getExportRunMetricsOption(context, libraryItem)?.let { menuOptions.add(it) }
             getResetContainerOption(context, libraryItem)?.let { menuOptions.add(it) }
@@ -1470,7 +1432,6 @@ abstract class BaseAppScreen {
         onClickPlay: (Boolean) -> Unit,
         onTestGraphics: () -> Unit,
         onPlayWithDiagnostics: () -> Unit,
-        onAiDebugRun: () -> Unit,
         onBack: () -> Unit,
     ) {
         val context = LocalContext.current
@@ -2025,7 +1986,6 @@ abstract class BaseAppScreen {
             onClickPlay,
             onTestGraphics,
             onPlayWithDiagnostics,
-            onAiDebugRun,
             exportFrontendLauncher,
             onOpenStorePage,
             isInstalledState,
@@ -2303,12 +2263,6 @@ abstract class BaseAppScreen {
                 },
                 onDismiss = { clearRestoreSaveBackupRequest(appId) },
             )
-        }
-
-        LaunchedEffect(appId) { OptimizeController.surfaceCard(context, appId) }
-
-        if (optimizeRequests[appId] == true) {
-            OptimizeDialog(appId = appId, gameName = displayInfo.name, onDismiss = { optimizeRequests.remove(appId) })
         }
 
         if (importFilesRequested) {

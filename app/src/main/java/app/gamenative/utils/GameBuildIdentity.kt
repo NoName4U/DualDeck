@@ -1,4 +1,4 @@
-package app.gamenative.optimize
+package app.gamenative.utils
 
 import app.gamenative.service.store.StoreGames
 import app.gamenative.data.AmazonGame
@@ -15,7 +15,7 @@ import org.json.JSONObject
  * Who a game is in its store, for the server: the store's own id ([storeId]) and the build installed ([build]).
  * The container's app id is the store id for Steam and GOG, but a local row id for Epic and Amazon.
  */
-object OptimizeIdentity {
+object GameBuildIdentity {
     private const val MAX_INFO_BYTES = 256L * 1024
     private const val MAX_BUILD_LENGTH = 64
 
@@ -87,3 +87,6 @@ object OptimizeIdentity {
     /** The build a goggame-<id>.info names: buildId, else versionName. */
     fun gogBuild(info: JSONObject): String? = info.optStringOrNull("buildId") ?: info.optStringOrNull("versionName")
 }
+
+private fun JSONObject.optStringOrNull(key: String): String? =
+    if (has(key) && !isNull(key)) optString(key).takeIf { it.isNotEmpty() } else null

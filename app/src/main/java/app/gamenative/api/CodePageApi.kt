@@ -40,9 +40,6 @@ object CodePageApi {
         if (integrityToken != null) {
             builder.header("X-Integrity-Token", integrityToken)
         }
-        runBlocking(Dispatchers.IO) { AccountApi.currentAccessTokenOrNull() }?.let {
-            builder.header("Authorization", "Bearer $it")
-        }
         return execute(builder.build()) { JSONObject(it) }
     }
 

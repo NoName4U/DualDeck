@@ -4,7 +4,7 @@ import android.content.Context
 import app.gamenative.R
 import app.gamenative.data.GameSource
 import app.gamenative.service.SteamService
-import app.gamenative.ui.screen.support.SupportGameFiles
+import app.gamenative.utils.FileHashes
 import app.gamenative.utils.DotNetFramework40Step
 import app.gamenative.utils.DotNetFrameworkStep
 import app.gamenative.utils.PreInstallSteps
@@ -44,7 +44,7 @@ object DotNetFramework40Dependency : LaunchDependency {
         try {
             dest.parentFile?.mkdirs()
             SteamService.fetchFile(DotNetFramework40Step.URL, dest, callbacks.setLoadingProgress)
-            val sha256 = SupportGameFiles.sha256(dest)
+            val sha256 = FileHashes.sha256(dest)
             if (!sha256.equals(DotNetFramework40Step.SHA256, ignoreCase = true)) {
                 dest.delete()
                 Timber.tag(TAG).e("%s has sha256 %s, deleted", DotNetFramework40Step.FILE_NAME, sha256)

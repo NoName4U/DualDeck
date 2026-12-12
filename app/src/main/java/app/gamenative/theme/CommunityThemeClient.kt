@@ -1,17 +1,14 @@
 package app.gamenative.theme
 
-import app.gamenative.api.AccountApi
 import app.gamenative.api.GameNativeApi
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.net.URLEncoder
-import java.util.UUID
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
@@ -25,15 +22,11 @@ import timber.log.Timber
 class CommunityThemeClient(
     private val transport: Transport,
     private val baseUrl: () -> String,
-    private val boundary: () -> String = { "gn-theme-" + UUID.randomUUID().toString() },
 ) {
-
-    enum class Auth { NONE, OPTIONAL, REQUIRED }
 
     class Request(
         val method: String,
         val url: String,
-        val auth: Auth,
         val contentType: String? = null,
         val body: ByteArray? = null,
         val maxResponseBytes: Long = MAX_JSON_BYTES,
@@ -42,57 +35,27 @@ class CommunityThemeClient(
     class Response(val code: Int, val body: ByteArray)
 
     interface Transport {
-        /** Null when [Request.auth] is [Auth.REQUIRED] and there is no usable account session. */
-        suspend fun send(request: Request): Response?
+        suspend fun send(request: Request): Response
     }
 
-    data class Upload(val id: String, val version: Int)
-
-    suspend fun list(query: String, page: Int, sort: CommunitySort, mineOnly: Boolean): CommunityPage {
+    suspend fun list(query: String, page: Int, sort: CommunitySort): CommunityPage {
         val params = buildList {
             if (query.isNotBlank()) add("q" to query.trim())
             add("page" to page.coerceAtLeast(1).toString())
             add("per_page" to PAGE_SIZE.toString())
             add("sort" to if (sort == CommunitySort.NEW) "new" else "popular")
-            if (mineOnly) add("mine" to "1")
         }
         val qs = params.joinToString("&") { (k, v) -> "$k=${URLEncoder.encode(v, "UTF-8")}" }
-        val r = call(Request("GET", "${baseUrl()}/api/themes?$qs", if (mineOnly) Auth.REQUIRED else Auth.OPTIONAL))
+        val r = call(Request("GET", "${baseUrl()}/api/themes?$qs"))
         return parsePage(r.body.toString(Charsets.UTF_8))
     }
 
     suspend fun download(id: String, dest: File) {
-        val r = call(Request("GET", "${baseUrl()}/api/themes/${encodeId(id)}/download", Auth.OPTIONAL, maxResponseBytes = MAX_DOWNLOAD_BYTES))
+        val r = call(Request("GET", "${baseUrl()}/api/themes/${encodeId(id)}/download", maxResponseBytes = MAX_DOWNLOAD_BYTES))
         if (r.body.size < 4 || r.body[0] != 'P'.code.toByte() || r.body[1] != 'K'.code.toByte()) {
             throw CommunityException("server", "Download is not a theme file")
         }
         dest.writeBytes(r.body)
-    }
-
-    suspend fun upload(meta: JsonObject, zip: ByteArray): Upload {
-        val b = boundary()
-        val r = call(Request("POST", "${baseUrl()}/api/themes", Auth.REQUIRED, "multipart/form-data; boundary=$b", multipart(b, meta.toString(), zip)))
-        val o = parseObject(r.body.toString(Charsets.UTF_8))
-        val id = o.str("id") ?: throw CommunityException("server", "Upload response has no id")
-        return Upload(id, o.int("version") ?: 1)
-    }
-
-    suspend fun terms(): CommunityTerms {
-        val r = call(Request("GET", "${baseUrl()}/api/themes/terms", Auth.NONE))
-        return parseTerms(r.body.toString(Charsets.UTF_8))
-    }
-
-    suspend fun delete(id: String) {
-        expectNoContent(call(Request("DELETE", "${baseUrl()}/api/themes/${encodeId(id)}", Auth.REQUIRED)))
-    }
-
-    suspend fun report(id: String, reason: String, details: String?) {
-        val body = JsonObject(mapOf("reason" to JsonPrimitive(reason), "details" to (details?.takeIf { it.isNotBlank() }?.let(::JsonPrimitive) ?: JsonNull)))
-        expectNoContent(call(Request("POST", "${baseUrl()}/api/themes/${encodeId(id)}/report", Auth.REQUIRED, JSON_TYPE, body.toString().toByteArray())))
-    }
-
-    private fun expectNoContent(r: Response) {
-        if (r.code != 204) throw CommunityException("server", "Unexpected response ${r.code}")
     }
 
     private suspend fun call(request: Request): Response {
@@ -104,7 +67,7 @@ class CommunityThemeClient(
             throw e
         } catch (e: Exception) {
             throw CommunityException("network", e.message)
-        } ?: throw CommunityException("unauthorized")
+        }
         if (r.code !in 200..299) {
             val e = errorOf(r.code, r.body.toString(Charsets.UTF_8))
             Timber.w("Community ${request.method} ${request.url.substringBefore('?')} -> ${r.code} ${e.code}: ${e.message}")
@@ -117,8 +80,6 @@ class CommunityThemeClient(
         const val PAGE_SIZE = 20
         const val MAX_JSON_BYTES = 4L * 1024 * 1024
         const val MAX_DOWNLOAD_BYTES = 16L * 1024 * 1024
-        const val MAX_PREVIEW_BYTES = 16 * 1024
-        private const val JSON_TYPE = "application/json"
         private val CODES = setOf(
             "unauthorized", "not_found", "too_large", "invalid_theme", "text_rejected", "rate_limited",
             "terms_required", "terms_outdated", "forbidden",
@@ -150,50 +111,6 @@ class CommunityThemeClient(
             return CommunityException(code, o?.str("message")?.takeIf { it.isNotBlank() })
         }
 
-        fun multipart(boundary: String, meta: String, zip: ByteArray): ByteArray {
-            val out = ByteArrayOutputStream(zip.size + 1024)
-            fun w(s: String) = out.write(s.toByteArray(Charsets.UTF_8))
-            w("--$boundary\r\n")
-            w("Content-Disposition: form-data; name=\"meta\"\r\n\r\n")
-            w(meta)
-            w("\r\n--$boundary\r\n")
-            w("Content-Disposition: form-data; name=\"file\"; filename=\"theme.zip\"\r\n")
-            w("Content-Type: application/zip\r\n\r\n")
-            out.write(zip)
-            w("\r\n--$boundary--\r\n")
-            return out.toByteArray()
-        }
-
-        fun uploadMeta(
-            name: String,
-            description: String,
-            authorName: String,
-            preview: ThemeSpec?,
-            replacesId: String?,
-            termsVersion: String,
-        ): JsonObject =
-            JsonObject(
-                linkedMapOf(
-                    "name" to JsonPrimitive(name),
-                    "description" to JsonPrimitive(description),
-                    "author_name" to JsonPrimitive(authorName),
-                    "preview" to (preview?.let(::previewJson) ?: JsonNull),
-                    "replaces_id" to (replacesId?.let(::JsonPrimitive) ?: JsonNull),
-                    "terms_version" to JsonPrimitive(termsVersion),
-                ),
-            )
-
-        fun parseTerms(body: String): CommunityTerms {
-            val o = parseObject(body)
-            val version = o.str("version")?.trim()?.takeIf { it.isNotEmpty() } ?: throw CommunityException("server", "Terms have no version")
-            return CommunityTerms(
-                version = version,
-                uploadTerms = o.str("upload_terms").orEmpty(),
-                copyrightPolicy = o.str("copyright_policy").orEmpty(),
-                contact = o.str("contact")?.trim()?.takeIf { it.isNotEmpty() },
-            )
-        }
-
         fun parsePage(body: String): CommunityPage {
             val o = parseObject(body)
             val list = o["themes"] as? JsonArray ?: throw CommunityException("server", "Response has no theme list")
@@ -223,9 +140,6 @@ class CommunityThemeClient(
         /** Flat preview object; see [ThemeSpecJson.encode]. */
         fun previewJson(s: ThemeSpec): JsonObject = ThemeSpecJson.encode(s)
 
-        /** The list accepts a preview up to [MAX_PREVIEW_BYTES]; a larger one is left out of the upload. */
-        fun previewFits(s: ThemeSpec): Boolean = previewJson(s).toString().toByteArray().size <= MAX_PREVIEW_BYTES
-
         fun parsePreview(o: JsonObject): ThemeSpec? = ThemeSpecJson.decode(o)
 
         private fun parseObject(body: String): JsonObject = try {
@@ -239,9 +153,9 @@ class CommunityThemeClient(
         private fun JsonObject.int(key: String): Int? = (this[key] as? JsonPrimitive)?.let { it.longOrNull?.toInt() ?: it.doubleOrNull?.toInt() }
     }
 
-    /** OkHttp through the app's GameNative account session; [AccountApi.sendAuthorized] refreshes once on a 401. */
+    /** Plain OkHttp, no account. */
     object HttpTransport : Transport {
-        override suspend fun send(request: Request): Response? {
+        override suspend fun send(request: Request): Response {
             val build: (okhttp3.Request.Builder) -> okhttp3.Request.Builder = { b ->
                 val body = request.body?.toRequestBody(request.contentType?.toMediaTypeOrNull())
                 b.url(request.url).method(request.method, body)
@@ -249,12 +163,7 @@ class CommunityThemeClient(
             val read: (okhttp3.Response) -> Response = { resp ->
                 Response(resp.code, readCapped(resp.body.byteStream(), request.maxResponseBytes))
             }
-            fun plain(): Response = GameNativeApi.httpClient.newCall(build(okhttp3.Request.Builder()).build()).execute().use(read)
-            return when (request.auth) {
-                Auth.NONE -> plain()
-                Auth.REQUIRED -> AccountApi.sendAuthorized(build, read)
-                Auth.OPTIONAL -> AccountApi.sendAuthorized(build, read) ?: plain()
-            }
+            return GameNativeApi.httpClient.newCall(build(okhttp3.Request.Builder()).build()).execute().use(read)
         }
 
         private fun readCapped(input: InputStream, max: Long): ByteArray {

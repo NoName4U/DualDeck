@@ -180,15 +180,6 @@ object SessionReport {
         null
     }
 
-    /** Replaces a run file written by [recordRun], for properties settled after it was written. */
-    fun rewriteRun(file: File, properties: Map<String, Any>) {
-        try {
-            writeRun(file, properties)
-        } catch (e: Exception) {
-            Timber.w(e, "SessionReport: rewrite run failed")
-        }
-    }
-
     private fun writeRun(file: File, properties: Map<String, Any>) {
         val tmp = File(file.parentFile, "${file.name}.tmp")
         tmp.writeText(JSONObject(properties).toString())
@@ -212,7 +203,6 @@ object SessionReport {
     fun exportLastRun(context: Context, appId: String, gameName: String): File? = try {
         lastRunFile(context, appId)?.let { run ->
             val json = JSONObject(run.readText())
-            json.optJSONObject("optimize_state")?.remove("template_id")
             runCatching { JSONObject(json.optString("container_config")) }.getOrNull()?.let { json.put("container_config", it) }
             run.name.removeSuffix(".json").toLongOrNull()?.let { json.put("recorded_at_ms", it) }
             json.put("device", JSONObject(DeviceInfo.exportProperties(context)))
@@ -324,7 +314,6 @@ object SessionReport {
             runCatching { putAll(SessionProcessTelemetry.properties()) }
                 .onFailure { Timber.w(it, "SessionReport: process properties failed") }
             put("fps_cap_configured", app.gamenative.powercontrol.PowerManager.targetFps.coerceAtLeast(0))
-            put("optimize_state", OptimizeState.properties())
             runCatching {
                 val designCap = frameRating?.fpsBy5Min?.takeIf { it.isNotEmpty() }
                     ?.let { designCapDetected(it, PowerTelemetry.bucketLoads()) } ?: false

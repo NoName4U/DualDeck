@@ -9,7 +9,6 @@ import androidx.lifecycle.viewModelScope
 import app.gamenative.BuildConfig
 import app.gamenative.PluviaApp
 import app.gamenative.PrefManager
-import app.gamenative.billing.Membership
 import app.gamenative.data.BootAdRepository
 import app.gamenative.data.GameProcessInfo
 import app.gamenative.data.GameSource
@@ -34,12 +33,9 @@ import app.gamenative.utils.CustomGameScanner
 import app.gamenative.ui.data.MainState
 import app.gamenative.ui.enums.ConnectionState
 import app.gamenative.ui.screen.PluviaScreen
-import app.gamenative.ui.screen.support.SupportAppliedRun
 import app.gamenative.utils.BootProgress
 import app.gamenative.utils.ContainerUtils
 import app.gamenative.utils.PreInstallSteps
-import app.gamenative.utils.DebugReportUtils
-import app.gamenative.utils.DebugRunParamsHolder
 import app.gamenative.utils.IntentLaunchManager
 import app.gamenative.utils.SteamUtils
 import app.gamenative.utils.UpdateInfo
@@ -53,7 +49,6 @@ import java.io.File
 import java.nio.file.Paths
 import javax.inject.Inject
 import kotlin.io.path.name
-import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import app.gamenative.service.cloud.CloseSyncTracker
 import app.gamenative.service.cloud.ExitCloudSync
@@ -83,35 +78,19 @@ class MainViewModel @Inject constructor(
 
     companion object {
         private const val KEY_CURRENT_SCREEN_ROUTE = "current_screen_route"
-        private const val SHORT_SESSION_MS = 90 * 1000L
-        private const val AI_DEBUG_OFFER_INTERVAL_MS = 3 * 24 * 60 * 60 * 1000L
         private const val BOOT_GAME_SEEN_GRACE_MS = 15_000L
-        private const val LOW_RATING_MAX = 3
-        private val FAILURE_TAGS = setOf("does_not_open", "no_graphics", "directx_error")
         private const val BOOT_AD_REUSE_WINDOW_MS = 2 * 60 * 1000L
 
         var gamePlayedThisSession = false
             private set
     }
 
-    private var gameSessionStartTime = 0L
     private var bootAdShownAtMs = 0L
     private var bootAdHiddenAtMs = 0L
     private var bootAdDismissedAtMs = 0L
     private var bootAdDwellReported = false
     private var bootAwaitingGameWindow = false
     private var gameWindowSeen = false
-    /** The game whose feedback dialog is open, for the help offer after a low rating. */
-    private var pendingFeedbackAppId: String? = null
-
-    fun onGameFeedbackResolved(context: Context, rating: Int?, tags: Set<String> = emptySet()) {
-        val appId = pendingFeedbackAppId ?: return
-        pendingFeedbackAppId = null
-        if (rating != null && (rating <= LOW_RATING_MAX || tags.any { it in FAILURE_TAGS })) {
-            viewModelScope.launch { offerAiDebugRun(context, appId, "low_rating") }
-        }
-    }
-
     sealed class MainUiEvent {
         data object OnBackPressed : MainUiEvent()
         data object OnLoggedOut : MainUiEvent()
@@ -121,8 +100,6 @@ class MainViewModel @Inject constructor(
         data class SteamDisconnected(val isTerminal: Boolean) : MainUiEvent()
         data object ShowDiscordSupportDialog : MainUiEvent()
         data class ShowGameFeedbackDialog(val appId: String) : MainUiEvent()
-        data class ShowDebugReportDialog(val appId: String) : MainUiEvent()
-        data class ShowAiDebugOffer(val appId: String, val trigger: String) : MainUiEvent()
         data class UbisoftExit(val appId: String, val outcome: app.gamenative.service.ubisoft.UbisoftExitOutcome) : MainUiEvent()
         data object ServiceReady : MainUiEvent()
     }
@@ -132,10 +109,6 @@ class MainViewModel @Inject constructor(
 
     private val _uiEvent = Channel<MainUiEvent>()
     val uiEvent = _uiEvent.receiveAsFlow()
-
-    private val pendingDebugReports = mutableMapOf<String, Deferred<File?>>()
-
-    fun pendingDebugReport(appId: String): Deferred<File?>? = pendingDebugReports[appId]
 
     private val _offline = MutableStateFlow(false)
     val isOffline: StateFlow<Boolean> get() = _offline
@@ -279,7 +252,7 @@ class MainViewModel @Inject constructor(
      * The gamescope counterpart of [onWindowMapped]'s application-window check: the game maps its
      * window on gamescope's Xwayland, which this X server never sees, so the daemon's published
      * frames stand in for the map (see [GameNativeDrm.GAME_CONTENT_FRAMES]). Without this every
-     * gamescope quit looked like "no window" to [maybeOfferAiDebugRun] and to game_exited.
+     * gamescope quit looked like "no window" to game_exited.
      */
     private val onGamescopeGameContent: (AndroidEvent.GamescopeGameContent) -> Unit = {
         if (!gameWindowSeen) Timber.i("gamescope session published game content; counting the game window as seen")
@@ -309,7 +282,6 @@ class MainViewModel @Inject constructor(
             PluviaScreen.Home.route -> PluviaScreen.Home
             PluviaScreen.XServer.route -> PluviaScreen.XServer
             PluviaScreen.Settings.route -> PluviaScreen.Settings
-            PluviaScreen.Support.route -> PluviaScreen.Support
             PluviaScreen.Chat.route -> PluviaScreen.Chat
             else -> null
         }
@@ -328,16 +300,6 @@ class MainViewModel @Inject constructor(
                 currentScreen = restoredScreen,
                 connectionState = initialConnectionState,
             )
-        }
-
-        // A debug run the previous process never finished: offer its recovered report once.
-        viewModelScope.launch {
-            DebugReportUtils.recovery?.let { recovered ->
-                recovered.await()
-                if (DebugReportUtils.recovery === recovered) DebugReportUtils.recovery = null
-            }
-            withContext(Dispatchers.IO) { DebugReportUtils.takePendingOffer(appContext) }
-                ?.let { _uiEvent.send(MainUiEvent.ShowDebugReportDialog(it)) }
         }
 
         // Register event handlers
@@ -546,7 +508,6 @@ class MainViewModel @Inject constructor(
             currentScreen.startsWith(PluviaScreen.Home.route) -> PluviaScreen.Home
             currentScreen == PluviaScreen.XServer.route -> PluviaScreen.XServer
             currentScreen == PluviaScreen.Settings.route -> PluviaScreen.Settings
-            currentScreen == PluviaScreen.Support.route -> PluviaScreen.Support
             currentScreen.startsWith("chat") -> PluviaScreen.Chat
             else -> PluviaScreen.LoginUser
         }
@@ -621,28 +582,17 @@ class MainViewModel @Inject constructor(
         _state.update { it.copy(diagnostics = value) }
     }
 
-    fun setDebugRun(value: Boolean) {
-        _state.update { it.copy(debugRun = value) }
-    }
-
     fun launchApp(context: Context, appId: String) {
         launchAppWithArgs(context, appId, null)
     }
 
     fun launchAppWithArgs(context: Context, appId: String, execArgs: String?) {
-        gameSessionStartTime = System.currentTimeMillis()
         gameWindowSeen = false
         gamePlayedThisSession = true
         PrefManager.hasAttemptedGameLaunch = true
         PendingSaveUploads.remove(context, appId)
         // Show booting splash before launching the app
         viewModelScope.launch {
-            _state.value.takeIf { !it.debugRun && !it.bootToContainer && !it.testGraphics && !it.diagnostics }?.let {
-                withContext(Dispatchers.IO) { SupportAppliedRun.pending(context, appId) }?.let { pending ->
-                    DebugRunParamsHolder.set(appId, pending.run)
-                    setDebugRun(true)
-                }
-            }
             viewModelScope.launch(Dispatchers.IO) {
                 libraryPlayHistoryDao.upsert(
                     LibraryPlayHistory(
@@ -780,15 +730,6 @@ class MainViewModel @Inject constructor(
                 SteamService.notifyRunningProcesses()
 
                 val steamHostFailure = app.gamenative.ui.screen.xserver.SteamHostStatusWatch.takeFailure()
-                val debugRun = _state.value.debugRun
-                if (debugRun) {
-                    setDebugRun(false)
-                    pendingDebugReports[appId] = viewModelScope.async {
-                        DebugReportUtils.createPendingReport(context, appId)
-                    }
-                    _uiEvent.send(MainUiEvent.ShowDebugReportDialog(appId))
-                }
-
                 runCatching {
                     withContext(Dispatchers.IO) { ContainerUtils.getContainer(context, appId) }
                 }.getOrNull()?.let { FossilizeManager.uploadPendingAsync(context, it, closeSyncKey) }
@@ -803,18 +744,8 @@ class MainViewModel @Inject constructor(
 
                 // After app closes, check if we need to show the feedback dialog
                 // Show feedback if: first time running this game OR config was changed
-                val sessionLengthMs = if (gameSessionStartTime > 0) {
-                    System.currentTimeMillis() - gameSessionStartTime
-                } else {
-                    0L
-                }
-                gameSessionStartTime = 0L
 
-                if (debugRun) {
-                    return@launch
-                }
-
-                // the game screen already showed why steamhost gave up; no crash-help offer for it.
+                // the game screen already showed why steamhost gave up.
                 if (steamHostFailure != null) return@launch
 
                 // The Ubisoft stand-in reports a refused session or an error after the run.
@@ -837,12 +768,6 @@ class MainViewModel @Inject constructor(
                     }
                 }
 
-                val aiOfferRequested = maybeOfferAiDebugRun(context, appId, sessionLengthMs)
-                if (aiOfferRequested) {
-                    return@launch
-                }
-
-                var feedbackRequested = false
                 try {
                     // Show feedback for all stores except custom games.
                     val feedbackGameSource = ContainerUtils.extractGameSourceFromContainerId(appId)
@@ -854,7 +779,6 @@ class MainViewModel @Inject constructor(
                         if (!shown) {
                             container.putExtra("discord_support_prompt_shown", "true")
                             container.saveData()
-                            feedbackRequested = true
                             _uiEvent.send(MainUiEvent.ShowGameFeedbackDialog(appId))
                         }
 
@@ -864,7 +788,6 @@ class MainViewModel @Inject constructor(
                             container.putExtra("config_changed", "false")
                             container.saveData()
                             // Show the feedback dialog
-                            feedbackRequested = true
                             _uiEvent.send(MainUiEvent.ShowGameFeedbackDialog(appId))
                         }
                     } else {
@@ -874,7 +797,6 @@ class MainViewModel @Inject constructor(
                     Timber.w(e, "Failed to check/update feedback dialog state for $appId")
                 }
 
-                if (feedbackRequested) pendingFeedbackAppId = appId
             } finally {
                 onComplete?.invoke()
             }
@@ -882,36 +804,6 @@ class MainViewModel @Inject constructor(
             // backstop: a launch cancelled before it runs, or one that throws before the sync, must not
             // leave the delete waiting forever.
             closeSync.complete()
-        }
-    }
-
-    private suspend fun maybeOfferAiDebugRun(context: Context, appId: String, sessionLengthMs: Long): Boolean {
-        val trigger = when {
-            !gameWindowSeen -> "no_window"
-            sessionLengthMs in 1 until SHORT_SESSION_MS -> "short_session"
-            else -> return false
-        }
-        // html5 never maps an X window, so without this the "no_window" offer would fire after every
-        // html5 session.
-        if (withContext(Dispatchers.IO) { app.gamenative.html5.host.Html5Routing.isHtml5App(context, appId) }) return false
-        return offerAiDebugRun(context, appId, trigger)
-    }
-
-    private suspend fun offerAiDebugRun(context: Context, appId: String, trigger: String): Boolean {
-        if (PrefManager.hideAiFeatures) return false
-        return try {
-            val container = ContainerUtils.getContainer(context, appId)
-            val now = System.currentTimeMillis()
-            val lastShownForGame = container.getExtra("ai_debug_offer_last_shown", "0").toLongOrNull() ?: 0L
-            if (now - lastShownForGame < AI_DEBUG_OFFER_INTERVAL_MS) return false
-
-            container.putExtra("ai_debug_offer_last_shown", now.toString())
-            container.saveData()
-            _uiEvent.send(MainUiEvent.ShowAiDebugOffer(appId, trigger))
-            true
-        } catch (e: Exception) {
-            Timber.w(e, "Failed to evaluate AI debug offer for $appId")
-            false
         }
     }
 

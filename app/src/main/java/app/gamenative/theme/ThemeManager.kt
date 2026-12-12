@@ -115,15 +115,10 @@ object ThemeManager {
         var name: String? = null,
     )
 
-    /** [spec] is the theme as translated; [shared] is what a share uploads. */
-    private class ShareInfo(val spec: ThemeSpec, val shared: ThemeSpec, val blocker: ShareBlocker?)
-
     private val entries = ArrayList<Entry>()
-    @Volatile private var shareInfo: Map<String, ShareInfo> = emptyMap()
     /** Latest list record of each community theme seen this session. */
     private val communitySeen = ConcurrentHashMap<String, CommunityTheme>()
     private val community: CommunityThemeClient get() = CommunityThemeClient.default
-    @Volatile private var communityTermsCache: CommunityTerms? = null
     private val manifests = HashMap<String, DeckyThemeManifest>()
     /** Read from its file on the first translation. */
     private var classMap: SteamClassMap? = null
@@ -524,7 +519,7 @@ object ThemeManager {
             val communityLatest = HashMap<String, Int>()
             for ((id, communityId, name) in communityTargets) {
                 val listed = try {
-                    community.list(name, 1, CommunitySort.POPULAR, mineOnly = false).themes.onEach { communitySeen[it.id] = it }
+                    community.list(name, 1, CommunitySort.POPULAR).themes.onEach { communitySeen[it.id] = it }
                         .firstOrNull { it.id == communityId }
                 } catch (e: CancellationException) {
                     throw e
@@ -576,27 +571,19 @@ object ThemeManager {
         _themes.value.first { it.id == id }
     }
 
-    val isSignedIn: Boolean get() = PrefManager.gameNativeSignedIn.value
-
     private fun communityFailure(e: Throwable?, fallback: String): CommunityException = when (e) {
         is CommunityException -> e
         else -> CommunityException(fallback, e?.message)
     }
 
-    private suspend fun <T> communityOp(name: String, fallback: String, needsAccount: Boolean, block: suspend () -> T): Result<T> {
-        if (needsAccount && !isSignedIn) return Result.failure(CommunityException("unauthorized"))
+    private suspend fun <T> communityOp(name: String, fallback: String, block: suspend () -> T): Result<T> {
         val r = op(name, block)
         return r.exceptionOrNull()?.let { Result.failure(communityFailure(it, fallback)) } ?: r
     }
 
-    /** The community listing of a theme this account shared, from the last list seen or the account's uploads. */
-    suspend fun sharedListing(communityId: String): CommunityTheme? =
-        communitySeen[communityId]
-            ?: communityList("", 1, CommunitySort.NEW, mineOnly = true).getOrNull()?.themes?.firstOrNull { it.id == communityId }
-
-    suspend fun communityList(query: String, page: Int, sort: CommunitySort, mineOnly: Boolean = false): Result<CommunityPage> =
-        communityOp("communityList", "server", needsAccount = mineOnly) {
-            val result = community.list(query, page, sort, mineOnly)
+    suspend fun communityList(query: String, page: Int, sort: CommunitySort): Result<CommunityPage> =
+        communityOp("communityList", "server") {
+            val result = community.list(query, page, sort)
             for (t in result.themes) communitySeen[t.id] = t
             mutex.withLock {
                 var changed = false
@@ -623,7 +610,7 @@ object ThemeManager {
         }
 
     suspend fun installFromCommunity(theme: CommunityTheme): Result<InstalledTheme> =
-        communityOp("installFromCommunity", "invalid_theme", needsAccount = false) {
+        communityOp("installFromCommunity", "invalid_theme") {
             val existing = mutex.withLock { entries.firstOrNull { it.communityInstalled && it.communityId == theme.id }?.id }
             val installed = downloadCommunity(theme, existing)
             _themes.value.firstOrNull { it.id == installed.id } ?: installed
@@ -638,127 +625,6 @@ object ThemeManager {
             zip.delete()
         }
     }
-
-    /** Upload terms of the community list, fetched once per session and again after an upload reports them outdated. */
-    suspend fun communityTerms(): Result<CommunityTerms> =
-        communityOp("communityTerms", "server", needsAccount = false) {
-            communityTermsCache ?: community.terms().also { communityTermsCache = it }
-        }
-
-    suspend fun setShareDisplayName(name: String) {
-        op("setShareDisplayName") {
-            mutex.withLock { saveShareDisplayNameLocked(name) }
-        }
-    }
-
-    private fun saveShareDisplayNameLocked(name: String) {
-        val n = ShareDisplayName.normalize(name)
-        if (n == _shareDisplayName.value) return
-        _shareDisplayName.value = n
-        saveLocked()
-    }
-
-    fun shareBlocker(id: String): ShareBlocker? = shareInfo[id]?.blocker ?: if (shareInfo.containsKey(id)) null else ShareBlocker.EMPTY
-
-    suspend fun shareTheme(
-        id: String,
-        name: String,
-        description: String,
-        authorName: String,
-        termsVersion: String,
-    ): Result<CommunityTheme> =
-        communityOp("shareTheme", "invalid_theme", needsAccount = true) {
-            val title = name.trim()
-            if (title.isEmpty()) throw CommunityException("invalid_theme", "The theme needs a name")
-            val (info, version, linked) = mutex.withLock {
-                val e = entries.firstOrNull { it.id == id } ?: throw CommunityException("not_found", "No theme $id")
-                val linkedId = e.communityId?.takeIf { cid ->
-                    val seen = communitySeen[cid]
-                    if (seen != null) seen.mine else e.communityMine
-                }
-                Triple(shareInfo[id] ?: throw CommunityException("invalid_theme"), manifests[id]?.version ?: "v1.0", linkedId)
-            }
-            when (info.blocker) {
-                ShareBlocker.EMPTY -> throw CommunityException("invalid_theme")
-                ShareBlocker.TOO_LARGE -> throw CommunityException("too_large")
-                null -> {}
-            }
-            val spec = info.shared
-            val zip = File(appContext.cacheDir, "theme-share-${System.nanoTime()}.zip")
-            val uploaded = try {
-                CommunityThemePackage.write(spec, title, authorName.trim(), version, description.trim(), zip)
-                if (zip.length() > CommunityThemePackage.MAX_ZIP_BYTES) throw CommunityException("too_large")
-                val bytes = zip.readBytes()
-                fun meta(replaces: String?) =
-                    CommunityThemeClient.uploadMeta(title, description.trim(), authorName.trim(), spec.takeIf(CommunityThemeClient::previewFits), replaces, termsVersion)
-                val result = try {
-                    try {
-                        community.upload(meta(linked), bytes)
-                    } catch (e: CommunityException) {
-                        if (linked == null || e.code != "not_found") throw e
-                        community.upload(meta(null), bytes)
-                    }
-                } catch (e: CommunityException) {
-                    if (e.code == "terms_outdated" || e.code == "terms_required") communityTermsCache = null
-                    throw e
-                }
-                CommunityTheme(
-                    id = result.id,
-                    name = title,
-                    description = description.trim().ifEmpty { null },
-                    authorName = authorName.trim().ifEmpty { null },
-                    version = result.version,
-                    downloads = communitySeen[result.id]?.downloads ?: 0,
-                    sizeBytes = bytes.size.toLong(),
-                    preview = spec.copy(fontFile = null, backgroundImage = null).takeIf { !it.isEmpty },
-                    mine = true,
-                )
-            } finally {
-                zip.delete()
-            }
-            communitySeen[uploaded.id] = uploaded
-            mutex.withLock {
-                val e = entries.firstOrNull { it.id == id }
-                if (e != null) {
-                    e.communityId = uploaded.id
-                    e.communityVersion = uploaded.version
-                    e.communityMine = true
-                    e.communityInstalled = false
-                    e.updateAvailable = null
-                }
-                _shareDisplayName.value = ShareDisplayName.normalize(authorName)
-                saveLocked()
-                if (e != null) relistLocked()
-            }
-            uploaded
-        }
-
-    suspend fun deleteCommunityTheme(communityId: String): Result<Unit> =
-        communityOp("deleteCommunityTheme", "server", needsAccount = true) {
-            community.delete(communityId)
-            communitySeen.remove(communityId)
-            mutex.withLock {
-                var changed = false
-                for (e in entries) {
-                    if (e.communityId != communityId) continue
-                    e.communityId = null
-                    e.communityVersion = null
-                    e.communityInstalled = false
-                    e.communityMine = false
-                    e.updateAvailable = if (e.storeId != null) e.updateAvailable else null
-                    changed = true
-                }
-                if (changed) {
-                    saveLocked()
-                    relistLocked()
-                }
-            }
-        }
-
-    suspend fun reportCommunityTheme(communityId: String, reason: String, details: String?): Result<Unit> =
-        communityOp("reportCommunityTheme", "server", needsAccount = true) {
-            community.report(communityId, reason, details)
-        }
 
     private suspend fun downloadAndInstall(t: StoreTheme, enable: Boolean, forceId: String? = null): InstalledTheme {
         val blob = t.downloadBlobId ?: throw IOException("Theme ${t.name} has no download")
@@ -1011,7 +877,7 @@ object ThemeManager {
         val assets = assets()
         val cm = classMapLocked()
         val out = ArrayList<InstalledTheme>()
-        val share = HashMap<String, ShareInfo>()
+        val fonts = HashSet<String>()
         var active = ThemeSpec.EMPTY
         // themes made here are listed first and applied last, so their changes show over the other themes
         val ownSpecs = ArrayList<ThemeSpec>()
@@ -1031,8 +897,7 @@ object ThemeManager {
                 Timber.w(ex, "ThemeManager: translating ${e.id} failed")
                 TranslationResult(ThemeSpec.EMPTY, 0, 0)
             }
-            val shared = if (native) res.spec else CommunityThemePackage.ownFilesOnly(res.spec, stateDir(e.id))
-            share[e.id] = ShareInfo(res.spec, shared, CommunityThemePackage.blocker(shared))
+            res.spec.fontFile?.let(fonts::add)
             if (e.enabled) {
                 if (e.custom) ownSpecs.add(res.spec) else active = active.overlay(res.spec)
                 enabledCount++
@@ -1062,8 +927,7 @@ object ThemeManager {
         }
         for (s in ownSpecs) active = active.overlay(s)
         if (full) {
-            ThemeFonts.prune(fontDir, share.values.mapNotNullTo(HashSet()) { it.spec.fontFile })
-            shareInfo = share
+            ThemeFonts.prune(fontDir, fonts)
             _themes.value = out
             listed = true
             _themesListed.value = true

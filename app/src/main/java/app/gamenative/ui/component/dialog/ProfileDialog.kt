@@ -84,7 +84,6 @@ fun ProfileDialog(
     }
 
     var selectedItem by remember(state) { mutableStateOf(state) }
-    var showSupporters by remember { mutableStateOf(false) }
     val scrollState = rememberScrollState()
 
     ThemedAlertDialog(
@@ -176,12 +175,6 @@ fun ProfileDialog(
                                     Text(text = stringResource(R.string.help_and_support))
                                 }
 
-                                RingFilledTonalButton(modifier = Modifier.fillMaxWidth(), onClick = { showSupporters = true }, colors = PluviaTheme.tonalButtonColors()) {
-                                    Icon(imageVector = Icons.AutoMirrored.Filled.StarHalf, contentDescription = null)
-                                    Spacer(modifier = Modifier.size(ButtonDefaults.IconSize))
-                                    Text(text = stringResource(R.string.hall_of_fame))
-                                }
-
                                 if(isOffline) {
                                     RingFilledTonalButton(modifier = Modifier.fillMaxWidth(), onClick = onGoOnline, colors = PluviaTheme.tonalButtonColors()) {
                                         Icon(imageVector = Icons.AutoMirrored.Filled.Login, contentDescription = null)
@@ -254,7 +247,6 @@ fun ProfileDialog(
         textContentColor = PluviaTheme.dialogTextColor,
     )
 
-    SupportersDialog(visible = showSupporters, onDismiss = { showSupporters = false })
 }
 
 @Preview(uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL)
