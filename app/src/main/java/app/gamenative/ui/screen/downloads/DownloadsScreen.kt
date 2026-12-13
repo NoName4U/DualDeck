@@ -203,89 +203,113 @@ fun HomeDownloadsScreen(
                 onBack = onBack,
             )
         }
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .focusOnNavigationKey(sectionFocus)
-                .background(PluviaTheme.screenBackground)
-                .statusBarsPadding()
-                .displayCutoutPadding(),
-        ) {
-            DownloadsHeader(
-                title = stringResource(selectedSection.titleResId),
-                onBack = onBack,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-            )
-
-            val isPortrait = LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
-
-            if (isPortrait) {
-                // Portrait: horizontal tab row above the content
-                DownloadsTabRow(
-                    sections = sections,
-                    selectedSection = selectedSection,
-                    selectedFocus = sectionFocus,
-                    onSectionSelected = { selectedSectionIndex = it.ordinal },
+        val sectionContent: @Composable () -> Unit = {
+            when (selectedSection) {
+                DownloadsSection.Downloads -> DownloadsContent(
+                    state = state,
+                    onResumeDownload = viewModel::onResumeDownload,
+                    onPauseDownload = viewModel::onPauseDownload,
+                    onCancelDownload = viewModel::onCancelDownload,
+                    onPauseAll = viewModel::onPauseAll,
+                    onResumeAll = viewModel::onResumeAll,
+                    onCancelAll = viewModel::onCancelAll,
+                    onClearFinished = viewModel::onClearFinished,
+                    onOpenGame = { item ->
+                        openGame(item.gameSource, item.appId, item.gameName, item.iconUrl)
+                    },
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
+                        .fillMaxSize()
+                        .padding(20.dp),
+                )
+
+                DownloadsSection.Storage -> ContainerStorageManagerContent(
+                    state = storageManagerState,
+                    onOpenGame = { gameSource, appId, name, iconUrl ->
+                        openGame(gameSource, appId.removePrefix("${gameSource.name}_"), name, iconUrl)
+                    },
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(20.dp),
                 )
             }
-
-            Row(
+        }
+        if (dualScreenShown) {
+            // DualDeck: the top screen in the 3DS style, like the settings pages.
+            app.gamenative.dualscreen.DualSettingsTop(
+                title = stringResource(selectedSection.titleResId),
+                icon = selectedSection.icon,
+                position = "${selectedSectionIndex + 1} / ${sections.size}",
                 modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = 16.dp, vertical = if (isPortrait) 0.dp else 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    .statusBarsPadding()
+                    .displayCutoutPadding()
+                    .focusOnNavigationKey(sectionFocus),
             ) {
-                if (!isPortrait && !dualScreenShown) {
-                    DownloadsSidebar(
+                app.gamenative.dualscreen.DualInsetPanel(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 18.dp, vertical = 14.dp),
+                ) {
+                    sectionContent()
+                }
+            }
+        } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .focusOnNavigationKey(sectionFocus)
+                    .background(PluviaTheme.screenBackground)
+                    .statusBarsPadding()
+                    .displayCutoutPadding(),
+            ) {
+                DownloadsHeader(
+                    title = stringResource(selectedSection.titleResId),
+                    onBack = onBack,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                )
+
+                val isPortrait = LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
+
+                if (isPortrait) {
+                    // Portrait: horizontal tab row above the content
+                    DownloadsTabRow(
                         sections = sections,
                         selectedSection = selectedSection,
                         selectedFocus = sectionFocus,
                         onSectionSelected = { selectedSectionIndex = it.ordinal },
                         modifier = Modifier
-                            .width(96.dp)
-                            .fillMaxHeight(),
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
                     )
                 }
 
-                Surface(
+                Row(
                     modifier = Modifier
                         .weight(1f)
-                        .fillMaxHeight(),
-                    shape = RoundedCornerShape(24.dp),
-                    color = PluviaTheme.colors.surfacePanel.copy(alpha = 0.94f),
-                    tonalElevation = 2.dp,
-                    shadowElevation = 12.dp,
+                        .padding(horizontal = 16.dp, vertical = if (isPortrait) 0.dp else 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    when (selectedSection) {
-                        DownloadsSection.Downloads -> DownloadsContent(
-                            state = state,
-                            onResumeDownload = viewModel::onResumeDownload,
-                            onPauseDownload = viewModel::onPauseDownload,
-                            onCancelDownload = viewModel::onCancelDownload,
-                            onPauseAll = viewModel::onPauseAll,
-                            onResumeAll = viewModel::onResumeAll,
-                            onCancelAll = viewModel::onCancelAll,
-                            onClearFinished = viewModel::onClearFinished,
-                            onOpenGame = { item ->
-                                openGame(item.gameSource, item.appId, item.gameName, item.iconUrl)
-                            },
+                    if (!isPortrait && !dualScreenShown) {
+                        DownloadsSidebar(
+                            sections = sections,
+                            selectedSection = selectedSection,
+                            selectedFocus = sectionFocus,
+                            onSectionSelected = { selectedSectionIndex = it.ordinal },
                             modifier = Modifier
-                                .fillMaxSize()
-                                .padding(20.dp),
+                                .width(96.dp)
+                                .fillMaxHeight(),
                         )
+                    }
 
-                        DownloadsSection.Storage -> ContainerStorageManagerContent(
-                            state = storageManagerState,
-                            onOpenGame = { gameSource, appId, name, iconUrl ->
-                                openGame(gameSource, appId.removePrefix("${gameSource.name}_"), name, iconUrl)
-                            },
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(20.dp),
-                        )
+                    Surface(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
+                        shape = RoundedCornerShape(24.dp),
+                        color = PluviaTheme.colors.surfacePanel.copy(alpha = 0.94f),
+                        tonalElevation = 2.dp,
+                        shadowElevation = 12.dp,
+                    ) {
+                        sectionContent()
                     }
                 }
             }

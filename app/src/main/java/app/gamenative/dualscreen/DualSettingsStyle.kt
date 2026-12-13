@@ -275,3 +275,21 @@ fun DualToggle(checked: Boolean, enabled: Boolean) {
         }
     }
 }
+
+/**
+ * A recessed 3DS-style panel for a page's main content: the dark inset with a thin rim, and
+ * Material content inside drawn in the 3DS palette and font.
+ */
+@Composable
+fun DualInsetPanel(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val palette = LocalDualPalette.current
+    val shape = RoundedCornerShape(22.dp)
+    Box(
+        modifier
+            .clip(shape)
+            .background(palette.inset)
+            .border(1.5.dp, palette.insetBorder, shape),
+    ) {
+        CompositionLocalProvider(LocalContentColor provides palette.text) { content() }
+    }
+}
