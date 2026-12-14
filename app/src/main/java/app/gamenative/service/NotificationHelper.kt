@@ -29,7 +29,7 @@ class NotificationHelper @Inject constructor(@ApplicationContext appContext: Con
     companion object {
         private const val CHANNEL_ID = "pluvia_foreground_service"
         const val CHANNEL_SERVICE = CHANNEL_ID
-        private const val CHANNEL_NAME = "GameNative Foreground Service"
+        private const val CHANNEL_NAME = "DualDeck Foreground Service"
         private const val GROUP_KEY = "app.gamenative.services"
 
         const val NOTIFICATION_ID_STEAM = 1
@@ -51,7 +51,7 @@ class NotificationHelper @Inject constructor(@ApplicationContext appContext: Con
                 CHANNEL_NAME,
                 NotificationManager.IMPORTANCE_LOW,
             ).apply {
-                description = "Allows to display GameNative foreground notifications"
+                description = "Shows DualDeck's background work, such as downloads"
                 setShowBadge(false)
             }
             (context.getSystemService(NOTIFICATION_SERVICE) as NotificationManager).createNotificationChannel(channel)

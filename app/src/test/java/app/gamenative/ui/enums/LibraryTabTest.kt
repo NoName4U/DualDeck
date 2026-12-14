@@ -7,7 +7,6 @@ import org.junit.Test
 
 class LibraryTabTest {
     private val supported = listOf(
-        LibraryTab.RECOMMENDED,
         LibraryTab.ALL,
         LibraryTab.FAVORITES,
         LibraryTab.STEAM,
@@ -84,7 +83,6 @@ class LibraryTabTest {
     @Test
     fun serializeVisibleTabs_roundTripsSelection() {
         val visibleTabs = listOf(
-            LibraryTab.RECOMMENDED,
             LibraryTab.ALL,
             LibraryTab.FAVORITES,
             LibraryTab.GOG,
@@ -100,10 +98,9 @@ class LibraryTabTest {
     }
 
     @Test
-    fun configurableEntries_containsRecommendedAndStoreTabs() {
+    fun configurableEntries_containsStoreTabs() {
         assertEquals(
             listOf(
-                LibraryTab.RECOMMENDED,
                 LibraryTab.STEAM,
                 LibraryTab.GOG,
                 LibraryTab.EPIC,

@@ -27,12 +27,6 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
-      - name: Dummy credentials
-        run: |
-          cat <<EOT > local.properties
-          POSTHOG_API_KEY=dummy
-          POSTHOG_HOST=https://us.i.posthog.com
-          EOT
       - uses: gradle/actions/setup-gradle@v4
         with:
           # By default only master saves the build cache; save it from every

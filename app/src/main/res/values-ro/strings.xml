@@ -1,13 +1,8 @@
 ﻿<resources>
     <string name="app_name">DualDeck</string>
-    <string name="login_user">Autentificare utilizator</string>
-    <string name="login_2fa">Autentificare în doi pași</string>
     <string name="home">Acasă</string>
     <string name="settings">Setări</string>
-    <string name="login_qr">Autentificare QR</string>
-    <string name="app_library">Bibliotecă</string>
     <string name="app_downloads">Descărcări</string>
-    <string name="unknown_app">Aplicație necunoscută</string>
     <string name="steam_2fa_incorrect">Codul anterior a fost incorect, încearcă din nou.</string>
     <string name="steam_2fa_confirmation">Folosește aplicația Steam Mobile pentru a confirma autentificarea…</string>
     <string name="steam_2fa_device">Introdu codul de autentificare din aplicația ta de autentificare.</string>
@@ -22,7 +17,6 @@
     <string name="steam_imagefs_download_install_message">Imaginea Ubuntu trebuie descărcată și instalată înainte de a putea edita configurația. Această operațiune poate dura câteva minute. Vrei să continui?</string>
     <string name="steam_imagefs_install_title">Instalare ImageFS</string>
     <string name="steam_imagefs_install_message">Imaginea Ubuntu trebuie instalată înainte de a putea edita configurația. Această operațiune poate dura câteva minute. Vrei să continui?</string>
-    <string name="steam_reset_container_title">Resetare Container</string>
     <string name="library_reset_container_message">Aceasta va reseta containerul la configurația implicită.</string>
     <string name="base_app_reset_container_title">Resetezi containerul?</string>
     <string name="base_app_reset_container_confirm">Resetează</string>
@@ -43,7 +37,6 @@
     <string name="deleting">Ștergere…</string>
     <string name="amazon_uninstall_game_title">Dezinstalare joc</string>
     <string name="amazon_uninstall_confirmation_message">Sigur vrei să dezinstalezi %1$s? Această acțiune nu poate fi anulată.</string>
-    <string name="amazon_install_confirmation_message">Aplicația ce urmează să fie instalată are următoarele cerințe de spațiu. Vrei să continui?\n\n\tDimensiune descărcare: %1$s\n\tSpațiu disponibil: %2$s</string>
     <string name="amazon_verify_files_title">Verificare fișiere</string>
     <string name="amazon_verify_files_message">Se vor verifica toate fișierele instalate în raport cu manifestul de descărcare pentru a detecta fișiere lipsă sau corupte.\n\nAcest lucru poate dura ceva timp pentru jocuri mari.</string>
     <string name="amazon_verify_confirm">Verificare</string>
@@ -66,7 +59,6 @@
     <string name="epic_dlc_no_download">Nicio descărcare disponibilă</string>
     <string name="epic_dlc_download_failed">Nu s-a putut descărca: %1$s. Deschide Gestionează DLC pentru a încerca din nou.</string>
     <string name="steam_continue">Continuă</string>
-    <string name="header_img_desc">Imagine antet aplicație</string>
     <string name="download">Descărcare</string>
     <string name="install">Instalare</string>
     <string name="install_app">Instalează</string>
@@ -93,8 +85,6 @@
     <string name="private_branch_password_invalid">Cod de acces invalid</string>
     <string name="run_app">Pornește</string>
     <string name="download_prompt_title">Instalare aplicație</string>
-    <string name="calculating_space_requirements">Se calculează cerințele de spațiu...</string>
-    <string name="delete_prompt_title">Ștergere aplicație</string>
     <string name="cancel_download_prompt_title">Anulare descărcare</string>
     <string name="acknowledge">OK</string>
     <string name="yes">Da</string>
@@ -109,7 +99,6 @@
     <string name="downloads_section_title">Descărcări</string>
 
     <string name="downloads_empty">Nicio descărcare activă</string>
-    <string name="downloads_overview_subtitle">Urmărește descărcările active, întrerupte și reluabile</string>
     <string name="downloads_cancel_confirm">Anulezi descărcarea și ștergi fișierele pentru %1$s?</string>
     <string name="downloads_cancel_all">Anulează tot</string>
     <string name="downloads_clear_finished">Șterge finalizatele</string>
@@ -125,12 +114,9 @@
     <string name="storage_external">Extern</string>
     <string name="storage_free_of_total">%1$s: %2$s liber din %3$s</string>
     <string name="storage_calculating">%1$s: Se calculează…</string>
-    <string name="container_storage_title">Manager stocare</string>
-    <string name="container_storage_subtitle">Mută instalările între stocarea internă și externă</string>
     <string name="container_storage_summary">%1$d elemente • %2$s</string>
     <string name="container_storage_loading">Se încarcă inventarul stocării...</string>
     <string name="container_storage_empty">Nu s-au găsit instalări de jocuri ce pot fi mutate</string>
-    <string name="container_storage_source_and_status">%1$s • %2$s</string>
     <string name="container_storage_source_unknown">Sursă necunoscută</string>
     <string name="container_storage_location_internal">Intern</string>
     <string name="container_storage_location_external">Extern</string>
@@ -159,9 +145,7 @@
     <string name="container_storage_uninstall_failed">Dezinstalarea jocului a eșuat: %1$s</string>
     <string name="container_storage_unknown_container">Container necunoscut</string>
     <string name="container_storage_unknown_error">Eroare necunoscută</string>
-    <string name="settings_storage_title">Stocare</string>
     <string name="settings_storage_manage_title">Gestionează stocarea</string>
-    <string name="settings_storage_manage_subtitle">Revizuiește instalările, mută-le între locații de stocare și curăță containerele</string>
 
     <!-- Library Tabs -->
     <string name="tab_all">Toate</string>
@@ -169,36 +153,16 @@
     <string name="tab_gog">GOG</string>
     <string name="tab_epic">Epic</string>
     <string name="tab_amazon">Amazon</string>
-    <string name="tab_installed">Instalate</string>
     <string name="tab_local">Personalizat</string>
     <string name="library_tab_with_count">%1$s (%2$d)</string>
     <string name="library_search_close">Închide căutarea</string>
     <string name="default_user_name">Utilizator</string>
 
     <!-- Custom Games -->
-    <string name="custom_games_title">Jocuri personalizate</string>
-    <string name="custom_games_no_paths">Nicio cale adăugată</string>
-    <string name="custom_games_grant_permission">Acordă permisiunea</string>
-    <string name="custom_games_manual_subtitle">Adăugat din Bibliotecă</string>
-    <string name="custom_games_no_manual_entries">Niciun joc adăugat manual încă.</string>
-    <string name="custom_games_remove_path_title">Elimină calea</string>
-    <string name="custom_games_remove_path_message">Elimini această cale din scanare? Conținutul folderului va rămâne pe disc.</string>
-    <string name="custom_games_remove_path_content_desc">Elimină calea</string>
-    <string name="custom_games_path_removed_toast">Calea a fost eliminată din listă. Conținutul nu a fost șters.</string>
-    <string name="custom_games_remove_manual_title">Elimină jocul manual</string>
-    <string name="custom_games_remove_manual_message">Elimini acest folder adăugat manual din bibliotecă? Aceasta nu șterge fișierele de pe disc.</string>
-    <string name="custom_games_remove_manual_content_desc">Elimină folderul manual</string>
-    <string name="custom_games_manual_removed_toast">Folderul manual a fost eliminat din bibliotecă.</string>
-    <string name="custom_games_cannot_access">⚠ Nu se poate accesa (verifică dacă calea există)</string>
-    <string name="custom_games_permission_denied">⚠ Permisiune refuzată</string>
-    <string name="custom_games_zero_folders">0 foldere găsite</string>
-    <string name="custom_games_folders_found">%d foldere găsite</string>
-    <string name="custom_games_scan_description">Folderele din aceste căi sunt scanate pentru fișiere .exe și listate ca jocuri personalizate. Acest lucru poate încetini pornirea aplicației.</string>
     <string name="custom_game_folder_picker_error">Nu s-a putut rezolva calea folderului</string>
     <string name="custom_game_folder_add_failed">Acest folder nu a putut fi adăugat. În selectorul de foldere, deschide stocarea dispozitivului și selectează folderul de acolo.</string>
     <string name="container_config_drive_letter_missing">Lipsește litera unității</string>
     <string name="container_config_invalid_drive_path">Calea unității este invalidă</string>
-    <string name="custom_game_settings">Setări joc personalizat</string>
     <string name="custom_game_delete_title">Ștergere joc</string>
     <string name="custom_game_delete_message">Sigur vrei să dezinstalezi %1$s?</string>
     <string name="custom_game_unknown_developer">Necunoscut</string>
@@ -330,9 +294,6 @@
     <string name="mouse_speed_subtitle">Reglează viteza indicatorului pentru mișcarea tactilă și comenzile atribuite deplasării mouse-ului. Modul shooter folosește propria sensibilitate a privirii.</string>
     <string name="reset_mouse_speed">Resetează viteza mouse-ului</string>
     <string name="edit_physical_controller">Editează controllerul fizic</string>
-    <string name="controller_disconnected">Deconectat</string>
-    <string name="reset_onscreen_controls">Resetează controalele pe ecran</string>
-    <string name="open_navigation_menu">Deschide meniul de navigare</string>
     <string name="quick_menu_title">Meniu rapid</string>
     <string name="quick_menu_back">Înapoi</string>
     <string name="display_brightness">Luminozitatea ecranului</string>
@@ -348,7 +309,6 @@
     <string name="gamescope_scaler_fit">Potrivire</string>
     <string name="gamescope_scaler_stretch">Întindere</string>
     <string name="gamescope_scaler_fill">Umplere</string>
-    <string name="gamescope_apply_next_launch">Se aplică la următoarea lansare</string>
     <string name="gamescope_scaling_filter">Filtru de scalare</string>
     <string name="gamescope_filter_linear">Liniară</string>
     <string name="gamescope_filter_nearest">Cel mai apropiat</string>
@@ -373,7 +333,6 @@
     <string name="screen_effects_live_preview">Modificările se aplică instantaneu jocului curent.</string>
     <string name="screen_effects_color_adjustments">Ajustări de culoare</string>
     <string name="screen_effects_shader_toggles">Efecte shader</string>
-    <string name="screen_effects_scaling_mode">Mod de scalare</string>
     <string name="screen_effects_brightness">Luminozitate</string>
     <string name="screen_effects_contrast">Contrast</string>
     <string name="screen_effects_gamma">Gamma</string>
@@ -389,24 +348,19 @@
     <string name="screen_effects_ntsc_description">Adaugă distorsiune retro de televizor compozit, scurgere de culoare și linii de scanare.</string>
     <string name="screen_effects_reset">Resetează</string>
     <string name="screen_effects_close">Închide</string>
-    <string name="quick_menu_tab_general">General</string>
     <string name="quick_menu_tab_controller">Controller</string>
     <string name="performance_hud">HUD de performanță</string>
     <string name="performance_hud_description">Afișează sau ascunde suprapunerea din joc.</string>
     <string name="performance_hud_fps_limiter">Limitator FPS</string>
-    <string name="performance_hud_fps_limiter_description">Limitează rata de cadre în joc. Max.: %1$d Hz.</string>
     <string name="performance_hud_fps_limiter_target">FPS țintă</string>
-    <string name="performance_hud_fps_limiter_off">Nelimitat</string>
     <string name="performance_hud_fps_limiter_value">%1$d FPS</string>
     <string name="performance_hud_fps_limiter_lsfg_base">Limitează rata de bază. Rata de pe ecran este limita înmulțită cu multiplicatorul LSFG.</string>
     <string name="performance_hud_presets">Presetări</string>
-    <string name="performance_hud_presets_description">Comută rapid între aspecte HUD comune.</string>
     <string name="performance_hud_preset_fps_only">1</string>
     <string name="performance_hud_preset_essential">2</string>
     <string name="performance_hud_preset_battery">3</string>
     <string name="performance_hud_preset_full">4</string>
     <string name="performance_hud_appearance">Aspect</string>
-    <string name="performance_hud_appearance_description">Ajustează dimensiunea HUD-ului și opacitatea fundalului.</string>
     <string name="performance_hud_size">Dimensiune</string>
     <string name="performance_hud_size_small">S</string>
     <string name="performance_hud_size_medium">M</string>
@@ -416,7 +370,6 @@
     <string name="performance_hud_text_outline">Conturul textului</string>
     <string name="performance_hud_percentage_value">%1$d%%</string>
     <string name="performance_hud_metrics">Metrici afișați</string>
-    <string name="performance_hud_metrics_description">Alege ce statistici apar în suprapunere.</string>
     <string name="performance_hud_frame_rate">Rată de cadre</string>
     <string name="performance_hud_frame_rate_graph">Grafic FPS</string>
     <string name="performance_hud_cpu_usage">Utilizare CPU</string>
@@ -433,20 +386,13 @@
     <string name="performance_hud_gpu_temperature">Temperatura GPU</string>
     <string name="performance_hud_bottleneck">Factor limitativ</string>
     <string name="touchpad_help">Ajutor touchpad</string>
-    <string name="hide_controls_with_controller">Ascunde controalele pe ecran când există controller</string>
-    <string name="hide_controls_with_controller_description">Ascunde automat controalele pe ecran când un controller fizic este conectat</string>
 
     <!-- Controller Binding Dialog -->
-    <string name="select_binding">Selectează acțiunea</string>
     <string name="bind_button">Asociere: %1$s</string>
     <string name="current_binding">Curent: %1$s</string>
-    <string name="search_bindings">Caută acțiuni…</string>
     <string name="search_placeholder">Caută…</string>
     <string name="search">Căutare</string>
     <string name="category">Categorie</string>
-    <string name="keyboard_bindings">Tastatură</string>
-    <string name="mouse_bindings">Mouse</string>
-    <string name="gamepad_bindings">Gamepad</string>
     <string name="mouse">Mouse</string>
     <string name="gamepad">Gamepad</string>
     <string name="binding_none">Nimic</string>
@@ -488,7 +434,6 @@
     <string name="copy_size_from_element">Copiază mărimea de la element</string>
     <string name="toast_no_elements_to_copy">Nu există alte elemente de la care să copiezi mărimea</string>
     <string name="toast_copied_size">Mărime copiată: %.2fx</string>
-    <string name="on_screen_toast_controls_reset">Controalele pe ecran au fost resetate la valorile implicite</string>
     <string name="quick_presets">Presetări rapide</string>
     <string name="preset_wasd">WASD</string>
     <string name="preset_arrows">Săgeți</string>
@@ -499,45 +444,28 @@
 
     <!-- Physical Controller Config -->
     <string name="physical_controller_config">Editor asocieri controller fizic</string>
-    <string name="physical_controller_config_subtitle">Configurează mapările butoanelor pentru controllerul fizic</string>
-    <string name="face_buttons">Butoane frontale</string>
     <string name="button_a">Buton A</string>
-    <string name="button_a_subtitle">Buton frontal inferior (Confirmare)</string>
     <string name="button_b">Buton B</string>
-    <string name="button_b_subtitle">Buton frontal dreapta (Înapoi)</string>
     <string name="button_x">Buton X</string>
-    <string name="button_x_subtitle">Buton frontal stânga</string>
     <string name="button_y">Buton Y</string>
-    <string name="button_y_subtitle">Buton frontal superior</string>
-    <string name="shoulder_buttons">Butoane shoulder</string>
     <string name="button_l1">LB</string>
-    <string name="button_l1_subtitle">Bumper stânga</string>
     <string name="button_r1">RB</string>
-    <string name="button_r1_subtitle">Bumper dreapta</string>
     <string name="button_l2">LT</string>
-    <string name="button_l2_subtitle">Trigger stânga</string>
     <string name="button_r2">RT</string>
-    <string name="button_r2_subtitle">Trigger dreapta</string>
-    <string name="menu_buttons">Butoane meniu</string>
     <string name="button_start">Start / Options</string>
     <string name="button_select">Select / View / Share</string>
-    <string name="analog_sticks">Stick‑uri analogice</string>
-    <string name="thumbstick_buttons">Butoane thumbstick</string>
     <string name="button_l3">L3 (Click stick stânga)</string>
     <string name="button_r3">R3 (Click stick dreapta)</string>
-    <string name="left_analog_stick">Stick analogic stânga</string>
     <string name="left_stick_up">Stick stânga sus</string>
     <string name="left_stick_down">Stick stânga jos</string>
     <string name="left_stick_left">Stick stânga stânga</string>
     <string name="left_stick_right">Stick stânga dreapta</string>
-    <string name="right_analog_stick">Stick analogic dreapta</string>
     <string name="right_stick_up">Stick dreapta sus</string>
     <string name="right_stick_down">Stick dreapta jos</string>
     <string name="right_stick_left">Stick dreapta stânga</string>
     <string name="right_stick_right">Stick dreapta dreapta</string>
     <string name="other">Altele</string>
     <string name="button_home">Home / Guide / PS</string>
-    <string name="reset_to_default_bindings">Resetează la asocierile implicite</string>
     <string name="not_set">Nesetat</string>
 
     <!-- Toast -->
@@ -642,11 +570,7 @@
     <string name="create">Creează</string>
     <string name="update_now">Actualizează acum</string>
     <string name="moving_files">Mutare fișiere</string>
-    <string name="need_internet_to_install">Este necesară conexiune la internet pentru instalare</string>
-    <string name="install_wifi_only_enabled">Instalarea doar prin WiFi este activată</string>
-    <string name="installation_progress">Progres instalare</string>
     <string name="downloading">Se descarcă...</string>
-    <string name="calculating_time">Se calculează...</string>
     <string name="download_failed_try_again">Descărcarea a eșuat. Încearcă din nou.</string>
     <string name="download_preparing">Se pregătește descărcarea...</string>
     <string name="download_verifying_files_progress">Se verifică fișierele (%1$d/%2$d)</string>
@@ -671,13 +595,11 @@
     <string name="installing">Se instalează</string>
     <string name="not_installed">Neinstalat</string>
     <string name="open">Deschide</string>
-    <string name="family_shared">Partajat în familie</string>
     <string name="games">Jocuri</string>
     <string name="playtime_last_two_weeks">Timp jucat în ultimele 2 săptămâni: %s ore</string>
     <string name="total_playtime">Timp total jucat: %s ore</string>
     <string name="last_played">Ultima dată jucat</string>
     <string name="playtime">Timp de joc</string>
-    <string name="add_custom_game_content_desc">Adaugă joc personalizat</string>
     <string name="add_custom_game_dialog_title">Adaugă joc personalizat</string>
     <string name="add_custom_game_dialog_message">Selectează folderul care conține fișierele jocului pe care vrei să-l adaugi ca joc personalizat.</string>
     <string name="custom_game_importing">Se importă jocul…</string>
@@ -703,7 +625,6 @@
 	<string name="app_filter_tool">Instrument</string>
 	<string name="app_filter_demo">Demo</string>
 	<string name="app_filter_playtest">Playtest</string>
-	<string name="app_filter_family">Familie</string>
 
     <!-- Login & Connection -->
 	<string name="connecting_to_steam">Se conectează la Steam…</string>
@@ -712,11 +633,6 @@
 	<string name="continue_offline">Continuă offline</string>
 	<string name="connection_reconnecting">Reconectare la Steam…</string>
 	<string name="connection_disconnected">Deconectat de la Steam</string>
-	<string name="connection_disconnected_servers">Deconectat de la serverele Steam</string>
-	<string name="connection_logging_in">Autentificare…</string>
-	<string name="connection_login_failed">Autentificare eșuată</string>
-	<string name="connection_session_ended">Sesiune încheiată</string>
-	<string name="connection_offline_mode">Mod offline</string>
 	<string name="connection_retry">Reîncearcă</string>
 
     <!--Game Feedback Dialog -->
@@ -726,7 +642,6 @@
 
     <!-- Profile & Menu -->
 	<string name="help_and_support">Ajutor &amp; Suport</string>
-	<string name="hall_of_fame">Hall of Fame</string>
 	<string name="go_online">Mergi online</string>
 	<string name="go_offline">Mergi offline</string>
 	<string name="log_out">Deconectare</string>
@@ -752,9 +667,6 @@
 	<string name="width">Lățime</string>
 	<string name="height">Înălțime</string>
 	<string name="audio_driver">Driver audio</string>
-	<string name="pulseaudio_suspend_behavior">Comportament suspendare PulseAudio</string>
-	<string name="pulseaudio_suspend_behavior_thread">Suspendare prin Thread (Implicit)</string>
-	<string name="pulseaudio_suspend_behavior_pactl">Suspendare prin Pactl (Economisire energie)</string>
 	<string name="pulseaudio_low_latency">Mod latență redusă PulseAudio</string>
 	<string name="gnaudio_low_latency">Mod latență redusă GNAudio</string>
 	<string name="microphone_input">Intrare microfon</string>
@@ -775,7 +687,6 @@
 	<string name="force_dlc">Forțează DLC</string>
 	<string name="force_dlc_description">Activează doar dacă DLC‑urile nu sunt detectate sau salvările cu DLC nu funcționează</string>
 	<string name="local_saves_only">Doar salvări locale</string>
-	<string name="local_saves_only_description">Dezactivează sincronizarea salvărilor în cloud pentru acest joc și păstrează salvările doar pe dispozitiv</string>
 	<string name="launch_steam_client_beta">Pornește Steam Client</string>
 	<string name="steam_offline_mode">Mod Offline Steam</string>
 	<string name="steam_offline_mode_description">Pornește jocurile Steam în mod offline</string>
@@ -808,8 +719,6 @@
 	<string name="steam_launch_failed_refused">Steam a refuzat pornirea jocului (stare %1$d). Încearcă din nou peste câteva momente.</string>
 	<string name="steam_launch_failed">Steam nu a putut porni jocul. Încearcă din nou sau activează %1$s în setările acestui joc.</string>
 	<string name="launch_bionic_steam">Activează Bionic Steam experimental</string>
-	<string name="allow_steam_updates">Permite actualizările Steam</string>
-	<string name="allow_steam_updates_description">Actualizează Steam la ultima versiune. Reduce semnificativ performanța.</string>
 	<string name="steam_type">Tip Steam</string>
 
     <!-- Container Configuration: Graphics -->
@@ -817,7 +726,6 @@
 	<string name="graphics_driver_version">Versiune driver grafic</string>
 	<string name="exposed_vulkan_extensions">Extensii Vulkan expuse</string>
 	<string name="max_device_memory">Memorie maximă dispozitiv</string>
-	<string name="frame_synchronization">Sincronizare cadre</string>
 	<string name="use_adrenotools_turnip">Folosește Adrenotools Turnip</string>
 	<string name="vulkan_version">Versiune Vulkan</string>
 	<string name="image_cache_size">Dimensiune cache imagini</string>
@@ -829,15 +737,11 @@
 	<string name="use_dri3">Folosește DRI3</string>
 	<string name="use_dri3_description">Dezactivarea poate rezolva artefacte grafice pe unele dispozitive</string>
 	<string name="use_legacy_renderer">Folosește redarea veche</string>
-	<string name="use_legacy_renderer_description">Folosește vechiul GLRenderer în loc de VulkanRenderer. VulkanRenderer îmbunătățește performanța, dar este în beta și poate cauza probleme.</string>
-	<string name="sync_frame">Sincronizează fiecare cadru</string>
-	<string name="disable_present_wait">Dezactivează KHR_present_wait</string>
 	<string name="present_modes">Moduri de prezentare</string>
 	<string name="renderer_present_modes">Mod de prezentare renderer</string>
 	<string name="resource_type">Tip resursă de memorie</string>
 	<string name="bcn_emulation">Emulare BCn</string>
 	<string name="bcn_emulation_type">Tip emulare BCn</string>
-	<string name="bcn_emulation_cache">Cache emulare BCn</string>
 	<string name="sharpness_effect">Boost claritate</string>
 	<string name="sharpness_level">Nivel claritate</string>
 	<string name="sharpness_denoise">Reducere zgomot claritate</string>
@@ -845,9 +749,6 @@
     <!-- Container Configuration: Emulation -->
 	<string name="fexcore_version">Versiune FEXCore</string>
 	<string name="fexcore_preset">Presetare FEXCore</string>
-	<string name="tso_mode">Mod TSO</string>
-	<string name="x87_mode">Mod x87</string>
-	<string name="multiblock">Multiblock</string>
 	<string name="emulator_64bit">Emulator 64‑bit</string>
 	<string name="emulator_32bit">Emulator 32‑bit</string>
 	<string name="box64_version">Versiune Box64</string>
@@ -869,7 +770,6 @@
 	<string name="touchscreen_mode">Mod touchscreen</string>
 	<string name="touchscreen_mode_description">Pentru visual novels și jocuri RTS</string>
 	<string name="shooter_mode_toggle">Mod shooter</string>
-	<string name="shooter_mode_toggle_description">Înlocuiește stick-urile cu joystick-uri dinamice</string>
 	<string name="shooter_mode_on">Activează mouse-ul</string>
 	<string name="shooter_mode_off">Activează stick-urile</string>
 
@@ -877,9 +777,7 @@
 	<string name="gesture_settings">Setări gesturi</string>
 	<string name="gesture_settings_title">Setări gesturi touch</string>
 	<string name="gesture_tap">Atingere</string>
-	<string name="gesture_tap_subtitle">Clic stânga</string>
 	<string name="gesture_drag">Trage cu degetul</string>
-	<string name="gesture_drag_subtitle">Trage clic stânga (selecție dreptunghiulară)</string>
 	<string name="gesture_hold_mouse_button_while_touching">Menține butonul mouse-ului apăsat în timpul atingerii</string>
 	<string name="gesture_mouse_button_label">Buton mouse</string>
 	<string name="gesture_long_press">Apăsare lungă</string>
@@ -903,7 +801,6 @@
 	<string name="gesture_zoom_plus_minus">Taste +/-</string>
 	<string name="gesture_zoom_page_up_down">PgSus/PgJos</string>
 	<string name="gesture_action_label">Acțiune</string>
-	<string name="gesture_delay_label">Întârziere</string>
     <string name="gesture_section_single_finger">Un deget</string>
     <string name="gesture_section_two_finger">Două degete</string>
     <string name="gesture_section_three_finger">Trei degete</string>
@@ -931,7 +828,6 @@
     <string name="gesture_three_finger_hold">Menținere cu trei degete</string>
     <string name="gesture_three_finger_hold_delay">Întârziere menținere cu trei degete (ms)</string>
     <string name="gesture_threshold">Prag gest (px)</string>
-    <string name="gesture_threshold_subtitle">Mișcare necesară pentru a bloca tipul de gest (mai mic = mai receptiv)</string>
     <string name="gesture_mouse_drag_movement">Mișcarea mouse-ului la glisare</string>
     <string name="gesture_mouse_drag_movement_subtitle">Direct funcționează în majoritatea jocurilor. Folosește Relativ dacă glisarea provoacă probleme cu camera sau cursorul</string>
     <string name="gesture_mouse_drag_movement_direct">Direct</string>
@@ -973,12 +869,9 @@
 	<string name="range_f1_to_f12">F1 – F12</string>
 	<string name="range_lock_scrolling">Blochează scroll</string>
 	<string name="range_lock_scrolling_subtitle">Împiedică parcurgerea intervalului</string>
-	<string name="button_settings">Setări buton</string>
 	<string name="button_toggleable">Comutabil</string>
 	<string name="button_toggleable_subtitle">Atinge pentru activare, atinge din nou pentru dezactivare</string>
 
-	<string name="custom_game_exe_selection_title">Selecție executabil necesară</string>
-	<string name="custom_game_exe_selection_message">Acest joc are mai multe executabile. Deschide setările personalizate ale jocului pentru a selecta care să pornească.</string>
 
 	<string name="external_display_input">Intrare afișaj extern</string>
 	<string name="external_display_input_subtitle">Alege cum ar trebui să se comporte un afișaj de prezentare conectat</string>
@@ -988,10 +881,6 @@
 	<string name="external_display_mode_hybrid">Hibrid (touchpad + buton tastatură)</string>
 	<string name="external_display_swap">Afișează jocul pe afișajul extern</string>
 	<string name="external_display_swap_subtitle">Schimbă ecranele astfel încât jocul să fie redat pe afișajul extern și acest dispozitiv să devină suprafața de control</string>
-	<string name="start_with_controls_hidden">Pornește cu controalele pe ecran ascunse</string>
-	<string name="start_with_controls_hidden_description">Controalele pe ecran vor fi ascunse la pornirea jocului. Le poți comuta din meniul de navigare.</string>
-	<string name="emulate_keyboard_mouse">Emulează tastatura și mouse-ul</string>
-	<string name="emulate_keyboard_mouse_description">Stick stânga = WASD, stick dreapta = mouse. L2 = click stânga, R2 = click dreapta.</string>
 
 	<!-- Container Configuration: Rendering -->
 	<string name="renderer">Renderer</string>
@@ -1016,14 +905,12 @@
 	<string name="suspend_behavior_manual">Suspendă până la apăsarea butonului Reia (implicit)</string>
 	<string name="processor_affinity_32bit">Afilieri procesor (aplicații 32-bit)</string>
 	<string name="executable_path">Cale executabil</string>
-	<string name="executable_path_placeholder">ex.: path\\to\\exe</string>
 
 	<!-- Dialogs -->
 	<string name="allowed_orientations">Orientări permise</string>
 	<string name="select_wine_debug_channels">Selectează canalele de debug Wine</string>
 	<string name="cpu_label">CPU%d</string>
 	<string name="describe_what_happened">Descrie ce s-a întâmplat</string>
-	<string name="get_support_on_discord">Obține suport pe Discord</string>
 
 	<!-- Driver Manager -->
 	<string name="driver_manager">Manager drivere</string>
@@ -1077,154 +964,8 @@
     <string name="store_sign_in_to">Autentificare la %1$s</string>
     <string name="store_sign_out_of">Deconectare de la %1$s</string>
     <string name="settings_accounts_rockstar_title">Cont Rockstar</string>
-    <string name="settings_accounts_ubisoft_title">Cont Ubisoft</string>
     <string name="settings_accounts_ubisoft_uploads_title">Încarcă salvările în cloudul Ubisoft</string>
     <string name="settings_accounts_ubisoft_uploads_subtitle">Netestat. Trimite salvările de pe acest dispozitiv în contul tău Ubisoft. Salvările de pe alte dispozitive pot fi înlocuite.</string>
-    <string name="gamenative_account_title">Cont GameNative</string>
-    <string name="gamenative_account_sign_in">Conectare</string>
-    <string name="gamenative_account_sign_in_subtitle">Conectează-te pentru a vedea planul tău și a-ți gestiona abonamentul.</string>
-    <string name="gamenative_account_loading">Se încarcă detaliile contului.</string>
-    <string name="gamenative_account_load_failed">Detaliile contului nu au putut fi încărcate. Selectează pentru a încerca din nou.</string>
-    <string name="gamenative_account_plan">Plan: %1$s</string>
-    <string name="gamenative_account_plan_none">Niciun plan</string>
-    <string name="gamenative_account_plan_basic">Basic</string>
-    <string name="gamenative_account_plan_pro">Pro</string>
-    <string name="gamenative_account_plan_patron">Patron</string>
-    <string name="gamenative_account_manage_subscription">Gestionează abonamentul</string>
-    <string name="gamenative_account_manage_subscription_subtitle">Deschide pagina de facturare în browser.</string>
-    <string name="gamenative_account_manage_subscription_opening">Se deschide pagina de facturare.</string>
-    <string name="gamenative_account_manage_subscription_none">Acest cont nu are niciun abonament de gestionat.</string>
-    <string name="gamenative_account_managed_discord">Planul tău vine de pe Discord. Gestionează-l pe Discord.</string>
-    <string name="gamenative_account_managed_kofi">Planul tău vine de pe Ko-fi. Gestionează-l pe Ko-fi.</string>
-    <string name="gamenative_account_manage_subscription_failed">Pagina de facturare nu a putut fi deschisă. Încearcă din nou mai târziu.</string>
-    <string name="gamenative_account_sign_out">Deconectare</string>
-    <string name="gamenative_account_sign_out_subtitle">Deconectează-te de la contul GameNative pe acest dispozitiv.</string>
-    <string name="gamenative_account_discord">Discord</string>
-    <string name="gamenative_account_discord_not_connected">Neconectat › Conectează</string>
-    <string name="gamenative_account_discord_connected">Conectat › Deconectează</string>
-    <string name="gamenative_account_discord_connected_as">Conectat ca %1$s › Deconectează</string>
-    <string name="gamenative_account_discord_link_scan">Scanează acest cod cu telefonul sau deschide această adresă pe alt dispozitiv pentru a conecta Discord.</string>
-    <string name="gamenative_account_discord_link_this_device">Sau deschide pe acest dispozitiv</string>
-    <string name="gamenative_account_discord_link_waiting">Se așteaptă să termini conectarea Discord.</string>
-    <string name="gamenative_account_discord_link_starting">Se pregătește codul.</string>
-    <string name="gamenative_account_discord_link_expired">Acest cod a expirat. Selectează Încearcă din nou pentru a obține un cod nou.</string>
-    <string name="gamenative_account_discord_link_failed">Conectarea Discord nu este disponibilă acum. Verifică conexiunea și încearcă din nou.</string>
-    <string name="gamenative_account_discord_link_connected_as">Conectat ca %1$s</string>
-    <string name="gamenative_account_discord_link_no_browser">Nu a fost găsit niciun browser pentru a deschide Discord. Scanează codul cu alt dispozitiv.</string>
-    <string name="gamenative_sign_in_title">Conectează-te la GameNative</string>
-    <string name="gamenative_sign_in_scan">Scanează acest cod cu telefonul pentru a te conecta. Te poți conecta și pe acest dispozitiv.</string>
-    <string name="gamenative_sign_in_code">Cod: %1$s</string>
-    <string name="gamenative_sign_in_this_device">Conectează-te pe acest dispozitiv</string>
-    <string name="gamenative_sign_in_waiting">Se așteaptă finalizarea conectării.</string>
-    <string name="gamenative_sign_in_starting">Se pregătește codul de conectare.</string>
-    <string name="gamenative_sign_in_expired">Acest cod de conectare a expirat. Selectează Încearcă din nou pentru a primi un cod nou.</string>
-    <string name="gamenative_sign_in_failed">Conectarea nu este disponibilă acum. Verifică conexiunea și încearcă din nou.</string>
-    <string name="gamenative_sign_in_try_again">Încearcă din nou</string>
-    <string name="gamenative_sign_in_success">Te-ai conectat la GameNative.</string>
-    <string name="gamenative_sign_in_no_browser">Nu a fost găsit niciun browser pentru a deschide pagina de conectare. Scanează codul cu alt dispozitiv.</string>
-    <string name="support_title">Ajutor AI</string>
-    <string name="support_subtitle">Conversațiile tale cu asistența AI GameNative</string>
-    <string name="support_refresh">Reîmprospătează</string>
-    <string name="support_signed_out_title">Primește ajutor pentru jocurile tale</string>
-    <string name="support_signed_out_body">Conectează-te la contul GameNative ca să vezi conversațiile de asistență și să vorbești cu AI-ul nostru despre problemele cu jocurile tale.</string>
-    <string name="support_empty_title">Nicio conversație încă</string>
-    <string name="support_empty_body">Pentru a începe una, alege „Primește ajutor de la AI” la un joc din bibliotecă. Joacă până apare problema, închide jocul și apoi descrie ce nu a mers.</string>
-    <string name="support_state_waiting">Se așteaptă un răspuns</string>
-    <string name="support_state_answered">Răspuns primit</string>
-    <string name="support_state_solved">Rezolvat</string>
-    <string name="support_state_not_solved">Nerezolvat</string>
-    <string name="support_started">Începută pe %1$s</string>
-    <string name="support_last_activity">Ultima activitate %1$s</string>
-    <string name="support_problem_network">Nu s-a putut realiza conexiunea. Verifică-ți conexiunea și încearcă din nou.</string>
-    <string name="support_problem_unavailable">Chatul de asistență din aplicație nu este încă disponibil. Până atunci, ajutorul AI continuă pe Discordul nostru.</string>
-    <string name="support_problem_unauthorized">Contul tău GameNative nu a putut fi confirmat. Încearcă din nou mai târziu sau deconectează-te și conectează-te din nou din Setări.</string>
-    <string name="support_problem_rate_limited">Ai trimis mult într-un timp scurt. Așteaptă puțin și încearcă din nou.</string>
-    <string name="support_problem_not_found">Această conversație nu a fost găsită.</string>
-    <string name="support_problem_server">Ceva nu a mers bine la noi. Încearcă din nou în câteva minute.</string>
-    <string name="support_problem_too_long">Mesajul este prea lung. Scurtează-l și încearcă din nou.</string>
-    <string name="support_problem_too_large">Aceste jurnale sunt prea mari pentru a fi trimise.</string>
-    <string name="support_problem_no_logs">Nu există jurnale noi pentru acest joc pe acest dispozitiv. Pornește o nouă rulare de depanare pentru a le înregistra.</string>
-    <string name="support_problem_locked">Este nevoie de un plan pentru a trimite mai multe mesaje în această conversație.</string>
-    <string name="support_problem_already_answered">Ne-ai spus deja cum a mers.</string>
-    <string name="support_label_you">Tu</string>
-    <string name="support_label_report">Raportul tău</string>
-    <string name="support_label_ai">GameNative AI</string>
-    <string name="support_label_staff">%1$s · Echipa GameNative</string>
-    <string name="support_label_team">Echipa GameNative</string>
-    <string name="support_analysing_first">AI-ul nostru îți analizează jurnalele. De obicei durează câteva minute. Poți părăsi acest ecran, iar răspunsul va fi aici când revii.</string>
-    <string name="support_analysing_followup">Se așteaptă un răspuns. De obicei durează câteva minute.</string>
-    <string name="support_outcome_question">Asta a rezolvat problema?</string>
-    <string name="support_outcome_worked">A funcționat</string>
-    <string name="support_outcome_broken">Tot nu merge</string>
-    <string name="support_outcome_recorded_worked">Ai spus că soluția a funcționat. Îți mulțumim că ne-ai anunțat.</string>
-    <string name="support_outcome_recorded_broken">Ai spus că problema nu este încă rezolvată. Răspunde mai jos cu ce se întâmplă acum sau trimite jurnale noi.</string>
-    <string name="support_notice_moved">Această conversație continuă acum cu asistența Pro.</string>
-    <string name="support_upgrade_title">Este nevoie de un plan pentru a continua</string>
-    <string name="support_upgrade_reason_trial_used">Prima analiză a fost gratuită. Pentru a răspunde și a continua discuția cu AI-ul despre această problemă, alege un plan.</string>
-    <string name="support_upgrade_reason_reply_cap">Ai atins limita de utilizare corectă pentru azi. Se resetează în câteva ore.</string>
-    <plurals name="support_fair_use_resets_in_hours">
-        <item quantity="one">Ai atins limita de utilizare corectă de azi. Se resetează în %1$d oră.</item>
-        <item quantity="few">Ai atins limita de utilizare corectă de azi. Se resetează în %1$d ore.</item>
-        <item quantity="other">Ai atins limita de utilizare corectă de azi. Se resetează în %1$d de ore.</item>
-    </plurals>
-    <string name="support_upgrade_reply_cap_pro_hint">Rapoartele Pro sar peste coadă.</string>
-    <string name="support_limit_title">Limita zilnică de utilizare corectă a fost atinsă</string>
-    <string name="support_upgrade_reason_required">Răspunsurile AI necesită un abonament GameNative. Dacă ai deja un abonament pe Discord sau Ko-fi: %1$s.</string>
-    <string name="support_see_plans">Vezi planurile</string>
-    <string name="support_plan_basic_title">$5/lună · Basic</string>
-    <string name="support_plan_basic_body">Fă-ți jocurile să ruleze sau să ruleze mai bine.</string>
-    <string name="support_checkout_scan">Scanează acest cod cu telefonul pentru a finaliza plata. O poți finaliza și pe acest dispozitiv.</string>
-    <string name="support_checkout_waiting">Când ai terminat, revino aici. Planul se actualizează singur.</string>
-    <string name="support_checkout_open">Deschide pe acest dispozitiv</string>
-    <string name="support_checkout_no_browser">Nu s-a găsit niciun browser pentru a deschide pagina de plată. Scanează codul cu alt dispozitiv.</string>
-    <string name="support_checkout_failed">Pagina de plată nu a putut fi deschisă. Verifică-ți conexiunea și încearcă din nou.</string>
-    <string name="support_checkout_done">Gata</string>
-    <string name="main_thank_you_message_play">Devino membru astăzi. Membrii primesc:\n\n• Optimizează: jocuri care merg mai bine, reglate pentru dispozitivul și stilul tău de joc\n• Ajutor cu AI pentru a-ți face jocurile să funcționeze\n• Acces anticipat la build-uri noi\n• Roluri premium și canale exclusive pe Discord\n• …și altele\n\nDe la %1$s/lună</string>
-    <string name="support_plan_pro_title_priced">%1$s/lună · Pro</string>
-    <string name="support_plan_basic_title_priced">%1$s/lună · Basic</string>
-    <string name="membership_plans_pitch">Membrii primesc Optimizează, care învață din stilul tău de joc ca jocurile tale să meargă mai bine, remedieri personalizate cu AI și ajutor pentru a-ți face jocurile să funcționeze și acces anticipat la build-uri.</string>
-    <plurals name="membership_plan_basic_optimize">
-        <item quantity="one">Optimizezi %1$d joc pe lună.</item>
-        <item quantity="few">Optimizezi %1$d jocuri pe lună.</item>
-        <item quantity="other">Optimizezi %1$d de jocuri pe lună.</item>
-    </plurals>
-    <string name="membership_plan_pro_optimize">Optimizezi jocuri nelimitat.</string>
-    <string name="membership_plans_title">Devino membru</string>
-    <string name="support_already_member">Ești deja membru? Conectează-te</string>
-    <string name="support_checkout_expired">Această plată a expirat. Dacă ai plătit deja, conectează-te cu e-mailul folosit și planul va apărea.</string>
-    <string name="support_play_unavailable">Facturarea Google Play nu este disponibilă acum. Încearcă din nou mai târziu.</string>
-    <string name="support_checkout_waiting_guest">După plată, conectează-te pe acea pagină pentru a-ți crea contul. Planul se activează aici automat.</string>
-    <string name="gamenative_account_managed_play">Planul tău vine de pe Google Play. Gestionează-l în Magazinul Play.</string>
-    <string name="support_already_subscribed">Acest cont are deja un abonament. Îți poți schimba planul pe pagina de facturare.</string>
-    <string name="support_plan_active">Planul tău este activ.</string>
-    <string name="support_plan_pending">Planul tău încă este configurat. Încearcă din nou peste un minut.</string>
-    <string name="support_composer_hint">Scrie un răspuns</string>
-    <string name="support_composer_analysing">Te rugăm să aștepți. AI-ul încă citește jurnalele tale. Poți răspunde după ce sosește răspunsul lui.</string>
-    <string name="support_send_logs">Trimite jurnalele</string>
-    <string name="support_new_debug_run">Rulare nouă de depanare</string>
-    <string name="support_fix_request_action">Cere o remediere personalizată</string>
-    <string name="support_fix_request_title">Cere o remediere personalizată</string>
-    <string name="support_fix_request_message">AI-ul poate modifica fișierele acestui joc sau poate construi un driver ori un emulator nou pentru dispozitivul tău. Dacă ai trimis deja un raport, îl analizează acum. Dacă nu, rulează jocul o dată pentru a măsura problema.</string>
-    <string name="support_fix_request_left">Remedieri personalizate rămase: %1$d din %2$d.</string>
-    <string name="support_fix_request_left_resets">Remedieri personalizate rămase: %1$d din %2$d (se resetează pe %3$s).</string>
-    <string name="support_fix_request_run">Cere remedierea</string>
-    <string name="support_fix_request_failed">Nu s-a putut porni o remediere personalizată. Încearcă din nou.</string>
-    <string name="support_fix_request_in_progress">O remediere personalizată pentru acest joc este deja în pregătire.</string>
-    <string name="support_fix_upgrade_reason">Remedierile personalizate sunt incluse în fiecare plan.</string>
-    <string name="support_fix_quota">Ai folosit deocamdată toate remedierile personalizate.</string>
-    <string name="support_fix_quota_resets">Ai folosit toate remedierile personalizate. Se resetează pe %1$s.</string>
-    <string name="support_run_check_title">Cum a mers?</string>
-    <string name="support_run_check_sent">Jurnalul tău a fost trimis.</string>
-    <string name="support_run_check_failed">Jurnalul tău nu a putut fi trimis.</string>
-    <string name="support_run_check_answer_waiting">Răspunsul tău va fi trimis împreună cu jurnalul.</string>
-    <string name="support_run_check_answer_failed">Răspunsul tău nu a putut fi trimis.</string>
-    <string name="support_run_check_offer">Jurnalul ultimei rulări a acestui joc nu a fost trimis.</string>
-    <string name="support_run_check_send_last">Trimite ultima rulare</string>
-    <string name="support_uploading">Se încarcă jurnalele</string>
-    <string name="support_share_file">Deschide fișierul</string>
-    <string name="debug_report_use_discord">Folosește Discord</string>
-    <string name="debug_report_use_discord_no_account">Continuă fără cont (folosește Discord)</string>
-    <string name="debug_report_use_app">Folosește chatul din aplicație</string>
 	<string name="settings_emulation_orientations_title">Orientări permise</string>
 	<string name="settings_emulation_orientations_subtitle">Alege orientările în care se poate roti în timpul jocului</string>
 	<string name="settings_emulation_default_config_title">Modifică configurația implicită</string>
@@ -1268,18 +1009,10 @@
 
 	<!-- Settings: Info Group -->
 	<string name="settings_info_title">Informații</string>
-    <string name="settings_info_send_tip_title">Devino membru</string>
-    <string name="settings_info_send_tip_subtitle">Optimizează, ajutor cu AI pentru jocurile tale, acces anticipat la versiuni și altele</string>
-    <string name="settings_info_ask_tip_title">Oferte de membru</string>
-    <string name="settings_info_ask_tip_subtitle">Afișează ocazional oferte pentru a deveni membru GameNative</string>
 	<string name="settings_info_source_title">Cod sursă</string>
 	<string name="settings_info_source_subtitle">Vezi codul sursă al acestui proiect</string>
 	<string name="settings_info_libraries_title">Biblioteci utilizate</string>
 	<string name="settings_info_libraries_subtitle">Vezi tehnologiile care fac DualDeck posibil</string>
-	<string name="settings_info_privacy_title">Politica de confidențialitate</string>
-	<string name="settings_info_privacy_subtitle">Deschide linkul către politica de confidențialitate GameNative</string>
-	<string name="settings_info_usage_analytics_title">Analiză utilizare</string>
-	<string name="settings_info_usage_analytics_subtitle">Nu urmărim niciodată informații personale. Dezactivarea oprește analizele neesențiale, însă datele de bază privind performanța jocurilor sunt în continuare colectate ca interes legitim pentru a îmbunătăți compatibilitatea.</string>
 
     <!-- Settings: Themes -->
     <string name="themes_title">Teme</string>
@@ -1338,49 +1071,20 @@
     <string name="themes_tab_community">Comunitate</string>
     <string name="themes_community_sort_popular">Populare</string>
     <string name="themes_community_sort_new">Noi</string>
-    <string name="themes_community_mine">Încărcările mele</string>
     <string name="themes_community_empty">Nu s-au găsit teme ale comunității</string>
-    <string name="themes_community_mine_empty">Nu ai partajat încă nicio temă</string>
     <string name="themes_community_error">Nu s-au putut încărca temele comunității: %1$s</string>
     <string name="themes_community_version">Versiunea %1$d</string>
-    <string name="themes_community_report">Raportează</string>
-    <string name="themes_community_report_title">Raportează %1$s</string>
-    <string name="themes_community_report_inappropriate">Conținut nepotrivit</string>
-    <string name="themes_community_report_copyright">Problemă de drepturi de autor</string>
-    <string name="themes_community_report_broken">Defectă sau nu funcționează</string>
-    <string name="themes_community_report_other">Altceva</string>
-    <string name="themes_community_report_details">Detalii (opțional)</string>
-    <string name="themes_community_report_send">Trimite</string>
-    <string name="themes_community_report_sent">Raport trimis. Mulțumim.</string>
-    <string name="themes_community_delete_title">Elimini tema partajată?</string>
-    <string name="themes_community_delete_message">Elimini %1$s din lista comunității?</string>
-    <string name="themes_community_deleted">Eliminată din lista comunității</string>
-    <string name="themes_community_error_unauthorized">Autentificarea a expirat. Conectează-te din nou la contul GameNative.</string>
     <string name="themes_community_error_invalid">Tema nu a fost acceptată: %1$s</string>
     <string name="themes_community_error_text_rejected">Acest nume sau această descriere nu este permisă. Încearcă alte cuvinte.</string>
     <string name="themes_community_error_rate_limited">Prea multe cereri. Încearcă din nou mai târziu.</string>
     <string name="themes_community_error_not_found">Această temă nu mai este disponibilă.</string>
     <string name="themes_community_error_network">Nu s-a putut realiza conexiunea. Verifică conexiunea la internet.</string>
     <string name="themes_community_error_server">Ceva nu a mers bine. Încearcă din nou mai târziu.</string>
-    <string name="themes_share">Încarcă</string>
     <string name="themes_new_theme">Temă nouă</string>
     <string name="themes_rename">Redenumește</string>
-    <string name="themes_share_a_theme">Încarcă o temă</string>
-    <string name="themes_share_pick_empty">Încă nu ai nicio temă de încărcat. Creează una cu Temă nouă.</string>
-    <string name="themes_share_update">Actualizează tema partajată</string>
-    <string name="themes_share_title">Încarcă tema</string>
     <string name="themes_share_name">Nume</string>
     <string name="themes_share_name_hint">Dă un nume temei tale</string>
-    <string name="themes_share_description">Descriere</string>
-    <string name="themes_share_done">%1$s a fost încărcată în lista comunității</string>
-    <string name="themes_share_updated">%1$s a fost actualizată în lista comunității</string>
-    <string name="themes_shared_note">Încărcată în lista comunității</string>
-    <string name="themes_share_blocked_title">Această temă nu poate fi încărcată</string>
-    <string name="themes_share_based_on">Bazată pe %1$s de %2$s</string>
-    <string name="themes_share_blocked_empty">Această temă nu schimbă încă nimic. Schimbă mai întâi câteva culori sau opțiuni.</string>
     <string name="themes_share_blocked_too_large">Această temă este prea mare pentru a fi partajată.</string>
-    <string name="themes_sign_in_title">Este necesar un cont GameNative</string>
-    <string name="themes_sign_in_message">Conectează-te la contul GameNative pentru a partaja teme, a raporta teme și a-ți vedea încărcările.</string>
     <string name="themes_tab_sounds">Sunete</string>
     <string name="themes_sounds_interface">Sunetele interfeței</string>
     <string name="themes_sounds_interface_subtitle">Redă sunete când te deplasezi și apeși butoane în meniuri</string>
@@ -1402,22 +1106,8 @@
     <string name="themes_sounds_store_error">Nu s-au putut încărca pachetele de sunete: %1$s</string>
     <string name="themes_sounds_store_empty">Nu s-au găsit pachete de sunete</string>
     <string name="themes_sounds_delete_title">Ștergi pachetul de sunete?</string>
-    <string name="themes_share_display_name">Nume afișat</string>
-    <string name="themes_share_display_name_hint">Afișat public împreună cu temele pe care le distribui</string>
-    <string name="themes_share_terms_agree">Am creat această temă sau dețin drepturile asupra întregului ei conținut și sunt de acord cu %1$s</string>
-    <string name="themes_share_terms_link">termenii de încărcare</string>
-    <string name="themes_share_terms_read">Citește termenii de încărcare</string>
-    <string name="themes_share_terms_title">Termeni de încărcare</string>
-    <string name="themes_share_terms_error">Nu s-au putut încărca termenii de încărcare: %1$s</string>
     <string name="themes_share_terms_changed">Termenii de încărcare s-au schimbat. Citește-i și acceptă-i din nou pentru a distribui.</string>
     <string name="themes_share_forbidden">Acest cont nu poate distribui teme.</string>
-    <string name="themes_share_forbidden_removed">Această temă a fost eliminată din lista comunității și nu poate fi înlocuită.</string>
-    <string name="themes_terms_contact">Contact: %1$s</string>
-    <string name="themes_copyright_policy">Politica privind drepturile de autor</string>
-    <string name="themes_community_report_copyright_note">O notificare formală privind drepturile de autor are cerințe suplimentare. Citește politica privind drepturile de autor înainte de a trimite una.</string>
-    <string name="themes_community_hidden_reports">Ascunsă după raportări</string>
-    <string name="themes_community_hidden_copyright">Eliminată după o reclamație privind drepturile de autor</string>
-    <string name="themes_community_hidden_other">Eliminată din lista comunității</string>
     <plurals name="themes_downloads">
         <item quantity="one">%d descărcare</item>
         <item quantity="few">%d descărcări</item>
@@ -1453,23 +1143,14 @@
 
 	<!-- Login Screen -->
 	<string name="login_app_name">DualDeck</string>
-	<string name="login_privacy_policy">Politica de confidențialitate</string>
-	<string name="login_welcome_back">Bine ai revenit</string>
-	<string name="login_subtitle">Autentifică-te pentru a accesa biblioteca ta Steam</string>
-	<string name="login_tab_credentials">Date de autentificare</string>
-	<string name="login_tab_qr_code">Cod QR</string>
-	<string name="login_username">Nume utilizator</string>
 	<string name="login_username_hint">Introdu numele de utilizator Steam</string>
-	<string name="login_password">Parolă</string>
 	<string name="login_password_hint">Introdu parola</string>
 	<string name="login_password_show">Arată parola</string>
 	<string name="login_password_hide">Ascunde parola</string>
-	<string name="login_remember_session">Ține-mă minte</string>
 	<string name="login_sign_in">Autentificare cu Steam</string>
 	<string name="login_qr_failed">Cod QR eșuat</string>
 	<string name="login_retry_qr">Reîncearcă codul QR</string>
 	<string name="login_qr_instructions">Deschide aplicația Steam pe mobil și scanează acest cod QR pentru autentificare instantă</string>
-	<string name="login_skip_steam">Omite autentificarea Steam</string>
 	<string name="login_or_sign_in_with">Sau conectează-te cu:</string>
 	<string name="login_skip_login">Omite autentificarea</string>
 
@@ -1479,35 +1160,21 @@
     <string name="settings_interface_settingslistdropdownsearchable_searchlabel">Caută…</string>
 
 	<!-- Connecting to Servers Screen -->
-	<string name="connect_to_remote_server">Se conectează la serverele remote...</string>
 
 	<!-- LibraryAppScreen: Dialogs -->
-	<string name="library_not_enough_space_message">Aplicația care se instalează necesită %1$s spațiu, dar doar %2$s sunt disponibili pe acest dispozitiv</string>
 	<string name="library_delete_download_message">Ștergi toate datele descărcate pentru acest joc?</string>
 	<string name="library_cancel_download_keep_game_message">Opriți descărcarea pentru %1$s? Jocul instalat este păstrat.</string>
 	<string name="library_download_completed">Descărcare finalizată: %1$s</string>
 	<string name="library_download_canceled">Descărcare anulată</string>
 	<string name="library_delete_download_failed">Nu s-a putut șterge descărcarea: %1$s</string>
 	<string name="library_syncing_saves">Se sincronizează salvările…</string>
-	<string name="library_delete_app_message">Sigur vrei să ștergi această aplicație?</string>
-	<string name="library_download_install_imagefs_title">Descarcă &amp; Instalează ImageFS</string>
-	<string name="library_download_install_imagefs_message">Imaginea Ubuntu trebuie descărcată și instalată înainte de a putea edita configurația. Această operațiune poate dura câteva minute. Vrei să continui?</string>
-	<string name="library_install_imagefs_title">Instalează ImageFS</string>
-	<string name="library_install_imagefs_message">Imaginea Ubuntu trebuie instalată înainte de a putea edita configurația. Această operațiune poate dura câteva minute. Vrei să continui?</string>
-	<string name="library_reset_container_title">Resetează containerul</string>
 	<string name="library_verify_files_title">Verifică fișierele</string>
 	<string name="library_verify_files_message">Asigură-te că salvările sunt încărcate în cloud sau copiate înainte de verificare, altfel pot fi suprascrise.</string>
 	<string name="library_update_title">Actualizare</string>
 	<string name="library_update_message">Asigură-te că salvările sunt încărcate în cloud sau copiate înainte de actualizare, altfel pot fi suprascrise.</string>
-	<string name="library_config_title">Config %s</string>
 
 	<!-- LibraryAppScreen: Toast Messages -->
-	<string name="library_storage_permission_required">Permisiune de stocare necesară</string>
 	<string name="library_exported">Exportat</string>
-	<string name="library_failed_to_export">Export eșuat: %s</string>
-	<string name="library_export_cancelled">Export anulat</string>
-	<string name="library_shortcut_created">Shortcut creat</string>
-	<string name="library_failed_to_create_shortcut">Nu s-a putut crea shortcut-ul: %s</string>
 	<string name="library_cloud_sync_starting">Se pornește sincronizarea salvărilor din cloud…</string>
 	<string name="library_cloud_sync_success">Sincronizare cloud finalizată cu succes</string>
 	<string name="library_cloud_sync_up_to_date">Fișierele de salvare sunt deja la zi</string>
@@ -1534,16 +1201,6 @@
 	<!-- PluviaMain: Crash & Support -->
 	<string name="main_recent_crash_title">Crash recent</string>
 	<string name="main_recent_crash_message">Ne pare rău!\nAr fi util să știm ce problemă ai întâmpinat.\nPoți vizualiza și exporta cel mai recent crash log din setările aplicației și îl poți atașa ca issue pe Github în repository-ul proiectului.\nLinkul către repo este tot în setări!</string>
-    <string name="main_thank_you_title">Îți place GameNative?</string>
-    <string name="main_thank_you_message">Devino membru astăzi. Membrii primesc:\n\n• Optimizează: jocuri care merg mai bine, reglate pentru dispozitivul și stilul tău de joc\n• Ajutor cu AI pentru a-ți face jocurile să funcționeze\n• Acces anticipat la build-uri noi\n• Roluri premium și canale exclusive pe Discord\n• …și altele\n\nDe la 5 $/lună</string>
-    <string name="main_join_kofi">Devino membru</string>
-    <string name="pitch_session_title">Îți place %1$s?</string>
-    <string name="pitch_five_star_title">Ne bucurăm că %1$s a mers excelent!</string>
-	<string name="main_share">Distribuie</string>
-	<string name="main_share_text">Descoperă GameNative - joacă jocurile tale Steam pe PC pe Android, cu suport complet pentru salvări în cloud!\nhttps://gamenative.app\nAlătură-te comunității: https://discord.gg/2hKv4VfZfE</string>
-	<string name="main_discord_support_title">A funcționat jocul?</string>
-	<string name="main_discord_support_message">Alătură-te serverului de Discord pentru suport și optimizare.</string>
-	<string name="main_open_discord">Deschide Discord</string>
 	<string name="main_downloading_entry">Se descarcă %s</string>
 
 	<!-- PluviaMain: Game Launch -->
@@ -1568,8 +1225,6 @@
 	<string name="main_keep_remote">Păstrează remote</string>
 
 	<!-- PluviaMain: Sync Errors -->
-	<string name="main_sync_in_progress_retry">Operația de sincronizare durează prea mult. Încearcă să lansezi jocul din nou peste puțin timp.</string>
-	<string name="main_sync_in_progress">Sincronizarea este în desfășurare. Încearcă din nou peste puțin timp.</string>
 	<string name="main_sync_in_progress_launch_anyway_message">Sincronizarea în cloud pentru acest joc este deja în curs. Poți aștepta și încerca din nou sau poți porni oricum fără sincronizare (poate cauza conflicte de salvare).</string>
 	<string name="main_launch_anyway">Pornește oricum</string>
 	<string name="main_wait">Așteaptă</string>
@@ -1597,7 +1252,6 @@
 	<string name="container_config_tab_environment">Mediu</string>
 	<string name="container_config_tab_drives">Unități</string>
 	<string name="container_config_tab_advanced">Avansat</string>
-	<string name="container_config_vkd3d_version">Versiune VKD3D</string>
 	<string name="container_config_executable_path">Cale executabil</string>
 	<string name="container_config_executable_path_placeholder">ex.: path\\to\\exe</string>
 	<string name="container_config_executable_path_custom">Cale personalizată…</string>
@@ -1608,33 +1262,15 @@
 	<string name="libraries_message">Pluvia - github.com/oxters168/Pluvia\nJavaSteam - github.com/Longi94/JavaSteam\nWinlator &amp; Vortek - github.com/brunodev85/winlator\nWinlator Cmod - github.com/coffincolors/winlator\nWrapper - https://github.com/leegao/bionic-vulkan-wrapper &amp; https://github.com/pipetto-crypto/\nUbuntu RootFs - releases.ubuntu.com/focal</string>
 
 	<!-- Supporters Dialog -->
-	<string name="supporters_art_credits">Credite artă</string>
-	<string name="supporters_app_icon">Icon aplicație: Hachi</string>
-	<string name="supporters_alt_icon">Icon alternativ: rhapsody_mdr</string>
-	<string name="supporters_loading">Se încarcă susținătorii…</string>
-	<string name="supporters_error">Nu s-au putut încărca susținătorii</string>
-	<string name="supporters_members">Membri</string>
-	<string name="supporters_supporters">Susținători</string>
-	<string name="supporters_none">Niciun susținător încă.</string>
-	<string name="supporters_anonymous">Anonim</string>
 
 	<!-- Chat Screen -->
-	<string name="chat_preview_warning">Funcția de chat este încă într-un stadiu incipient.\nTe rugăm să raportezi orice problemă în repo-ul proiectului.</string>
-	<string name="chat_no_history">Nu există istoric de chat</string>
-	<string name="chat_send_message">Trimite un mesaj</string>
-	<string name="chat_send">Trimite</string>
-	<string name="chat_emoticons">Emoticoane</string>
-	<string name="chat_stickers">Stickere</string>
 
 	<!-- Library Components -->
-	<string name="library_open">Deschide</string>
 	<string name="library_installed">Instalat</string>
-	<string name="library_installing">Se instalează</string>
 	<string name="library_not_installed">Neinstalat</string>
 	<string name="library_family_shared">Partajat în familie</string>
 	<string name="library_shared_short">Partajat</string>
 	<string name="library_compatible">Compatibil</string>
-	<string name="library_gpu_compatible">Compatibil GPU</string>
 	<string name="library_compatibility_unknown">Necunoscut</string>
 	<string name="library_not_compatible">Necompatibil</string>
 
@@ -1690,7 +1326,6 @@
     <string name="community_config_gpu">GPU</string>
     <string name="community_config_android">Android</string>
     <string name="community_config_soc">SoC</string>
-    <string name="community_config_app_version">Versiunea GameNative</string>
     <string name="community_config_submitted">Trimis</string>
     <string name="community_config_session_length">Durata sesiunii</string>
     <string name="community_config_game_store">Magazinul jocului</string>
@@ -1725,16 +1360,11 @@
 	<string name="library_layout_shelf">Raft</string>
 	<string name="library_no_playtime">Încă niciun timp de joc</string>
 	<string name="library_search_placeholder">Caută jocurile tale…</string>
-	<string name="library_search_description">Căutare</string>
 	<string name="library_search_clear">Șterge căutarea</string>
 	<string name="library_no_items">Niciun element pentru selecția curentă</string>
-	<string name="library_filters">Filtre</string>
-	<string name="library_game_count">%1$d jocuri • %2$d instalate</string>
 	<string name="library_source_steam">Steam</string>
 	<string name="library_source_custom">Jocuri personalizate</string>
-	<string name="library_source_title">Sursă</string>
 	<string name="library_layout_title">Aspect</string>
-	<string name="library_options">Opțiuni</string>
 	<string name="back">Înapoi</string>
 	<string name="cloud">Cloud</string>
 	<string name="options">Opțiuni</string>
@@ -1780,26 +1410,6 @@
 	<string name="two_factor_enter_code">Introdu codul de 5 caractere</string>
 
 	<!-- Contents Manager -->
-	<string name="contents_validating">Se validează conținutul…</string>
-	<string name="contents_error_badtar">Fișierul nu poate fi recunoscut</string>
-	<string name="contents_error_noprofile">Profilul nu a fost găsit în conținut</string>
-	<string name="contents_error_badprofile">Profilul nu poate fi recunoscut</string>
-	<string name="contents_error_exist">Conținutul există deja</string>
-	<string name="contents_error_missingfiles">Conținut incomplet</string>
-	<string name="contents_error_untrustprofile">Conținutul nu poate fi considerat sigur</string>
-	<string name="contents_error_nospace">Spațiu insuficient</string>
-	<string name="contents_error_generic">Nu s-a putut instala conținutul</string>
-	<string name="contents_untrusted_files">Acest conținut include fișiere în afara setului de încredere.</string>
-	<string name="contents_install_components">Instalează componente suplimentare (.wcp: tar.xz/zst)</string>
-	<string name="contents_type">Tip</string>
-	<string name="contents_version">Versiune</string>
-	<string name="contents_code">Cod</string>
-	<string name="contents_description">Descriere</string>
-	<string name="contents_all_trusted">Toate fișierele sunt sigure. Gata de instalare.</string>
-	<string name="contents_no_installed">Nu există conținut instalat pentru acest tip.</string>
-	<string name="contents_delete">Șterge</string>
-	<string name="contents_review_confirm">Acest conținut include fișiere în afara setului de încredere. Revizuiește și confirmă pentru a continua.</string>
-	<string name="contents_removed">Eliminat %1$s</string>
 
 	<!-- Driver Manager -->
 	<string name="driver_error_manifest">Nu s-a putut încărca manifestul driverului: %1$d</string>
@@ -1824,9 +1434,6 @@
 	<string name="settings_subtitle">Personalizează experiența ta</string>
 
 	<!-- Contents Install Finish -->
-	<string name="contents_install_success">Conținut instalat cu succes</string>
-	<string name="contents_install_failed">Instalarea conținutului a eșuat</string>
-	<string name="contents_install_error">Eroare la instalare: %1$s</string>
 
 	<!-- Library Status -->
 	<string name="library_status_ready">Gata</string>
@@ -1858,10 +1465,6 @@
 	<string name="wine_proton_remove_message">Sigur vrei să elimini %1$s %2$s (%3$d)? Containerele care folosesc această versiune nu vor mai funcționa.</string>
 	<string name="wine_proton_removed_toast">Eliminat %s</string>
 	<string name="wine_proton_remove_failed">Eliminare eșuată: %s</string>
-	<string name="cancel_import_title">Anulezi importul?</string>
-	<string name="cancel_import_message">Un import este în desfășurare. Anularea va șterge toate fișierele extrase și va trebui să reiei importul.\n\nSigur vrei să anulezi?</string>
-	<string name="cancel_import_confirm">Da, anulează importul</string>
-	<string name="cancel_import_keep">Nu, păstrează importul</string>
 
 	<!-- Wine/Proton Manager - Status Messages -->
 	<string name="wine_proton_extracting">Se extrage și validează pachetul (poate dura 2-3 minute pentru fișiere mari)...</string>
@@ -1886,30 +1489,18 @@
 	<string name="wine_proton_install_error">Eroare la instalare: %s</string>
 	<string name="wine_proton_install_success">%1$s %2$s instalat cu succes</string>
 	<string name="wine_proton_glibc_incompatible">Această versiune Wine/Proton necesită containere GLIBC și nu este compatibilă cu DualDeck. Folosește doar build-uri ARM64/Bionic.</string>
-	<string name="wine_proton_containers_in_use">Containere care folosesc această versiune:</string>
-	<string name="wine_proton_no_containers_warning">Niciun container nu folosește această versiune.</string>
-	<string name="wine_proton_containers_will_break">Aceste containere nu vor mai funcționa dacă continui:</string>
 	<string name="auth_webview_title">Autorizare</string>
 
 	<!-- GOG Integration -->
-	<string name="gog_integration_title">Integrare GOG (Alpha)</string>
 	<string name="gog_settings_login_title">Autentificare la GOG</string>
-	<string name="gog_settings_login_subtitle">Autentifică-te în contul tău GOG</string>
 	<string name="gog_login_success_title">Autentificare reușită</string>
 	<string name="gog_login_cancel">Anulează</string>
 	<string name="gog_settings_logout_title">Deconectare de la GOG</string>
-	<string name="gog_settings_logout_subtitle">Deconectează-te din contul tău GOG</string>
-	<string name="gog_logout_confirm_title">Te deconectezi de la GOG?</string>
-	<string name="gog_logout_confirm_message">Aceasta va elimina datele tale GOG și va șterge biblioteca GOG de pe acest dispozitiv. Te poți autentifica din nou oricând.</string>
-	<string name="gog_logout_confirm">Deconectare</string>
 	<string name="gog_logout_success">Deconectare reușită de la GOG</string>
 	<string name="gog_logout_failed">Deconectare eșuată: %s</string>
-	<string name="gog_logout_in_progress">Se deconectează de la GOG…</string>
 
 	<!-- Epic Games Integration -->
-	<string name="epic_integration_title">Integrare Epic Games</string>
 	<string name="epic_settings_login_title">Autentificare la Epic</string>
-	<string name="epic_settings_login_subtitle">Autentifică-te în contul tău Epic Games</string>
 	<string name="epic_login_success_title">Autentificare reușită</string>
 	<string name="epic_login_cancel">Anulează</string>
 	<string name="epic_terms_eula_title">Acceptă acordul de licență Epic</string>
@@ -1923,28 +1514,16 @@
 	<string name="epic_terms_open_website">Deschide site-ul Epic</string>
 	<string name="epic_agreement_message">Epic Games îți cere să accepți acest acord înainte de a juca.</string>
 	<string name="epic_settings_logout_title">Deconectare de la Epic</string>
-	<string name="epic_settings_logout_subtitle">Deconectează-te din contul tău Epic Games</string>
-	<string name="epic_logout_confirm_title">Te deconectezi de la Epic Games?</string>
-	<string name="epic_logout_confirm_message">Aceasta va elimina datele tale Epic Games și va șterge biblioteca Epic Games de pe acest dispozitiv. Te poți autentifica din nou oricând.</string>
-	<string name="epic_logout_confirm">Deconectare</string>
 	<string name="epic_logout_success">Deconectat de la Epic Games cu succes</string>
 	<string name="epic_logout_failed">Deconectare eșuată: %s</string>
-	<string name="epic_logout_in_progress">Se deconectează de la Epic Games…</string>
 
 	<!-- Amazon Games Integration -->
-	<string name="amazon_integration_title">Integrare Amazon Games (Alpha)</string>
 	<string name="amazon_settings_login_title">Autentificare</string>
-	<string name="amazon_settings_login_subtitle">Autentifică-te în contul tău Amazon Games</string>
 	<string name="amazon_login_success_title">Autentificare reușită</string>
 	<string name="amazon_login_cancel">Anulare</string>
 	<string name="amazon_settings_logout_title">Deconectare de la Amazon Games</string>
-	<string name="amazon_settings_logout_subtitle">Deconectează-te din contul tău Amazon Games</string>
-	<string name="amazon_logout_confirm_title">Deconectare de la Amazon Games?</string>
-	<string name="amazon_logout_confirm_message">Acest lucru va șterge datele de autentificare Amazon Games și va curăța biblioteca Amazon de pe acest dispozitiv. Te poți autentifica din nou oricând.</string>
-	<string name="amazon_logout_confirm">Deconectare</string>
 	<string name="amazon_logout_success">Deconectat de la Amazon Games cu succes</string>
 	<string name="amazon_logout_failed">Deconectare eșuată: %s</string>
-	<string name="amazon_logout_in_progress">Se deconectează de la Amazon Games…</string>
 
 	<!-- Epic Install/Uninstall -->
 	<string name="epic_uninstall_game_title">Dezinstalare joc</string>
@@ -1958,9 +1537,6 @@
     <string name="manifest_download_failed">Descărcarea a eșuat: %1$s</string>
     <string name="manifest_install_failed">Instalarea %1$s a eșuat</string>
     <string name="manifest_install_success">%1$s instalat cu succes</string>
-    <string name="manifest_content_untrusted">Conținutul nu este de încredere și nu a fost instalat.</string>
-    <string name="manifest_type_mismatch">Conținutul descărcat nu corespunde tipului așteptat.</string>
-    <string name="manifest_glibc_not_supported">Build-urile GLIBC nu sunt acceptate.</string>
     <!-- Library: source not logged in splash -->
     <string name="library_source_not_logged_in_steam">Conectează-te pentru a accesa biblioteca ta Steam.</string>
     <string name="library_source_not_logged_in_gog">Conectează-te pentru a accesa biblioteca ta GOG.</string>
@@ -2005,9 +1581,6 @@
 
     <!-- Recommendations -->
     <string name="recommended_badge">Recomandat</string>
-    <string name="recommended_buy_button">Cumpără pe GOG</string>
-    <string name="rec_buy_with_price">%1$s · Cumpără pe GOG</string>
-    <string name="recommended_support_message">Primim un comision pentru achizițiile efectuate prin acest link.</string>
     <string name="recommended_about_heading">Despre acest joc</string>
     <string name="recommended_review_count">Pe baza a %1$s recenzii</string>
     <string name="library_store_media_page">%1$d din %2$d</string>
@@ -2023,8 +1596,6 @@
     <string name="review_mixed">Mixt</string>
     <string name="review_mostly_negative">Majoritar negativ</string>
     <string name="review_overwhelmingly_negative">Copleșitor de negativ</string>
-    <string name="settings_interface_show_recommendations_title">Afișează recomandări de jocuri</string>
-    <string name="settings_interface_show_recommendations_subtitle">Afișează recomandări personalizate. Menținerea activă ajută la susținerea GameNative.</string>
     <string name="settings_interface_library_tabs_title">File bibliotecă</string>
     <string name="settings_interface_library_tabs_subtitle">Alege ce file de magazine apar în bibliotecă.</string>
     <string name="settings_interface_library_tabs_none">Fără file de magazine</string>
@@ -2036,182 +1607,6 @@
     <string name="option_import_saves">Importă salvări</string>
     <string name="option_export_saves">Exportă salvări</string>
     <string name="option_restore_save_backup">Restaurează copia de rezervă a salvărilor</string>
-    <string name="option_optimize">Optimizează</string>
-    <string name="optimize_profile_off">Dezactivat</string>
-    <string name="optimize_profile_balanced">Echilibrat</string>
-    <string name="optimize_profile_performance">Performanță</string>
-    <string name="optimize_profile_quality">Calitate</string>
-    <string name="optimize_profile_power">Energie și căldură</string>
-    <string name="optimize_profile_off_description">Setările acestui joc rămân neschimbate</string>
-    <string name="optimize_profile_balanced_description">Joc mai fluid, păstrând majoritatea detaliilor</string>
-    <string name="optimize_profile_performance_description">Mai întâi cadre pe secundă mai multe și mai stabile</string>
-    <string name="optimize_profile_quality_description">Păstrează aspectul jocului. Mai stabil, cu o rată de cadre mai mică dacă e nevoie.</string>
-    <string name="optimize_profile_power_description">Mai puține încetiniri din cauza căldurii și baterie mai durabilă</string>
-    <string name="optimize_status_not_started">Încă nu a început</string>
-    <plurals name="optimize_status_measuring_play">
-        <item quantity="one">Se măsoară următoarea sesiune. Joacă cel puțin %1$d minut după ce jocul pornește.</item>
-        <item quantity="few">Se măsoară următoarea sesiune. Joacă cel puțin %1$d minute după ce jocul pornește.</item>
-        <item quantity="other">Se măsoară următoarea sesiune. Joacă cel puțin %1$d de minute după ce jocul pornește.</item>
-    </plurals>
-    <string name="optimize_status_tuning_next">Se ajustează la următoarea lansare</string>
-    <string name="optimize_status_retry_next">Ultima modificare nu a putut fi aplicată; se reîncearcă la următoarea lansare</string>
-    <string name="optimize_status_trying_settings">Se încearcă ajustări ale setărilor</string>
-    <string name="optimize_status_trying_cores">Se încearcă o altă repartizare a nucleelor procesorului</string>
-    <string name="optimize_status_trying_components">Se încearcă componente optimizate</string>
-    <string name="optimize_status_trying_cap">Rata de cadre este ținută puțin mai jos</string>
-    <string name="optimize_status_trying_plain">Se testează o modificare</string>
-    <plurals name="optimize_status_kept">
-        <item quantity="one">%1$d modificare păstrată</item>
-        <item quantity="few">%1$d modificări păstrate</item>
-        <item quantity="other">%1$d de modificări păstrate</item>
-    </plurals>
-    <string name="optimize_restore_original">Restaurează setările originale</string>
-    <string name="optimize_restore_confirm">Restaurezi setările originale?</string>
-    <string name="optimize_restored">Setările originale au fost restaurate</string>
-    <string name="optimize_undo_failed">Unele modificări nu au putut fi anulate. Încearcă mai târziu.</string>
-    <string name="optimize_game_running">Închide mai întâi jocul</string>
-    <string name="optimize_after_crash_undone">Această modificare nu s-a potrivit cu %1$s, așa că a fost anulată.</string>
-    <string name="optimize_card_title_gpu">Placa ta grafică nu a ținut pasul în %1$s</string>
-    <string name="optimize_card_title_thermal">%1$s s-a încălzit și a început să piardă cadre</string>
-    <string name="optimize_card_title_cpu">%1$s nu a putut menține o rată de cadre fluidă</string>
-    <string name="optimize_card_title_memory">%1$s s-a tot blocat și a sacadat</string>
-    <string name="optimize_card_title_present">%1$s a rămas blocat la o rată de cadre scăzută</string>
-    <string name="optimize_card_title_gpu_after">Placa ta grafică nu a ținut pasul în %1$s și a început să piardă cadre după %2$d min</string>
-    <string name="optimize_card_title_thermal_after">%1$s s-a încălzit și a început să piardă cadre după %2$d min</string>
-    <string name="optimize_evidence_drop">Rata de cadre a scăzut de la %1$d la %2$d fps</string>
-    <string name="optimize_evidence_stutter">%1$d %% dintre cadre au avut sacadări</string>
-    <string name="optimize_evidence_fps">În medie %1$d fps</string>
-    <string name="optimize_evidence_fps_dips">În medie %1$d fps, cu scăderi până la %2$d</string>
-    <string name="optimize_offer_heat">Îl putem regla pentru un joc mai fluid, mai puțină căldură și o baterie care ține mai mult.</string>
-    <string name="optimize_offer_fps">Îl putem regla pentru un joc mai fluid și mai rapid.</string>
-    <string name="optimize_offer_stutter">Îl putem regla pentru un joc mai fluid, cu mai puține sacadări.</string>
-    <string name="optimize_offer_steady">Îl putem regla pentru %1$d fps stabile.</string>
-    <string name="optimize_offer_steady_heat">Îl putem regla pentru %1$d fps stabile cu mai puțină căldură.</string>
-    <string name="optimize_card_not_now">Nu acum</string>
-    <string name="optimize_card_never">Niciodată pentru acest joc</string>
-    <string name="optimize_trial_used_short">Jocuri gratuite folosite</string>
-    <string name="optimize_see_membership">Vezi abonamentul</string>
-    <string name="optimize_included">Inclus în abonamentul tău</string>
-    <string name="optimize_after_helped_stutter">Modificarea a ajutat: mai puține sacadări</string>
-    <string name="optimize_after_helped_fps">Modificarea a ajutat: rată de cadre mai mare</string>
-    <string name="optimize_after_helped_stable">Modificarea a ajutat: performanță mai stabilă</string>
-    <string name="optimize_after_helped_cooler">Modificarea a ajutat: mai puțină căldură și o baterie care ține mai mult</string>
-    <string name="optimize_after_kept_no_visible">Încă nicio schimbare vizibilă</string>
-    <string name="optimize_after_kept_no_visible_body">Am păstrat acest pas și îl vom încerca pe următorul la următoarea lansare.</string>
-    <string name="optimize_measured_fps">+%1$d %% rată de cadre</string>
-    <string name="optimize_measured_stutter">Sacadări reduse cu %1$d %%</string>
-    <string name="optimize_keep_going">Continuă</string>
-    <string name="optimize_happy">Sunt mulțumit</string>
-    <string name="optimize_undo">Anulează</string>
-    <string name="optimize_after_no_change">Nicio schimbare față de pasul anterior; următorul va fi încercat la următoarea pornire</string>
-    <string name="optimize_stop_here">Oprește aici</string>
-    <string name="optimize_after_worse">Modificarea a înrăutățit lucrurile și a fost anulată</string>
-    <string name="optimize_after_exhausted">Acesta este maximul pentru %1$s pe acest dispozitiv</string>
-    <string name="optimize_after_no_rule">Încă nu există o modificare sigură pentru %1$s. Vom verifica din nou mai târziu.</string>
-    <string name="optimize_no_rule_ask">Spune-ne pe Discord sau prin e-mail și ne uităm.</string>
-    <string name="optimize_tell_us_discord">Spune-ne pe Discord</string>
-    <string name="optimize_email_us">Trimite-ne un e-mail</string>
-    <string name="optimize_keep_changes">Păstrează modificările</string>
-    <string name="optimize_undo_all">Anulează tot</string>
-    <string name="optimize_after_done">%1$s rulează așa cum ai cerut</string>
-    <string name="optimize_status_paused">Întrerupt</string>
-    <string name="optimize_status_done">Rulează așa cum ai cerut</string>
-    <string name="optimize_cap_title">Menții %1$s la %2$d fps?</string>
-    <string name="optimize_cap_body">O rată de cadre mai mică, dar stabilă, se simte mai fluidă decât una care tot scade, cu mai puțină căldură și o baterie care ține mai mult.</string>
-    <string name="optimize_cap_yes">Da, menține</string>
-    <string name="optimize_after_cap_held">Menținut la %1$d fps: mai puține sacadări, performanță mai stabilă</string>
-    <string name="optimize_after_cap_removed">Menținerea la %1$d fps nu a ajutat; limita a fost eliminată</string>
-    <string name="optimize_status_cap_held">Menținut la %1$d fps</string>
-    <string name="optimize_hint_heat">Aici limita este căldura. Încearcă Energie și căldură.</string>
-    <string name="optimize_status_exhausted">Maximul pe acest dispozitiv</string>
-    <string name="optimize_status_waiting">Încă nu există o modificare sigură. Vom verifica din nou mai târziu.</string>
-    <string name="optimize_continue">Reia</string>
-    <string name="optimize_keep_tuning">Continuă reglarea</string>
-    <plurals name="optimize_trial_used">
-        <item quantity="one">Ai folosit %1$d joc gratuit. %2$s</item>
-        <item quantity="few">Ai folosit cele %1$d jocuri gratuite. %2$s</item>
-        <item quantity="other">Ai folosit cele %1$d de jocuri gratuite. %2$s</item>
-    </plurals>
-    <plurals name="optimize_trial_offer">
-        <item quantity="one">Gratuit de încercat pe %1$d joc cu un cont</item>
-        <item quantity="few">Gratuit de încercat pe %1$d jocuri cu un cont</item>
-        <item quantity="other">Gratuit de încercat pe %1$d de jocuri cu un cont</item>
-    </plurals>
-    <plurals name="optimize_trial_progress">
-        <item quantity="one">%1$d din %2$d joc gratuit folosit</item>
-        <item quantity="few">%1$d din %2$d jocuri gratuite folosite</item>
-        <item quantity="other">%1$d din %2$d de jocuri gratuite folosite</item>
-    </plurals>
-    <string name="optimize_benefit_fps">Mai multe cadre pe secundă</string>
-    <string name="optimize_benefit_undo">Anulezi oricând</string>
-    <string name="optimize_badge_free_to_try">Gratuit de încercat</string>
-    <string name="optimize_badge_suggested">Sugerat</string>
-    <string name="optimize_profile_potato">Cartof</string>
-    <string name="optimize_profile_potato_description">Totul la minimum. Urât, dar merge.</string>
-    <string name="optimize_pill_measuring">Se măsoară</string>
-    <string name="optimize_pill_tuning">Se ajustează</string>
-    <string name="optimize_pill_done">Gata</string>
-    <string name="optimize_pill_waiting">În așteptare</string>
-    <string name="optimize_pill_trial_used">Perioada de probă folosită</string>
-    <string name="optimize_pill_month_used">Jocurile lunii folosite</string>
-    <string name="optimize_plan_unlimited">Nelimitat cu %1$s</string>
-    <string name="optimize_plan_signed_out">Gratuit de încercat cu un cont</string>
-    <string name="optimize_upsell_title">Fiecare joc la cel mai bun nivel</string>
-    <string name="optimize_upsell_benefit_perf">Mai multe cadre pe secundă și mai puține sacadări</string>
-    <string name="optimize_upsell_benefit_device">Ajustat pentru dispozitivul tău, anulezi oricând</string>
-    <plurals name="optimize_plan_monthly">
-        <item quantity="one">%1$d din %2$d joc luna aceasta</item>
-        <item quantity="few">%1$d din %2$d jocuri luna aceasta</item>
-        <item quantity="other">%1$d din %2$d de jocuri luna aceasta</item>
-    </plurals>
-    <plurals name="optimize_plan_monthly_resets">
-        <item quantity="one">%1$d din %2$d joc luna aceasta, se resetează pe %3$s</item>
-        <item quantity="few">%1$d din %2$d jocuri luna aceasta, se resetează pe %3$s</item>
-        <item quantity="other">%1$d din %2$d de jocuri luna aceasta, se resetează pe %3$s</item>
-    </plurals>
-    <plurals name="optimize_upsell_plan_line">
-        <item quantity="one">%1$s: optimizezi %2$d joc pe lună. %3$s: nelimitat.</item>
-        <item quantity="few">%1$s: optimizezi %2$d jocuri pe lună. %3$s: nelimitat.</item>
-        <item quantity="other">%1$s: optimizezi %2$d de jocuri pe lună. %3$s: nelimitat.</item>
-    </plurals>
-    <plurals name="optimize_upsell_free_used">
-        <item quantity="one">Ai folosit %1$d joc gratuit</item>
-        <item quantity="few">Ai folosit cele %1$d jocuri gratuite</item>
-        <item quantity="other">Ai folosit cele %1$d de jocuri gratuite</item>
-    </plurals>
-    <plurals name="optimize_upsell_monthly_used">
-        <item quantity="one">Ai folosit %1$d joc luna aceasta</item>
-        <item quantity="few">Ai folosit cele %1$d jocuri ale lunii</item>
-        <item quantity="other">Ai folosit cele %1$d de jocuri ale lunii</item>
-    </plurals>
-    <plurals name="optimize_upsell_monthly_used_resets">
-        <item quantity="one">Ai folosit %1$d joc luna aceasta. Altele pe %2$s</item>
-        <item quantity="few">Ai folosit cele %1$d jocuri ale lunii. Altele pe %2$s</item>
-        <item quantity="other">Ai folosit cele %1$d de jocuri ale lunii. Altele pe %2$s</item>
-    </plurals>
-    <string name="optimize_choose_goal">Ce contează cel mai mult?</string>
-    <string name="optimize_restore_original_body">Readuce setările acestui joc la cum erau înainte ca Optimizează să schimbe ceva.</string>
-    <string name="optimize_metric_fps">Cadre pe secundă</string>
-    <string name="optimize_metric_stutter">Sacadări</string>
-    <string name="optimize_metric_stable_for">Stabil timp de</string>
-    <string name="optimize_metric_frame_p99">Cele mai lente cadre</string>
-    <string name="optimize_metric_ms_value">%1$d ms</string>
-    <string name="optimize_metric_fps_value">%1$d FPS</string>
-    <string name="optimize_metric_percent_value">%1$d %%</string>
-    <string name="optimize_metric_delta_up">+%1$d %%</string>
-    <string name="optimize_metric_delta_down">-%1$d %%</string>
-    <string name="optimize_metric_before">Înainte: %1$s</string>
-    <plurals name="optimize_metric_minutes">
-        <item quantity="one">%1$d min</item>
-        <item quantity="few">%1$d min</item>
-        <item quantity="other">%1$d min</item>
-    </plurals>
-    <string name="optimize_after_short">Sesiunea a fost prea scurtă pentru a fi măsurată</string>
-    <plurals name="optimize_play_minutes">
-        <item quantity="one">Joacă cel puțin %1$d minut după ce jocul pornește, ca să vedem dacă modificarea ajută.</item>
-        <item quantity="few">Joacă cel puțin %1$d minute după ce jocul pornește, ca să vedem dacă modificarea ajută.</item>
-        <item quantity="other">Joacă cel puțin %1$d de minute după ce jocul pornește, ca să vedem dacă modificarea ajută.</item>
-    </plurals>
     <string name="settings_group_cloud_saves">Salvări în cloud</string>
     <string name="settings_save_backups_to_keep">Copii de rezervă ale salvărilor păstrate</string>
     <string name="settings_save_backups_off">Dezactivat</string>
@@ -2265,12 +1660,8 @@
     <string name="lsfg_backend_desc">Legacy rulează stratul lsfg-vk în joc; Nativ rulează generarea de cadre în randorul DualDeck</string>
     <string name="lsfg_backend_legacy">Legacy (strat)</string>
     <string name="lsfg_backend_native">Nativ (randor)</string>
-    <string name="lsfg_not_supported">Generarea de cadre necesită un container Bionic</string>
     <string name="lsfg_install_prompt">Lossless Scaling nu este instalat. Atingeți pentru a instala. Se știe că funcționează doar pe Adreno 6xx și mai nou.</string>
     <string name="lsfg_not_in_library">Lossless Scaling nu este în biblioteca dumneavoastră Steam</string>
-    <string name="lsfg_install_title">Instalați Lossless Scaling?</string>
-    <string name="lsfg_install_message">Aceasta va descărca Lossless Scaling din Steam pentru a activa generarea de cadre.</string>
-    <string name="lsfg_installing">Se descarcă Lossless Scaling…</string>
 	<string name="lsfg_performance_mode_desc">Reduce calitatea pentru un debit mai mare</string>
 	<!-- Game Launch Tips -->
 	<string name="game_launch_tip_1">Pornirea poate dura câteva minute la prima lansare</string>
@@ -2319,7 +1710,6 @@
     <string name="frontend_sync_resync_complete">Sincronizare frontend finalizată</string>
     <string name="frontend_sync_pick_directory_cd">Alege directorul pentru %1$s</string>
     <string name="frontend_sync_clear_directory_cd">Șterge directorul pentru %1$s</string>
-    <string name="screen_effects_scaling">Scalare</string>
     <string name="screen_effects_upscaling">Scalare superioară</string>
     <string name="screen_effects_basic_scaling">Scalare de bază</string>
     <string name="screen_effects_scaling_mode_none">Fără scalare</string>
@@ -2340,17 +1730,8 @@
     <string name="screen_effects_scaling_mode_dls_desc">Trecere de claritate.</string>
     <string name="screen_effects_scaling_mode_natural">Natural</string>
     <string name="screen_effects_scaling_mode_natural_desc">Ton de culoare mai cald.</string>
-    <string name="screen_effects_fsr">FSR 1.0</string>
-    <string name="screen_effects_fsr_description">AMD FidelityFX Super Resolution 1.0 oficial, folosind EASU + RCAS cu o rezoluție internă de randare mai mică și scalare la rezoluția completă.</string>
-    <string name="screen_effects_fsr_quality">Calitate FSR</string>
-    <string name="screen_effects_fsr_quality_ultra_quality">Ultra Calitate</string>
-    <string name="screen_effects_fsr_quality_quality">Calitate</string>
-    <string name="screen_effects_fsr_quality_balanced">Echilibrat</string>
-    <string name="screen_effects_fsr_quality_performance">Performanță</string>
     <string name="screen_effects_fsr_sharpness">Claritate FSR</string>
     <string name="screen_effects_fsr_sharpness_value">%1$d/5</string>
-    <string name="screen_effects_launch_sharpness">Claritate la lansare</string>
-    <string name="screen_effects_launch_sharpness_note">CAS și DLS sunt aplicate prin vkBasalt și au efect la următoarea lansare a jocului.</string>
     <string name="stats_key_runs">Rulări reușite pe GPU-ul tău</string>
     <string name="stats_key_reviews">Recenzii de 5 stele (GPU-ul tău / dispozitivul tău)</string>
     <string name="stats_key_fps">FPS estimat</string>
@@ -2435,7 +1816,6 @@
     <string name="nexus_oauth_invalid_callback">DualDeck a respins un răspuns nevalid de autentificare de la Nexus Mods.</string>
     <string name="nexus_oauth_sign_in_required">Conectează un cont Nexus Mods înainte de a utiliza funcțiile Nexus online.</string>
     <string name="nexus_oauth_session_unavailable">Autorizarea Nexus este indisponibilă temporar. Încearcă din nou.</string>
-    <string name="nexus_integration_temporarily_unavailable">Suportul pentru Nexus Mods a fost dezactivat temporar cât timp GameNative este în curs de înregistrare la Nexus Mods. Modurile deja instalate pot fi gestionate în continuare.</string>
     <string name="nexus_invalid_nxm_callback">Această autorizare Nexus este nevalidă, a expirat, a fost deja utilizată sau nu mai corespunde unei solicitări DualDeck active. Pornește din nou descărcarea din „Gestionează modurile Nexus”.</string>
     <string name="nexus_nxm_callback_received">Autorizarea descărcării Nexus a fost primită. Revino la „Gestionează modurile Nexus” dacă descărcarea nu se reia automat.</string>
     <string name="nexus_nxm_no_active_target">Deschide „Gestionează modurile Nexus” pentru jocul de destinație, apoi atinge din nou Mod Manager Download pe Nexus Mods.</string>
@@ -2497,50 +1877,6 @@
     <string name="option_play_with_diagnostics">Rulare de diagnosticare</string>
     <string name="option_share_diagnostics">Partajează diagnosticarea</string>
     <string name="option_export_run_metrics">Exportă măsurătorile ultimei sesiuni</string>
-    <string name="option_ai_debug_run">Obține ajutor AI</string>
-    <string name="debug_report_title">Raport de depanare AI</string>
-    <string name="debug_report_summary">%1$s · %2$s</string>
-    <string name="debug_report_preparing">Se pregătește jurnalul…</string>
-    <string name="debug_report_what_went_wrong">Ce nu a funcționat?</string>
-    <string name="debug_report_send">Trimite</string>
-    <string name="debug_report_share_instead">Partajează în schimb</string>
-    <string name="debug_report_connect_hint">Conectează-ți contul de Discord pentru ca AI-ul nostru să îți poată răspunde într-un fir de suport.</string>
-    <string name="debug_report_connect_discord">Conectează Discord</string>
-    <string name="debug_report_sending">Se trimite raportul…</string>
-    <string name="debug_report_success_title">Raport trimis</string>
-    <string name="debug_report_success_message">A fost deschis un fir de suport pe Discordul nostru. AI-ul nostru îți citește jurnalul și îți va răspunde acolo.</string>
-    <string name="debug_report_open_discord">Deschide Discord</string>
-    <string name="debug_report_failed_title">Raportul nu a putut fi trimis</string>
-    <string name="debug_report_failed_message">Raportul este salvat pe acest dispozitiv. Reîncearcă atunci când revii online sau partajează jurnalul în schimb.</string>
-    <string name="debug_report_retry">Reîncearcă</string>
-    <string name="debug_report_share_log_title">Partajează jurnalul de depanare</string>
-    <string name="debug_report_discord_linked">Discord conectat</string>
-    <string name="debug_report_no_log">Nu a fost capturat niciun jurnal de depanare pentru această rulare.</string>
-    <string name="debug_offer_title">Primește ajutor de la AI pentru această blocare</string>
-    <string name="debug_offer_message">Acea sesiune s-a încheiat prematur. Rulează %1$s încă o dată cu jurnalizarea de depanare, iar AI-ul nostru va citi jurnalul și îți va spune ce să schimbi.</string>
-    <string name="debug_offer_confirm">Pornește rularea de depanare</string>
-    <string name="debug_prerun_title">Primește ajutor de la AI</string>
-    <string name="debug_prerun_message_1">Rulează jocul cu jurnal de depanare și partajează jurnalul cu AI-ul nostru pe Discord la ieșire. Joacă până când apare problema.</string>
-    <string name="debug_prerun_message_2">Răspunsurile AI sunt doar pentru abonați.</string>
-    <string name="debug_prerun_message_1_app">Rulează jocul cu jurnal de depanare. Când ieși, jurnalul ajunge la AI-ul nostru, iar răspunsul vine pe Discordul nostru sau în aplicație, dacă te conectezi cu un cont GameNative. Joacă până când apare problema.</string>
-    <string name="debug_prerun_message_2_app">Prima analiză este gratuită. Răspunsurile ulterioare necesită un plan.</string>
-    <string name="debug_prerun_message_1_neutral">Jocul rulează cu jurnal de depanare. Când ieși, jurnalul ajunge la AI-ul nostru. Joacă până când apare problema.</string>
-    <string name="debug_trial_note">Perioadă de probă gratuită disponibilă.</string>
-    <string name="debug_signin_answer_in_app">Răspunsul tău ajunge aici, în aplicație</string>
-    <string name="debug_signin_first_free">Prima analiză este gratuită</string>
-    <string name="debug_signin_about_a_minute">Durează aproximativ un minut</string>
-    <string name="debug_prerun_message_3">Oricine poate partaja raportul pentru ajutor uman.</string>
-    <string name="debug_paywall_title">Obține suport de depanare AI</string>
-    <string name="debug_paywall_pitch">Patch-uri și build-uri AI personalizate care îți repară jocurile.</string>
-    <string name="debug_paywall_tier5_title">$5/lună · Basic</string>
-    <string name="debug_paywall_tier5_body">Răspunsuri AI și răspunsuri ulterioare. 1 remediere personalizată pe lună (un patch sau un build făcut pentru jocul tău), până la 5 încercări fiecare.</string>
-    <string name="debug_paywall_tier10_title">$10/lună · Pro</string>
-    <string name="debug_paywall_tier10_body">Răspunsuri AI și răspunsuri ulterioare, mai rapide și primul la rând. 3 remedieri personalizate pe lună (un patch sau un build făcut pentru jocul tău).</string>
-    <string name="debug_paywall_cancel_anytime">Anulează oricând. Se aplică limite de utilizare corectă.</string>
-    <string name="debug_paywall_costs_note">Abonamentele acoperă costurile serviciului AI care face posibilă această funcție.</string>
-    <string name="debug_paywall_already">Ești deja susținător?</string>
-    <string name="debug_paywall_send_now">M-am abonat, trimite acum</string>
-    <string name="debug_paywall_not_now">Nu acum</string>
     <string name="diagnostics_share_title">Partajează jurnalul de diagnosticare</string>
     <string name="diagnostics_share_none">Încă nu există jurnal de diagnosticare. Folosește mai întâi \"Rulare de diagnosticare\".</string>
 
@@ -2696,7 +2032,6 @@
     <string name="nexus_use_this_folder">Utilizați acest folder</string>
     <string name="nexus_use_selected">Utilizare selectată</string>
     <string name="nexus_choose_game_container_location">Alegeți o locație pentru joc/container</string>
-    <string name="nexus_no_subdirectories">Fără subdirectoare</string>
     <string name="nexus_select">Selectați</string>
     <string name="nexus_scanning">Scanare</string>
     <string name="nexus_issue_count">Probleme: %1$d</string>
@@ -2809,7 +2144,6 @@
     <string name="nexus_no_downloadable_files_mod">Nu au fost returnate fișiere descărcabile pentru acest mod</string>
     <string name="nexus_resolve_url_failed">Nu s-a rezolvat Nexus URL</string>
     <string name="nexus_applying_mod_files">Aplicarea fișierelor mod</string>
-    <string name="nexus_applied_items_backups">Elemente aplicate: %1$d, copii de rezervă: %2$d%3$s</string>
     <string name="nexus_old_files_left_in_place_suffix">; fișiere vechi lăsate pe loc: %1$d</string>
     <string name="nexus_mod_apply_already_running">Fișierele mod sunt deja aplicate.</string>
     <string name="nexus_failed_to_apply_mod">Nu s-a aplicat mod</string>
@@ -2881,8 +2215,6 @@
     <string name="button_drag_look">Privire prin glisare de pe buton</string>
     <string name="button_drag_look_subtitle">Permite glisarea de pe butoanele de pe ecran pentru țintire sau mișcare</string>
     <string name="button_drag_threshold">Prag glisare buton (px)</string>
-    <string name="joystick_behavior">Comportament joystick</string>
-    <string name="joystick_behavior_subtitle">Cum se comportă centrele joystick-urilor dinamice în timpul glisărilor lungi</string>
     <string name="joystick_behavior_anchored">Ancorat</string>
     <string name="joystick_behavior_floating">Plutitor</string>
     <string name="outer_ring_sprint">Sprint pe inelul exterior</string>
@@ -2916,37 +2248,11 @@
     <string name="toast_no_buttons_to_copy_appearance">Nu există alte controale de la care să copiezi aspectul</string>
     <string name="toast_copied_button_appearance">Aspectul controlului a fost copiat</string>
     <string name="toast_applied_button_appearance">Aspectul a fost aplicat tuturor controalelor</string>
-    <string name="rec_disclosure_title">Recomandări de jocuri</string>
-    <string name="rec_disclosure_body">Pentru recomandări personalizate, partajăm jocurile pe care le joci cu GOG. Poți dezactiva oricând din Setări.</string>
-    <string name="rec_disclosure_allow">Permite</string>
-    <string name="rec_disclosure_not_now">Nu acum</string>
     <string name="rec_teaser_title">Descoperă jocuri pentru dispozitivul tău</string>
     <string name="rec_teaser_subtitle">Atinge pentru a arunca o privire</string>
 
     <!-- Sponsorship (featured slot) -->
     <string name="featured_badge">Sponsorizat</string>
-    <string name="featured_action_wishlist">Listă de dorințe</string>
-    <string name="featured_action_wishlist_on">Adaugă în listă pe %1$s</string>
-    <string name="featured_action_wishlisted">În lista de dorințe</string>
-    <string name="featured_action_get_demo">Obține demo-ul</string>
-    <string name="featured_action_in_library">În bibliotecă</string>
-    <string name="featured_action_failed">Nu s-a putut finaliza în aplicație – se deschide pagina magazinului</string>
-    <string name="featured_action_preorder">Precomandă</string>
-    <string name="featured_action_preorder_on">Precomandă pe %1$s</string>
-    <string name="featured_action_buy">Cumpără</string>
-    <string name="featured_action_buy_on">Cumpără pe %1$s</string>
-    <string name="featured_action_notify">Anunță-mă</string>
-    <string name="featured_action_visit">Află mai multe</string>
-    <string name="featured_status_coming_soon_title">În curând</string>
-    <string name="featured_status_coming_soon_body">Adaugă în lista de dorințe ca să fii anunțat la lansare</string>
-    <string name="featured_status_early_access_title">Acces timpuriu</string>
-    <string name="featured_status_early_access_body">Disponibil acum în acces timpuriu</string>
-    <string name="featured_status_preorder_title">Precomandă acum</string>
-    <string name="featured_status_preorder_body">Precomandă ca să fii pregătit la lansare</string>
-    <string name="featured_status_out_now_title">Disponibil acum</string>
-    <string name="featured_status_out_now_body">Acum disponibil</string>
-    <string name="tab_recommended">Recomandate</string>
-    <string name="gog_rec_empty">Adaugă sau joacă câteva jocuri pentru a primi recomandări GOG pe baza bibliotecii tale.</string>
     <!-- Steam achievements -->
 	<string name="achievements">Realizări</string>
 	<string name="achievements_all_title">Toate realizările</string>
@@ -3064,12 +2370,8 @@
 
     <!-- Power Control -->
     <string name="power_control">Control performanță</string>
-    <string name="power_control_info">Controlează scalarea frecvenței CPU și setările guvernatorului. Necesită serviciul PServer.</string>
-    <string name="power_control_driver">Driver: %s</string>
     <string name="power_control_profiles">Profile de performanță</string>
     <string name="power_control_governor">Guvernator CPU</string>
-    <string name="power_control_current_frequencies">Frecvențe curente</string>
-    <string name="power_control_frequencies">Setări frecvență</string>
     <string name="power_control_cpu_min_freq">Frecvență minimă CPU</string>
     <string name="power_control_cpu_max_freq">Frecvență maximă CPU</string>
     <string name="power_control_gpu_freq">Frecvență GPU</string>
@@ -3077,7 +2379,6 @@
     <string name="power_control_gpu_max_power">Putere maximă GPU</string>
     <string name="power_control_ram_min_power">Frecvență minimă RAM</string>
     <string name="power_control_ram_max_power">Frecvență maximă RAM</string>
-    <string name="power_control_available_frequencies">Frecvențe disponibile</string>
     <string name="power_control_auto_tuning">Reglare automată</string>
     <string name="power_control_auto_tuning_desc">Performanță mai stabilă, autonomie mai mare a bateriei, mai puțină căldură: reglează automat CPU și GPU pentru jocul tău. Verificat pe Retroid Pocket 6.</string>
     <string name="power_control_adaptive_fps">Reducere automată a FPS</string>
@@ -3115,11 +2416,6 @@
     <string name="immersive_reset_effects_status_ok">Momentan nimic nu blochează cea mai rapidă cale de randare.</string>
     <string name="immersive_reset_effects_button">Resetează efectele de ecran</string>
     <string name="immersive_reset_effects_desc">Dezactivează toate efectele, filtrele și ajustările de luminozitate/contrast/gamma. Se aplică imediat — fără repornire.</string>
-    <string name="immersive_onboarding_disable_passthrough">Dezactivează passthrough pentru performanță mai bună</string>
-    <string name="immersive_onboarding_quick_menu">Ține apăsat Start pentru a deschide/închide meniul rapid</string>
-    <string name="immersive_onboarding_pointer_toggle">Dă dublu clic pe un joystick pentru a comuta între controller Xbox și indicator XR</string>
-    <string name="immersive_mode_xr_pointer">Mod indicator XR</string>
-    <string name="immersive_mode_xbox">Mod controller Xbox</string>
     <string name="tab_favorites">Favorite</string>
     <string name="favorites_empty_title">Încă nu ai favorite</string>
     <string name="favorites_empty_message">Deschide meniul de detalii al jocului pentru a-l adăuga la favorite sau apasă butonul frontal din stânga al controlerului când jocul este focalizat (X pe Xbox, Pătrat pe PlayStation sau Y pe un controler cu dispunere Nintendo).</string>
@@ -3143,7 +2439,6 @@
     <string name="nexus_plan_ambiguous_case">există deja variante ambigue de majuscule/minuscule</string>
     <string name="nexus_plan_blocked">Aplicarea automată este blocată până când fiecare fișier instalabil are o destinație verificată.</string>
     <string name="nexus_plan_export">Partajează diagnosticul</string>
-    <string name="nexus_reconfiguration_preview">Previzualizarea reconfigurării</string>
     <string name="nexus_reconfiguration_summary">%1$d adăugate • %2$d modificate • %3$d mutate • %4$d învechite</string>
     <string name="nexus_choose_package_variant">Alege o variantă a pachetului</string>
     <string name="nexus_confirm_risky_game_root_files">Am verificat aceste fișiere din dosarul jocului</string>
@@ -3227,16 +2522,9 @@
     <string name="immersive_windows_vr_export">Exportă diagnosticul Windows VR</string>
     <string name="immersive_windows_vr_export_desc">Salvează raportul restrâns al evenimentelor runtime</string>
     <string name="xr_windows_vr_toggle">Rulează ca aplicație VR (experimental)</string>
-    <string name="xr_windows_vr_toggle_desc">Pentru titluri VR native precum Beat Saber. Necesită Wine arm64ec, DXVK și D3D11. Celelalte jocuri păstrează ecranul imersiv plat.</string>
     <string name="xr_open_composite_toggle">Compatibilitate SteamVR (OpenVR)</string>
     <string name="xr_open_composite_toggle_desc">Direcționează jocurile create pentru SteamVR prin OpenComposite. Activează dacă jocul spune că SteamVR nu rulează sau rămâne plat cu modul VR pornit.</string>
     <string name="xr_render_scale">Scară de randare VR</string>
-    <string name="settings_hide_ai_title">Ascunde ofertele de depanare cu AI</string>
-    <string name="settings_hide_ai_subtitle">Oprește ofertele automate. „Obține ajutor AI” rămâne în meniul jocului</string>
-    <string name="settings_info_boot_ads_title">Ecrane de încărcare sponsorizate</string>
-    <string name="settings_info_boot_ads_subtitle">Păstrarea acestei opțiuni activate ajută la susținerea dezvoltării GameNative. Nu încetinește niciodată pornirea jocurilor și nu te afectează în niciun fel.</string>
-    <string name="settings_info_boot_recs_title">Recomandări de jocuri pe ecranele de încărcare</string>
-    <string name="settings_info_boot_recs_subtitle">Afișează un joc care ți-ar putea plăcea în timp ce un joc pornește, când nu există un card sponsor.</string>
     <string name="settings_interface_verbose_boot_title">Progres detaliat la pornire</string>
     <string name="settings_interface_verbose_boot_subtitle">Afișează pasul curent și o bară de progres reală în timpul pornirii unui container</string>
     <string name="boot_progress_preparing">Se pregătește containerul</string>
@@ -3259,18 +2547,6 @@
     <string name="boot_progress_dxwrapper">dxwrapper %1$s</string>
     <string name="boot_progress_component">componentă %1$s</string>
     <string name="boot_progress_core_driver">driver de bază %1$s</string>
-    <string name="boot_rec_badge">Recomandat pentru tine</string>
-    <string name="boot_ad_close_cd">Închide acest card</string>
-    <string name="boot_ad_sheet_title_sponsored">Despre cardurile sponsorizate</string>
-    <string name="boot_ad_sheet_title_rec">Despre recomandări</string>
-    <string name="boot_ad_sheet_body_sponsored">Cardurile sponsorizate ajută la finanțarea muncii cu normă întreagă la GameNative. Poți schimba asta oricând din Setări.</string>
-    <string name="boot_ad_sheet_body_rec">Recomandările sunt alese în funcție de jocurile pe care le joci. Poți schimba asta oricând din Setări.</string>
-    <string name="boot_ad_close_one">Închide acesta</string>
-    <string name="boot_ad_turn_off_sponsored">Dezactivează cardurile sponsorizate</string>
-    <string name="boot_ad_turn_off_rec">Dezactivează recomandările</string>
-    <string name="boot_ad_not_now">Nu acum</string>
-    <string name="boot_quiz_win_default">Corect!</string>
-    <string name="boot_quiz_lose_default">Răspunsul era %1$s</string>
     <string name="gyro_aiming">Țintire giroscopică</string>
     <string name="gyro_settings_title">Setări giroscop</string>
     <string name="gyro_section_output">Ieșire și mișcare</string>
@@ -3354,7 +2630,6 @@
     <string name="rockstar_epic_link_failed">Contul Epic Games nu a putut fi asociat: %1$s</string>
     <string name="rockstar_epic_link_unchecked">Asocierea cu Epic Games nu a putut fi verificată. Deconectează-te de la Rockstar din Setări și conectează-te din nou pentru a reîncerca.</string>
     <string name="ea_login_required_title">Autentificare EA necesară</string>
-    <string name="ea_login_success">Autentificat la EA ca %1$s</string>
     <string name="ea_login_failed">Autentificarea EA a eșuat: %1$s</string>
     <string name="ea_preparing">Se pregătește suportul pentru launcherul EA</string>
     <string name="rockstar_preparing">Se pregătește suportul pentru launcherul Rockstar</string>
@@ -3462,81 +2737,9 @@
         <item quantity="few">Pe baza a %1$d sesiuni înregistrate în familia ta de GPU.</item>
         <item quantity="other">Pe baza a %1$d de sesiuni înregistrate în familia ta de GPU.</item>
     </plurals>
-    <string name="debug_prerun_instruction">Ce trebuie să faci în această rulare: %1$s</string>
-    <plurals name="debug_prerun_min_minutes">
-        <item quantity="one">Ține jocul deschis cel puțin %1$d minut înainte să ieși.</item>
-        <item quantity="few">Ține jocul deschis cel puțin %1$d minute înainte să ieși.</item>
-        <item quantity="other">Ține jocul deschis cel puțin %1$d de minute înainte să ieși.</item>
-    </plurals>
-    <string name="support_suggestion_title">Setări sugerate</string>
-    <string name="support_suggestion_not_applicable">Această versiune a aplicației nu poate aplica aceste modificări. Le poți schimba manual în setările jocului.</string>
-    <string name="support_suggestion_no_game">Instalează jocul pe acest dispozitiv pentru a aplica aceste modificări.</string>
-    <string name="support_suggestion_change">%1$s: %2$s → %3$s</string>
-    <string name="support_suggestion_changed_since">Valoarea ta actuală este %1$s. Raportul avea %2$s.</string>
-    <string name="support_suggestion_run_record">Următoarea rulare va înregistra și: %1$s</string>
-    <string name="support_suggestion_run_channels">canale de jurnal Wine %1$s</string>
-    <string name="support_suggestion_run_env">valori de depanare %1$s</string>
-    <string name="support_suggestion_run_wrapper_diag">diagnosticarea wrapperului grafic</string>
-    <string name="support_suggestion_apply_and_run">Aplică și rulează</string>
-    <string name="support_suggestion_apply_only">Doar aplică</string>
-    <string name="support_suggestion_restore">Restabilește setările anterioare</string>
-    <string name="support_suggestion_confirm_title">Schimbi aceste setări?</string>
-    <string name="support_suggestion_confirm_message">Aplicația salvează mai întâi valorile tale actuale. Le poți restabili din acest card.</string>
-    <string name="support_suggestion_confirm_run">După modificare, aplicația pornește o rulare de depanare a jocului.</string>
-    <string name="support_suggestion_confirm_warning">Aceasta schimbă versiunea Wine sau driverul grafic. Dacă jocul merge mai rău, restabilește setările anterioare.</string>
-    <string name="support_suggestion_confirm">Aplică</string>
-    <string name="support_suggestion_restore_confirm_title">Restabilești setările anterioare?</string>
-    <string name="support_suggestion_restore_confirm_message">Aplicația pune înapoi valorile înlocuite de aceste modificări.</string>
-    <string name="support_suggestion_restore_confirm">Restabilește</string>
-    <string name="support_suggestion_installing">Se instalează %1$s</string>
-    <string name="support_suggestion_applied">Setările au fost schimbate.</string>
-    <string name="support_suggestion_restored">Setările anterioare au fost restabilite.</string>
-    <string name="support_suggestion_failed">Setările nu au putut fi schimbate. %1$s</string>
-    <string name="support_suggestion_missing">Aceste componente nu sunt disponibile pe acest dispozitiv: %1$s</string>
-    <string name="support_progress_next">Al tău urmează.</string>
-    <string name="support_progress_eta_soon">Răspuns așteptat foarte curând.</string>
-    <string name="support_progress_analysing">AI citește jurnalele tale</string>
-    <string name="support_progress_analysing_elapsed">AI citește jurnalele tale (%1$d min)</string>
-    <string name="support_progress_building">AI construiește o remediere personalizată pentru dispozitivul tău. Poate dura 10 minute sau mai mult.</string>
-    <string name="support_progress_building_elapsed">AI construiește o remediere personalizată pentru dispozitivul tău (%1$d min). Poate dura 10 minute sau mai mult.</string>
-    <string name="support_progress_failed">Analiza nu s-a terminat. Trimite raportul din nou pentru a încerca încă o dată.</string>
-    <string name="support_progress_retry">Încearcă din nou</string>
-    <string name="support_stage_queued">În coadă</string>
-    <string name="support_stage_queued_eta">În coadă · circa %1$d min</string>
-    <string name="support_stage_analysing">Se analizează</string>
-    <string name="support_stage_analysing_elapsed">Se analizează · %1$d min</string>
-    <string name="support_stage_building">Se construiește o remediere</string>
-    <string name="support_stage_failed">Analiza a eșuat</string>
-    <plurals name="support_progress_ahead">
-        <item quantity="one">Înaintea ta este %1$d raport.</item>
-        <item quantity="few">Înaintea ta sunt %1$d rapoarte.</item>
-        <item quantity="other">Înaintea ta sunt %1$d de rapoarte.</item>
-    </plurals>
-    <plurals name="support_progress_eta_minutes">
-        <item quantity="one">Răspuns așteptat în aproximativ %1$d minut.</item>
-        <item quantity="few">Răspuns așteptat în aproximativ %1$d minute.</item>
-        <item quantity="other">Răspuns așteptat în aproximativ %1$d de minute.</item>
-    </plurals>
-    <string name="support_reply_ready">Răspunsul de la Ajutor AI este gata</string>
-    <string name="support_reply_open">Deschide</string>
-    <string name="support_wait_channel_name">Starea răspunsului de la Ajutor AI</string>
-    <string name="support_wait_channel_description">Apare cât timp DualDeck așteaptă un răspuns la raportul tău.</string>
-    <string name="support_replies_channel_name">Răspunsuri de la Ajutor AI</string>
-    <string name="support_replies_channel_description">Te anunță când răspunsul la raportul tău este gata.</string>
-    <string name="support_wait_title">Se așteaptă răspunsul de la Ajutor AI</string>
-    <string name="support_wait_text">Raportul tău a fost trimis. Te anunțăm când răspunsul este gata.</string>
-    <string name="support_wait_stop">Oprește</string>
     <string name="save_upload_waiting">Se așteaptă o conexiune pentru a încărca salvarea</string>
     <string name="save_upload_uploading">Se încarcă salvarea</string>
     <string name="save_upload_cancel">Anulează încărcarea</string>
-    <string name="support_reply_ready_tap">Atinge pentru a-l citi.</string>
-    <string name="support_notify_me">Anunță-mă când sosește răspunsul</string>
-    <string name="support_files_listing">Lista folderului: %1$s</string>
-    <string name="support_files_listing_missing">Folderul nu a fost găsit: %1$s</string>
-    <string name="support_files_send_listing">Trimite lista</string>
-    <string name="support_files_listing_sending">Se trimite lista pentru %1$s</string>
-    <string name="support_files_listing_sent">Listă trimisă (elemente: %1$d)</string>
-    <string name="support_files_listing_failed">Lista pentru %1$s nu a putut fi trimisă. %2$s</string>
 
     <!-- HTML5 runtime strings -->
     <string name="steam_imagefs_open_container_title">Configurați Wine pentru acest container</string>
@@ -3588,8 +2791,6 @@
     <string name="save_sync_unsupported_game">Acest joc nu acceptă Steam Cloud</string>
     <string name="html5_opfs_unsupported_falling_back_to_wine">acest joc necesită Chromium 109+ pentru salvările HTML5 — se lansează prin Wine în schimb</string>
     <string name="html5_angle_override_suggested">Acest joc necesită suprascrierea ANGLE din Android pentru randare. Prin adb: settings put global angle_gl_driver_all_angle 1, apoi repornește DualDeck</string>
-    <string name="html5_diagnostic_log_full">Jurnalul de diagnosticare a fost rotit — urmărirea mai veche a fost arhivată.</string>
-    <string name="html5_diagnostic_write_error">Scrierea jurnalului de diagnosticare a eșuat.</string>
     <string name="html5_electron_missing_product_name">Profil HTML5: titlul Electron nu are productName/name în package.json</string>
     <string name="neuralscale_upscaler">Upscaler în joc</string>
     <string name="graphics_section_driver">Driver</string>

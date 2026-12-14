@@ -1,18 +1,12 @@
 ﻿<resources>
     <string name="app_name">DualDeck</string>
-    <string name="login_user">Login do Usuário</string>
-    <string name="login_2fa">Dois Fatores</string>
     <string name="home">Home</string>
     <string name="settings">Configurações</string>
-    <string name="login_qr">QR Login</string>
-    <string name="app_library">Biblioteca</string>
     <string name="app_downloads">Downloads</string>
-    <string name="unknown_app">App Desconhecido</string>
     <string name="steam_2fa_incorrect">O Código anterior está incorreto, por favor tente denovo.</string>
     <string name="steam_2fa_confirmation">Use o Aplicativo do Steam Mobile para logar-se...</string>
     <string name="steam_2fa_device">Por favor entre com o código de 2 Fatores do seu aplicativo autenticador.</string>
     <string name="steam_2fa_email">Por favor entre com o código de autenticação enviado para o email em %s</string>
-    <string name="header_img_desc">Imagem de cabeçalho do App</string>
     <string name="install_app">Instalar</string>
     <string name="delete_app">Deletar</string>
     <string name="uninstall">Desinstalar</string>
@@ -46,7 +40,6 @@
     <string name="gog_dlc_installs_on_launch">Será instalado na próxima vez que você iniciar o jogo</string>
     <string name="gog_dlc_unresolved">Não foi possível carregar este DLC. Tente novamente para instalá-lo.</string>
     <string name="download_prompt_title">Instalar App</string>
-    <string name="delete_prompt_title">Deletar App</string>
     <string name="cancel_download_prompt_title">Cancelar Download</string>
     <string name="acknowledge">OK</string>
     <string name="steam_cloud_sync_downloading_save_files">Baixando arquivos de salvamento %1$d/%2$d</string>
@@ -62,7 +55,6 @@
     <string name="downloads_section_title">Downloads</string>
 
     <string name="downloads_empty">Nenhum download ativo</string>
-    <string name="downloads_overview_subtitle">Acompanhe downloads ativos, pausados e retomáveis</string>
     <string name="downloads_cancel_confirm">Cancelar o download e excluir os arquivos de %1$s?</string>
     <string name="downloads_cancel_all">Cancelar tudo</string>
     <string name="downloads_clear_finished">Limpar concluídos</string>
@@ -78,12 +70,9 @@
     <string name="storage_external">Externo</string>
     <string name="storage_free_of_total">%1$s: %2$s livre de %3$s</string>
     <string name="storage_calculating">%1$s: Calculando…</string>
-    <string name="container_storage_title">Gerenciador de armazenamento</string>
-    <string name="container_storage_subtitle">Mova instalações entre armazenamento interno e externo</string>
     <string name="container_storage_summary">%1$d itens • %2$s</string>
     <string name="container_storage_loading">Carregando inventário de armazenamento...</string>
     <string name="container_storage_empty">Nenhuma instalação de jogo movível encontrada</string>
-    <string name="container_storage_source_and_status">%1$s • %2$s</string>
     <string name="container_storage_source_unknown">Fonte desconhecida</string>
     <string name="container_storage_location_internal">Interno</string>
     <string name="container_storage_location_external">Externo</string>
@@ -112,9 +101,7 @@
     <string name="container_storage_uninstall_failed">Falha ao desinstalar o jogo: %1$s</string>
     <string name="container_storage_unknown_container">Contêiner desconhecido</string>
     <string name="container_storage_unknown_error">Erro desconhecido</string>
-    <string name="settings_storage_title">Armazenamento</string>
     <string name="settings_storage_manage_title">Gerenciar armazenamento</string>
-    <string name="settings_storage_manage_subtitle">Revise instalações, mova-as entre locais de armazenamento e limpe contêineres</string>
 
     <!-- Library Tabs -->
     <string name="tab_all">Todos</string>
@@ -122,7 +109,6 @@
     <string name="tab_gog">GOG</string>
     <string name="tab_epic">Epic</string>
     <string name="tab_amazon">Amazon</string>
-    <string name="tab_installed">Instalado</string>
     <string name="tab_local">Personalizado</string>
     <string name="library_tab_with_count">%1$s (%2$d)</string>
     <string name="library_search_close">Fechar pesquisa</string>
@@ -261,9 +247,6 @@
     <string name="mouse_speed_subtitle">Ajuste a velocidade do ponteiro para movimentos por toque e controles atribuídos ao movimento do mouse. O modo tiro usa sua própria sensibilidade de visão.</string>
     <string name="reset_mouse_speed">Redefinir velocidade do mouse</string>
     <string name="edit_physical_controller">Editar Controle Físico</string>
-    <string name="controller_disconnected">Desconectado</string>
-    <string name="reset_onscreen_controls">Redefinir Controles On-screen</string>
-    <string name="open_navigation_menu">Abrir Menu de Navegação</string>
     <string name="quick_menu_title">Menu rápido</string>
     <string name="quick_menu_back">Voltar</string>
     <string name="display_brightness">Brilho da tela</string>
@@ -279,7 +262,6 @@
     <string name="gamescope_scaler_fit">Ajustar</string>
     <string name="gamescope_scaler_stretch">Esticar</string>
     <string name="gamescope_scaler_fill">Preencher</string>
-    <string name="gamescope_apply_next_launch">Aplica-se na próxima inicialização</string>
     <string name="gamescope_scaling_filter">Filtro de escalonamento</string>
     <string name="gamescope_filter_linear">Linear</string>
     <string name="gamescope_filter_nearest">Mais próximo</string>
@@ -304,7 +286,6 @@
     <string name="screen_effects_live_preview">As alterações são aplicadas instantaneamente ao jogo atual.</string>
     <string name="screen_effects_color_adjustments">Ajustes de cor</string>
     <string name="screen_effects_shader_toggles">Efeitos de shader</string>
-    <string name="screen_effects_scaling_mode">Modo de escalonamento</string>
     <string name="screen_effects_brightness">Brilho</string>
     <string name="screen_effects_contrast">Contraste</string>
     <string name="screen_effects_gamma">Gama</string>
@@ -320,24 +301,19 @@
     <string name="screen_effects_ntsc_description">Adiciona distorção retrô de TV composta, sangramento e scanlines.</string>
     <string name="screen_effects_reset">Redefinir</string>
     <string name="screen_effects_close">Fechar</string>
-    <string name="quick_menu_tab_general">Geral</string>
     <string name="quick_menu_tab_controller">Controle</string>
     <string name="performance_hud">HUD de desempenho</string>
     <string name="performance_hud_description">Mostrar ou ocultar a sobreposição no jogo.</string>
     <string name="performance_hud_fps_limiter">Limitador de FPS</string>
-    <string name="performance_hud_fps_limiter_description">Limita a taxa de quadros no jogo. Máx.: %1$d Hz.</string>
     <string name="performance_hud_fps_limiter_target">FPS alvo</string>
-    <string name="performance_hud_fps_limiter_off">Ilimitado</string>
     <string name="performance_hud_fps_limiter_value">%1$d FPS</string>
     <string name="performance_hud_fps_limiter_lsfg_base">Limita a taxa base. A taxa na tela é o limite vezes o multiplicador do LSFG.</string>
     <string name="performance_hud_presets">Predefinições</string>
-    <string name="performance_hud_presets_description">Alterne rapidamente entre layouts comuns de HUD.</string>
     <string name="performance_hud_preset_fps_only">1</string>
     <string name="performance_hud_preset_essential">2</string>
     <string name="performance_hud_preset_battery">3</string>
     <string name="performance_hud_preset_full">4</string>
     <string name="performance_hud_appearance">Aparência</string>
-    <string name="performance_hud_appearance_description">Ajuste o tamanho do HUD e a opacidade do fundo.</string>
     <string name="performance_hud_size">Tamanho</string>
     <string name="performance_hud_size_small">S</string>
     <string name="performance_hud_size_medium">M</string>
@@ -347,7 +323,6 @@
     <string name="performance_hud_text_outline">Contorno do texto</string>
     <string name="performance_hud_percentage_value">%1$d%%</string>
     <string name="performance_hud_metrics">Métricas exibidas</string>
-    <string name="performance_hud_metrics_description">Escolha quais estatísticas aparecem na sobreposição.</string>
     <string name="performance_hud_frame_rate">Taxa de quadros</string>
     <string name="performance_hud_frame_rate_graph">Gráfico de FPS</string>
     <string name="performance_hud_cpu_usage">Uso de CPU</string>
@@ -364,20 +339,13 @@
     <string name="performance_hud_gpu_temperature">Temperatura da GPU</string>
     <string name="performance_hud_bottleneck">Fator limitante</string>
     <string name="touchpad_help">Ajuda Touchpad</string>
-    <string name="hide_controls_with_controller">Ocultar controles on-screen com controle</string>
-    <string name="hide_controls_with_controller_description">Ocultar automaticamente controles on-screen quando um controle físico estiver conectado</string>
 
     <!-- Controller Binding Dialog -->
-    <string name="select_binding">Selecionar Binding</string>
     <string name="bind_button">Vincular: %1$s</string>
     <string name="current_binding">Atual: %1$s</string>
-    <string name="search_bindings">Pesquisar bindings…</string>
     <string name="search_placeholder">Pesquisar…</string>
     <string name="search">Pesquisar</string>
     <string name="category">Categoria</string>
-    <string name="keyboard_bindings">Teclado</string>
-    <string name="mouse_bindings">Mouse</string>
-    <string name="gamepad_bindings">Gamepad</string>
     <string name="mouse">Mouse</string>
     <string name="gamepad">Gamepad</string>
     <string name="binding_none">Nenhum</string>
@@ -419,7 +387,6 @@
     <string name="copy_size_from_element">Copiar Tamanho do Elemento</string>
     <string name="toast_no_elements_to_copy">Nenhum outro elemento disponível para copiar tamanho</string>
     <string name="toast_copied_size">Tamanho copiado: %.2fx</string>
-    <string name="on_screen_toast_controls_reset">Controles on-screen redefinidos para padrão</string>
     <string name="quick_presets">Predefinições Rápidas</string>
     <string name="preset_wasd">WASD</string>
     <string name="preset_arrows">Setas</string>
@@ -430,45 +397,28 @@
 
     <!-- Physical Controller Config -->
     <string name="physical_controller_config">Editor de Bindings de Controle Físico</string>
-    <string name="physical_controller_config_subtitle">Configurar mapeamentos de botões para seu controle físico</string>
-    <string name="face_buttons">Botões de Face</string>
     <string name="button_a">Botão A</string>
-    <string name="button_a_subtitle">Botão de face inferior (Confirmar)</string>
     <string name="button_b">Botão B</string>
-    <string name="button_b_subtitle">Botão de face direito (Voltar)</string>
     <string name="button_x">Botão X</string>
-    <string name="button_x_subtitle">Botão de face esquerdo</string>
     <string name="button_y">Botão Y</string>
-    <string name="button_y_subtitle">Botão de face superior</string>
-    <string name="shoulder_buttons">Botões de Ombro</string>
     <string name="button_l1">LB</string>
-    <string name="button_l1_subtitle">Gatilho esquerdo superior</string>
     <string name="button_r1">RB</string>
-    <string name="button_r1_subtitle">Gatilho direito superior</string>
     <string name="button_l2">LT</string>
-    <string name="button_l2_subtitle">Gatilho esquerdo</string>
     <string name="button_r2">RT</string>
-    <string name="button_r2_subtitle">Gatilho direito</string>
-    <string name="menu_buttons">Botões de Menu</string>
     <string name="button_start">Start / Options</string>
     <string name="button_select">Select / View / Share</string>
-    <string name="analog_sticks">Analógicos</string>
-    <string name="thumbstick_buttons">Botões de Analógico</string>
     <string name="button_l3">L3 (Clique do Analógico Esquerdo)</string>
     <string name="button_r3">R3 (Clique do Analógico Direito)</string>
-    <string name="left_analog_stick">Analógico Esquerdo</string>
     <string name="left_stick_up">Analógico Esquerdo Cima</string>
     <string name="left_stick_down">Analógico Esquerdo Baixo</string>
     <string name="left_stick_left">Analógico Esquerdo Esquerda</string>
     <string name="left_stick_right">Analógico Esquerdo Direita</string>
-    <string name="right_analog_stick">Analógico Direito</string>
     <string name="right_stick_up">Analógico Direito Cima</string>
     <string name="right_stick_down">Analógico Direito Baixo</string>
     <string name="right_stick_left">Analógico Direito Esquerda</string>
     <string name="right_stick_right">Analógico Direito Direita</string>
     <string name="other">Outro</string>
     <string name="button_home">Home / Guide / PS</string>
-    <string name="reset_to_default_bindings">Redefinir para Bindings Padrão</string>
     <string name="not_set">Não Definido</string>
 
     <string name="box86_64_env_var_help__dynarec_safeflags"><![CDATA[
@@ -508,11 +458,7 @@
     <string name="create">Criar</string>
     <string name="update_now">Atualizar agora</string>
     <string name="moving_files">Movendo arquivos</string>
-    <string name="need_internet_to_install">É necessário conexão com a internet para instalar</string>
-    <string name="install_wifi_only_enabled">Instalação somente via Wi-Fi habilitada</string>
-    <string name="installation_progress">Progresso da instalação</string>
     <string name="downloading">Baixando...</string>
-    <string name="calculating_time">Calculando...</string>
     <string name="download_preparing">Preparando download...</string>
     <string name="download_verifying_files_progress">Verificando arquivos (%1$d/%2$d)</string>
     <string name="download_verifying_files">Verificando arquivos...</string>
@@ -536,7 +482,6 @@
     <string name="installing">Instalando</string>
     <string name="not_installed">Não instalado</string>
     <string name="open">Abrir</string>
-    <string name="family_shared">Compartilhado na família</string>
     <string name="games">Jogos</string>
     <string name="playtime_last_two_weeks">Tempo de jogo nas últimas 2 semanas: %s h</string>
     <string name="total_playtime">Tempo total de jogo: %s h</string>
@@ -550,16 +495,10 @@
     <string name="continue_offline">Continuar offline</string>
     <string name="connection_reconnecting">Reconectando ao Steam…</string>
     <string name="connection_disconnected">Desconectado do Steam</string>
-    <string name="connection_disconnected_servers">Desconectado dos servidores Steam</string>
-    <string name="connection_logging_in">Entrando…</string>
-    <string name="connection_login_failed">Falha no login</string>
-    <string name="connection_session_ended">Sessão encerrada</string>
-    <string name="connection_offline_mode">Modo offline</string>
     <string name="connection_retry">Tentar novamente</string>
 
     <!-- Profile & Menu -->
     <string name="help_and_support">Ajuda e Suporte</string>
-    <string name="hall_of_fame">Hall da Fama</string>
     <string name="go_online">Ir online</string>
     <string name="go_offline">Ir offline</string>
     <string name="log_out">Sair</string>
@@ -585,9 +524,6 @@
     <string name="width">Largura</string>
     <string name="height">Altura</string>
     <string name="audio_driver">Driver de Áudio</string>
-    <string name="pulseaudio_suspend_behavior">Comportamento de Suspensão do PulseAudio</string>
-    <string name="pulseaudio_suspend_behavior_thread">Suspender via Thread (Padrão)</string>
-    <string name="pulseaudio_suspend_behavior_pactl">Suspender via Pactl (Economia de energia)</string>
     <string name="pulseaudio_low_latency">Modo de Baixa Latência PulseAudio</string>
     <string name="gnaudio_low_latency">Modo de Baixa Latência GNAudio</string>
     <string name="microphone_input">Entrada de Microfone</string>
@@ -603,7 +539,6 @@
     <string name="force_dlc">Forçar DLC</string>
     <string name="force_dlc_description">Ative somente se os DLCs não forem detectados ou os saves com DLC não estiverem funcionando</string>
     <string name="local_saves_only">Apenas saves locais</string>
-    <string name="local_saves_only_description">Desativa a sincronização de saves na nuvem para este jogo e mantém os saves somente no dispositivo</string>
     <string name="launch_steam_client_beta">Iniciar o cliente Steam</string>
     <string name="steam_offline_mode">Modo Offline do Steam</string>
     <string name="steam_offline_mode_description">Iniciar jogos Steam no modo offline</string>
@@ -636,8 +571,6 @@
     <string name="steam_launch_failed_refused">O Steam se recusou a iniciar o jogo (status %1$d). Tente novamente em instantes.</string>
     <string name="steam_launch_failed">O Steam não conseguiu iniciar o jogo. Tente novamente, ou ative o %1$s nas configurações deste jogo.</string>
     <string name="launch_bionic_steam">Ativar Bionic Steam experimental</string>
-    <string name="allow_steam_updates">Permitir atualizações do Steam</string>
-    <string name="allow_steam_updates_description">Atualiza o Steam para a versão mais recente. Reduz significativamente o desempenho.</string>
     <string name="steam_type">Tipo de Steam</string>
 
     <!-- Container Configuration: Graphics -->
@@ -645,7 +578,6 @@
     <string name="graphics_driver_version">Versão do Driver Gráfico</string>
     <string name="exposed_vulkan_extensions">Extensões Vulkan Expostas</string>
     <string name="max_device_memory">Memória Máxima do Dispositivo</string>
-    <string name="frame_synchronization">Sincronização de Quadros</string>
     <string name="use_adrenotools_turnip">Usar Adrenotools Turnip</string>
     <string name="vulkan_version">Versão do Vulkan</string>
     <string name="image_cache_size">Tamanho do Cache de Imagens</string>
@@ -657,13 +589,9 @@
     <string name="use_dri3">Usar DRI3</string>
     <string name="use_dri3_description">Desabilitar pode corrigir glitches gráficos em alguns dispositivos</string>
     <string name="use_legacy_renderer">Usar renderizador legado</string>
-    <string name="use_legacy_renderer_description">Usar o GLRenderer legado em vez do VulkanRenderer. O VulkanRenderer melhora o desempenho, mas está em beta e pode causar problemas.</string>
 
     <!-- Container Configuration: Emulation -->
     <string name="fexcore_version">Versão do FEXCore</string>
-    <string name="tso_mode">Modo TSO</string>
-    <string name="x87_mode">Modo x87</string>
-    <string name="multiblock">Multiblock</string>
     <string name="emulator_64bit">Emulador 64-bit</string>
     <string name="emulator_32bit">Emulador 32-bit</string>
     <string name="box64_version">Versão do Box64</string>
@@ -683,7 +611,6 @@
     <string name="touchscreen_mode">Modo Touchscreen</string>
     <string name="touchscreen_mode_description">Para visual novels e jogos de estratégia em tempo real</string>
     <string name="shooter_mode_toggle">Modo tiro</string>
-    <string name="shooter_mode_toggle_description">Substituir sticks por joysticks dinâmicos</string>
     <string name="shooter_mode_on">Ativar mouse</string>
     <string name="shooter_mode_off">Ativar sticks</string>
 
@@ -691,9 +618,7 @@
     <string name="gesture_settings">Configurações de gestos</string>
     <string name="gesture_settings_title">Configurações de gestos touch</string>
     <string name="gesture_tap">Toque</string>
-    <string name="gesture_tap_subtitle">Clique esquerdo</string>
     <string name="gesture_drag">Arrastar dedo</string>
-    <string name="gesture_drag_subtitle">Arrastar clique esquerdo (seleção retangular)</string>
     <string name="gesture_hold_mouse_button_while_touching">Manter botão do mouse pressionado ao tocar</string>
     <string name="gesture_mouse_button_label">Botão do mouse</string>
     <string name="gesture_long_press">Toque longo</string>
@@ -717,7 +642,6 @@
     <string name="gesture_zoom_plus_minus">Teclas +/-</string>
     <string name="gesture_zoom_page_up_down">PgUp/PgDn</string>
     <string name="gesture_action_label">Ação</string>
-    <string name="gesture_delay_label">Atraso</string>
     <string name="gesture_section_single_finger">Um dedo</string>
     <string name="gesture_section_two_finger">Dois dedos</string>
     <string name="gesture_section_three_finger">Três dedos</string>
@@ -745,7 +669,6 @@
     <string name="gesture_three_finger_hold">Segurar com três dedos</string>
     <string name="gesture_three_finger_hold_delay">Atraso ao segurar com três dedos (ms)</string>
     <string name="gesture_threshold">Limite do gesto (px)</string>
-    <string name="gesture_threshold_subtitle">Movimento necessário para travar o tipo de gesto (menor = mais responsivo)</string>
     <string name="gesture_mouse_drag_movement">Movimento do mouse ao arrastar</string>
     <string name="gesture_mouse_drag_movement_subtitle">Direto funciona na maioria dos jogos. Use Relativo se arrastar causar problemas na câmera ou no cursor</string>
     <string name="gesture_mouse_drag_movement_direct">Direto</string>
@@ -787,12 +710,9 @@
     <string name="range_f1_to_f12">F1 – F12</string>
     <string name="range_lock_scrolling">Bloquear rolagem</string>
     <string name="range_lock_scrolling_subtitle">Impedir rolagem pelo intervalo</string>
-    <string name="button_settings">Configurações do botão</string>
     <string name="button_toggleable">Alternável</string>
     <string name="button_toggleable_subtitle">Toque para ativar, toque novamente para desativar</string>
 
-    <string name="custom_game_exe_selection_title">Seleção de executável necessária</string>
-    <string name="custom_game_exe_selection_message">Este jogo tem vários executáveis. Abra as configurações personalizadas do jogo para selecionar qual iniciar.</string>
 
     <string name="external_display_input">Entrada de exibição externa</string>
     <string name="external_display_input_subtitle">Escolha como uma tela de apresentação conectada deve se comportar</string>
@@ -802,10 +722,6 @@
     <string name="external_display_mode_hybrid">Híbrido (touchpad + botão de teclado)</string>
     <string name="external_display_swap">Mostrar o jogo na exibição externa</string>
     <string name="external_display_swap_subtitle">Trocar as telas para que o jogo seja renderizado na exibição externa e este dispositivo se torne a superfície de controle</string>
-    <string name="start_with_controls_hidden">Iniciar com Controles On-screen Ocultos</string>
-    <string name="start_with_controls_hidden_description">Controles on-screen estarão ocultos quando o jogo iniciar. Alterne via o menu de navegação.</string>
-    <string name="emulate_keyboard_mouse">Emular teclado e mouse</string>
-    <string name="emulate_keyboard_mouse_description">Left stick = WASD, Right stick = mouse. L2 = left click, R2 = right click.</string>
 
     <!-- Container Configuration: Rendering -->
     <string name="renderer">Renderizador</string>
@@ -831,14 +747,12 @@
     <string name="suspend_behavior_manual">Suspender até o botão Retomar ser pressionado (Padrão)</string>
     <string name="processor_affinity_32bit">Afinidade de processador (apps 32-bit)</string>
     <string name="executable_path">Caminho Executável</string>
-    <string name="executable_path_placeholder">ex.: caminho\\\\para\\\\exe</string>
 
     <!-- Dialogs -->
     <string name="allowed_orientations">Orientações Permitidas</string>
     <string name="select_wine_debug_channels">Selecionar Canais de Debug do Wine</string>
     <string name="cpu_label">CPU%d</string>
     <string name="describe_what_happened">Descreva o que aconteceu</string>
-    <string name="get_support_on_discord">Obtenha suporte no Discord</string>
 
     <!-- Driver Manager -->
     <string name="driver_manager">Gerenciador de Drivers</string>
@@ -892,152 +806,8 @@
     <string name="store_sign_in_to">Entrar em %1$s</string>
     <string name="store_sign_out_of">Sair de %1$s</string>
     <string name="settings_accounts_rockstar_title">Conta Rockstar</string>
-    <string name="settings_accounts_ubisoft_title">Conta Ubisoft</string>
     <string name="settings_accounts_ubisoft_uploads_title">Enviar saves para a nuvem da Ubisoft</string>
     <string name="settings_accounts_ubisoft_uploads_subtitle">Não testado. Envia os saves deste dispositivo para a sua conta Ubisoft. Saves de outros dispositivos podem ser substituídos.</string>
-    <string name="gamenative_account_title">Conta GameNative</string>
-    <string name="gamenative_account_sign_in">Entrar</string>
-    <string name="gamenative_account_sign_in_subtitle">Entre para ver seu plano e gerenciar sua assinatura.</string>
-    <string name="gamenative_account_loading">Carregando os dados da sua conta.</string>
-    <string name="gamenative_account_load_failed">Não foi possível carregar os dados da sua conta. Selecione para tentar novamente.</string>
-    <string name="gamenative_account_plan">Plano: %1$s</string>
-    <string name="gamenative_account_plan_none">Sem plano</string>
-    <string name="gamenative_account_plan_basic">Basic</string>
-    <string name="gamenative_account_plan_pro">Pro</string>
-    <string name="gamenative_account_plan_patron">Patron</string>
-    <string name="gamenative_account_manage_subscription">Gerenciar assinatura</string>
-    <string name="gamenative_account_manage_subscription_subtitle">Abre a página de cobrança no seu navegador.</string>
-    <string name="gamenative_account_manage_subscription_opening">Abrindo a página de cobrança.</string>
-    <string name="gamenative_account_manage_subscription_none">Esta conta não tem nenhuma assinatura para gerenciar.</string>
-    <string name="gamenative_account_managed_discord">Seu plano vem do Discord. Gerencie-o no Discord.</string>
-    <string name="gamenative_account_managed_kofi">Seu plano vem do Ko-fi. Gerencie-o no Ko-fi.</string>
-    <string name="gamenative_account_manage_subscription_failed">Não foi possível abrir a página de cobrança. Tente novamente mais tarde.</string>
-    <string name="gamenative_account_sign_out">Sair</string>
-    <string name="gamenative_account_sign_out_subtitle">Saia da sua conta GameNative neste dispositivo.</string>
-    <string name="gamenative_account_discord">Discord</string>
-    <string name="gamenative_account_discord_not_connected">Não conectado › Conectar</string>
-    <string name="gamenative_account_discord_connected">Conectado › Desconectar</string>
-    <string name="gamenative_account_discord_connected_as">Conectado como %1$s › Desconectar</string>
-    <string name="gamenative_account_discord_link_scan">Escaneie este código com o celular ou abra este endereço em outro dispositivo para conectar o Discord.</string>
-    <string name="gamenative_account_discord_link_this_device">Ou abrir neste dispositivo</string>
-    <string name="gamenative_account_discord_link_waiting">Aguardando você terminar de conectar o Discord.</string>
-    <string name="gamenative_account_discord_link_starting">Preparando seu código.</string>
-    <string name="gamenative_account_discord_link_expired">Este código expirou. Selecione Tentar novamente para obter um novo código.</string>
-    <string name="gamenative_account_discord_link_failed">A conexão com o Discord não está disponível agora. Verifique sua conexão e tente novamente.</string>
-    <string name="gamenative_account_discord_link_connected_as">Conectado como %1$s</string>
-    <string name="gamenative_account_discord_link_no_browser">Nenhum navegador foi encontrado para abrir o Discord. Escaneie o código com outro dispositivo.</string>
-    <string name="gamenative_sign_in_title">Entrar no GameNative</string>
-    <string name="gamenative_sign_in_scan">Escaneie este código com seu celular para entrar. Você também pode entrar neste dispositivo.</string>
-    <string name="gamenative_sign_in_code">Código: %1$s</string>
-    <string name="gamenative_sign_in_this_device">Entrar neste dispositivo</string>
-    <string name="gamenative_sign_in_waiting">Aguardando você concluir o login.</string>
-    <string name="gamenative_sign_in_starting">Preparando seu código de login.</string>
-    <string name="gamenative_sign_in_expired">Este código de login expirou. Selecione Tentar novamente para obter um novo código.</string>
-    <string name="gamenative_sign_in_failed">O login não está disponível agora. Verifique sua conexão e tente novamente.</string>
-    <string name="gamenative_sign_in_try_again">Tentar novamente</string>
-    <string name="gamenative_sign_in_success">Você entrou no GameNative.</string>
-    <string name="gamenative_sign_in_no_browser">Nenhum navegador foi encontrado para abrir a página de login. Escaneie o código com outro dispositivo.</string>
-    <string name="support_title">Ajuda de AI</string>
-    <string name="support_subtitle">Suas conversas com o suporte de AI do GameNative</string>
-    <string name="support_refresh">Atualizar</string>
-    <string name="support_signed_out_title">Receba ajuda com seus jogos</string>
-    <string name="support_signed_out_body">Entre na sua conta GameNative para ver suas conversas de suporte e falar com nossa AI sobre problemas com seus jogos.</string>
-    <string name="support_empty_title">Nenhuma conversa ainda</string>
-    <string name="support_empty_body">Para começar uma, escolha “Receba ajuda da AI” em um jogo da sua biblioteca. Jogue até o problema acontecer, feche o jogo e depois descreva o que deu errado.</string>
-    <string name="support_state_waiting">Aguardando resposta</string>
-    <string name="support_state_answered">Respondida</string>
-    <string name="support_state_solved">Resolvida</string>
-    <string name="support_state_not_solved">Não resolvida</string>
-    <string name="support_started">Iniciada em %1$s</string>
-    <string name="support_last_activity">Última atividade %1$s</string>
-    <string name="support_problem_network">Não foi possível conectar. Verifique sua conexão e tente novamente.</string>
-    <string name="support_problem_unavailable">O chat de suporte no app ainda não está disponível. Até lá, a ajuda da AI continua no nosso Discord.</string>
-    <string name="support_problem_unauthorized">Não foi possível confirmar sua conta GameNative. Tente novamente mais tarde, ou saia e entre novamente em Configurações.</string>
-    <string name="support_problem_rate_limited">Você enviou muito em pouco tempo. Aguarde um pouco e tente novamente.</string>
-    <string name="support_problem_not_found">Esta conversa não foi encontrada.</string>
-    <string name="support_problem_server">Algo deu errado do nosso lado. Tente novamente em alguns minutos.</string>
-    <string name="support_problem_too_long">Sua mensagem é longa demais. Encurte-a e tente novamente.</string>
-    <string name="support_problem_too_large">Estes logs são grandes demais para enviar.</string>
-    <string name="support_problem_no_logs">Não há logs novos deste jogo neste dispositivo. Inicie uma nova execução de depuração para capturá-los.</string>
-    <string name="support_problem_locked">É necessário um plano para enviar mais mensagens nesta conversa.</string>
-    <string name="support_problem_already_answered">Você já nos disse como foi.</string>
-    <string name="support_label_you">Você</string>
-    <string name="support_label_report">Seu relatório</string>
-    <string name="support_label_ai">GameNative AI</string>
-    <string name="support_label_staff">%1$s · Equipe GameNative</string>
-    <string name="support_label_team">Equipe GameNative</string>
-    <string name="support_analysing_first">Nossa AI está analisando seus logs. Isso costuma levar alguns minutos. Você pode sair desta tela; a resposta estará aqui quando você voltar.</string>
-    <string name="support_analysing_followup">Aguardando resposta. Isso costuma levar alguns minutos.</string>
-    <string name="support_outcome_question">Isso resolveu o problema?</string>
-    <string name="support_outcome_worked">Funcionou</string>
-    <string name="support_outcome_broken">Ainda com problema</string>
-    <string name="support_outcome_recorded_worked">Você disse que a solução funcionou. Obrigado por nos avisar.</string>
-    <string name="support_outcome_recorded_broken">Você disse que o problema ainda não foi resolvido. Responda abaixo com o que acontece agora, ou envie novos logs.</string>
-    <string name="support_notice_moved">Esta conversa agora continua com o suporte Pro.</string>
-    <string name="support_upgrade_title">É necessário um plano para continuar</string>
-    <string name="support_upgrade_reason_trial_used">Sua primeira análise foi gratuita. Para responder e continuar falando com a AI sobre este problema, escolha um plano.</string>
-    <string name="support_upgrade_reason_reply_cap">Você atingiu o limite de uso justo de hoje. Ele é redefinido em algumas horas.</string>
-    <plurals name="support_fair_use_resets_in_hours">
-        <item quantity="one">Você atingiu o limite de uso justo de hoje. Ele é redefinido em %1$d hora.</item>
-        <item quantity="other">Você atingiu o limite de uso justo de hoje. Ele é redefinido em %1$d horas.</item>
-    </plurals>
-    <string name="support_upgrade_reply_cap_pro_hint">Os relatórios Pro furam a fila.</string>
-    <string name="support_limit_title">Limite diário de uso justo atingido</string>
-    <string name="support_upgrade_reason_required">As respostas da AI exigem uma assinatura GameNative. Se você já assina pelo Discord ou Ko-fi: %1$s.</string>
-    <string name="support_see_plans">Ver planos</string>
-    <string name="support_plan_basic_title">$5/mês · Basic</string>
-    <string name="support_plan_basic_body">Faça seus jogos rodarem, ou rodarem melhor.</string>
-    <string name="support_checkout_scan">Escaneie este código com seu celular para concluir o pagamento. Você também pode concluir neste dispositivo.</string>
-    <string name="support_checkout_waiting">Quando terminar, volte aqui. Seu plano é atualizado automaticamente.</string>
-    <string name="support_checkout_open">Abrir neste dispositivo</string>
-    <string name="support_checkout_no_browser">Nenhum navegador foi encontrado para abrir a página de pagamento. Escaneie o código com outro dispositivo.</string>
-    <string name="support_checkout_failed">Não foi possível abrir a página de pagamento. Verifique sua conexão e tente novamente.</string>
-    <string name="support_checkout_done">Concluído</string>
-    <string name="main_thank_you_message_play">Torne-se membro hoje. Membros recebem:\n\n• Otimizar: jogos rodam melhor, ajustados ao seu aparelho e estilo de jogo\n• Ajuda com IA para fazer seus jogos rodarem\n• Acesso antecipado a novas builds\n• Cargos premium e canais exclusivos no Discord\n• …e mais\n\nA partir de %1$s/mês</string>
-    <string name="support_plan_pro_title_priced">%1$s/mês · Pro</string>
-    <string name="support_plan_basic_title_priced">%1$s/mês · Basic</string>
-    <string name="membership_plans_pitch">Membros recebem o Otimizar, que aprende com seu estilo de jogo para fazer seus jogos rodarem melhor, correções personalizadas com IA e ajuda para fazer seus jogos rodarem e acesso antecipado a builds.</string>
-    <plurals name="membership_plan_basic_optimize">
-        <item quantity="one">Otimize %1$d jogo por mês.</item>
-        <item quantity="other">Otimize %1$d jogos por mês.</item>
-    </plurals>
-    <string name="membership_plan_pro_optimize">Otimize jogos sem limite.</string>
-    <string name="membership_plans_title">Tornar-se membro</string>
-    <string name="support_already_member">Já é membro? Entrar</string>
-    <string name="support_checkout_expired">Este pagamento expirou. Se você já pagou, entre com o e-mail usado e seu plano aparecerá.</string>
-    <string name="support_play_unavailable">O faturamento do Google Play não está disponível agora. Tente novamente mais tarde.</string>
-    <string name="support_checkout_waiting_guest">Depois de pagar, entre nessa página para criar sua conta. Seu plano é ativado aqui automaticamente.</string>
-    <string name="gamenative_account_managed_play">Seu plano vem do Google Play. Gerencie-o na Play Store.</string>
-    <string name="support_already_subscribed">Esta conta já tem uma assinatura. Você pode mudar seu plano na página de cobrança.</string>
-    <string name="support_plan_active">Seu plano está ativo.</string>
-    <string name="support_plan_pending">Seu plano ainda está sendo configurado. Tente novamente em um minuto.</string>
-    <string name="support_composer_hint">Escreva uma resposta</string>
-    <string name="support_composer_analysing">Aguarde. A AI ainda está lendo seus logs. Você poderá responder depois que a resposta chegar.</string>
-    <string name="support_send_logs">Enviar logs</string>
-    <string name="support_new_debug_run">Nova execução de depuração</string>
-    <string name="support_fix_request_action">Pedir uma correção personalizada</string>
-    <string name="support_fix_request_title">Pedir uma correção personalizada</string>
-    <string name="support_fix_request_message">A AI pode alterar os arquivos deste jogo ou compilar um novo driver ou emulador para o seu dispositivo. Se você já enviou um relatório, ela analisa esse relatório agora. Se não, ela executa o jogo uma vez para medir o problema.</string>
-    <string name="support_fix_request_left">Correções personalizadas restantes: %1$d de %2$d.</string>
-    <string name="support_fix_request_left_resets">Correções personalizadas restantes: %1$d de %2$d (renovam em %3$s).</string>
-    <string name="support_fix_request_run">Pedir a correção</string>
-    <string name="support_fix_request_failed">Não foi possível iniciar uma correção personalizada. Tente novamente.</string>
-    <string name="support_fix_request_in_progress">Uma correção personalizada para este jogo já está sendo preparada.</string>
-    <string name="support_fix_upgrade_reason">As correções personalizadas fazem parte de todos os planos.</string>
-    <string name="support_fix_quota">Você usou todas as suas correções personalizadas por enquanto.</string>
-    <string name="support_fix_quota_resets">Você usou todas as suas correções personalizadas. Elas renovam em %1$s.</string>
-    <string name="support_run_check_title">Como funcionou?</string>
-    <string name="support_run_check_sent">Seu log foi enviado.</string>
-    <string name="support_run_check_failed">Não foi possível enviar seu log.</string>
-    <string name="support_run_check_answer_waiting">Sua resposta será enviada com o log.</string>
-    <string name="support_run_check_answer_failed">Não foi possível enviar sua resposta.</string>
-    <string name="support_run_check_offer">O log da sua última execução deste jogo não foi enviado.</string>
-    <string name="support_run_check_send_last">Enviar a última execução</string>
-    <string name="support_uploading">Enviando seus logs</string>
-    <string name="support_share_file">Abrir arquivo</string>
-    <string name="debug_report_use_discord">Usar o Discord</string>
-    <string name="debug_report_use_discord_no_account">Continuar sem conta (usa o Discord)</string>
-    <string name="debug_report_use_app">Usar o chat no app</string>
     <string name="settings_emulation_orientations_title">Orientações permitidas</string>
     <string name="settings_emulation_orientations_subtitle">Escolha quais orientações podem ser rotacionadas durante o jogo</string>
     <string name="settings_emulation_default_config_title">Modificar configuração padrão</string>
@@ -1079,18 +849,10 @@
 
     <!-- Settings: Info Group -->
     <string name="settings_info_title">Informações</string>
-    <string name="settings_info_send_tip_title">Tornar-se membro</string>
-    <string name="settings_info_send_tip_subtitle">Otimizar, ajuda com IA para seus jogos, acesso antecipado a lançamentos e mais</string>
-    <string name="settings_info_ask_tip_title">Ofertas para membros</string>
-    <string name="settings_info_ask_tip_subtitle">Mostrar ofertas ocasionais para se tornar membro do GameNative</string>
     <string name="settings_info_source_title">Código-fonte</string>
     <string name="settings_info_source_subtitle">Ver o código-fonte deste projeto</string>
     <string name="settings_info_libraries_title">Bibliotecas utilizadas</string>
     <string name="settings_info_libraries_subtitle">Veja quais tecnologias tornam o DualDeck possível</string>
-    <string name="settings_info_privacy_title">Política de privacidade</string>
-    <string name="settings_info_privacy_subtitle">Abre um link para a política de privacidade do GameNative</string>
-    <string name="settings_info_usage_analytics_title">Análise de uso</string>
-    <string name="settings_info_usage_analytics_subtitle">Nunca rastreamos informações pessoais. Desativar isso interrompe análises não essenciais, porém dados de desempenho de jogos ainda são coletados como interesse legítimo para melhorar a compatibilidade.</string>
 
     <!-- Settings: Themes -->
     <string name="themes_title">Temas</string>
@@ -1149,49 +911,20 @@
     <string name="themes_tab_community">Comunidade</string>
     <string name="themes_community_sort_popular">Populares</string>
     <string name="themes_community_sort_new">Novos</string>
-    <string name="themes_community_mine">Meus envios</string>
     <string name="themes_community_empty">Nenhum tema da comunidade encontrado</string>
-    <string name="themes_community_mine_empty">Você ainda não compartilhou nenhum tema</string>
     <string name="themes_community_error">Não foi possível carregar os temas da comunidade: %1$s</string>
     <string name="themes_community_version">Versão %1$d</string>
-    <string name="themes_community_report">Denunciar</string>
-    <string name="themes_community_report_title">Denunciar %1$s</string>
-    <string name="themes_community_report_inappropriate">Conteúdo impróprio</string>
-    <string name="themes_community_report_copyright">Problema de direitos autorais</string>
-    <string name="themes_community_report_broken">Quebrado ou não funciona</string>
-    <string name="themes_community_report_other">Outro motivo</string>
-    <string name="themes_community_report_details">Detalhes (opcional)</string>
-    <string name="themes_community_report_send">Enviar</string>
-    <string name="themes_community_report_sent">Denúncia enviada. Obrigado.</string>
-    <string name="themes_community_delete_title">Remover tema compartilhado?</string>
-    <string name="themes_community_delete_message">Remover %1$s da lista da comunidade?</string>
-    <string name="themes_community_deleted">Removido da lista da comunidade</string>
-    <string name="themes_community_error_unauthorized">Sua sessão expirou. Entre novamente na sua conta GameNative.</string>
     <string name="themes_community_error_invalid">O tema não foi aceito: %1$s</string>
     <string name="themes_community_error_text_rejected">Esse nome ou descrição não é permitido. Tente outras palavras.</string>
     <string name="themes_community_error_rate_limited">Muitas solicitações. Tente novamente mais tarde.</string>
     <string name="themes_community_error_not_found">Este tema não está mais disponível.</string>
     <string name="themes_community_error_network">Não foi possível conectar. Verifique sua conexão com a internet.</string>
     <string name="themes_community_error_server">Algo deu errado. Tente novamente mais tarde.</string>
-    <string name="themes_share">Enviar</string>
     <string name="themes_new_theme">Novo tema</string>
     <string name="themes_rename">Renomear</string>
-    <string name="themes_share_a_theme">Enviar um tema</string>
-    <string name="themes_share_pick_empty">Você ainda não tem um tema para enviar. Crie um com Novo tema.</string>
-    <string name="themes_share_update">Atualizar tema compartilhado</string>
-    <string name="themes_share_title">Enviar tema</string>
     <string name="themes_share_name">Nome</string>
     <string name="themes_share_name_hint">Dê um nome ao seu tema</string>
-    <string name="themes_share_description">Descrição</string>
-    <string name="themes_share_done">%1$s enviado para a lista da comunidade</string>
-    <string name="themes_share_updated">%1$s atualizado na lista da comunidade</string>
-    <string name="themes_shared_note">Enviado para a lista da comunidade</string>
-    <string name="themes_share_blocked_title">Este tema não pode ser enviado</string>
-    <string name="themes_share_based_on">Baseado em %1$s de %2$s</string>
-    <string name="themes_share_blocked_empty">Este tema ainda não muda nada. Altere algumas cores ou opções primeiro.</string>
     <string name="themes_share_blocked_too_large">Este tema é grande demais para ser compartilhado.</string>
-    <string name="themes_sign_in_title">Conta GameNative necessária</string>
-    <string name="themes_sign_in_message">Entre na sua conta GameNative para compartilhar temas, denunciar temas e ver seus envios.</string>
     <string name="themes_tab_sounds">Sons</string>
     <string name="themes_sounds_interface">Sons da interface</string>
     <string name="themes_sounds_interface_subtitle">Toca sons ao navegar e pressionar botões nos menus</string>
@@ -1213,22 +946,8 @@
     <string name="themes_sounds_store_error">Não foi possível carregar os pacotes de sons: %1$s</string>
     <string name="themes_sounds_store_empty">Nenhum pacote de sons encontrado</string>
     <string name="themes_sounds_delete_title">Excluir pacote de sons?</string>
-    <string name="themes_share_display_name">Nome de exibição</string>
-    <string name="themes_share_display_name_hint">Exibido publicamente com os temas que você compartilha</string>
-    <string name="themes_share_terms_agree">Eu criei este tema ou tenho os direitos sobre tudo nele, e concordo com os %1$s</string>
-    <string name="themes_share_terms_link">termos de envio</string>
-    <string name="themes_share_terms_read">Ler os termos de envio</string>
-    <string name="themes_share_terms_title">Termos de envio</string>
-    <string name="themes_share_terms_error">Não foi possível carregar os termos de envio: %1$s</string>
     <string name="themes_share_terms_changed">Os termos de envio mudaram. Leia-os e concorde novamente para compartilhar.</string>
     <string name="themes_share_forbidden">Esta conta não pode compartilhar temas.</string>
-    <string name="themes_share_forbidden_removed">Este tema foi removido da lista da comunidade e não pode ser substituído.</string>
-    <string name="themes_terms_contact">Contato: %1$s</string>
-    <string name="themes_copyright_policy">Política de direitos autorais</string>
-    <string name="themes_community_report_copyright_note">Uma notificação formal de direitos autorais tem requisitos adicionais. Leia a política de direitos autorais antes de enviar uma.</string>
-    <string name="themes_community_hidden_reports">Oculto após denúncias</string>
-    <string name="themes_community_hidden_copyright">Removido após uma reclamação de direitos autorais</string>
-    <string name="themes_community_hidden_other">Removido da lista da comunidade</string>
     <plurals name="themes_downloads">
         <item quantity="one">%d download</item>
         <item quantity="other">%d downloads</item>
@@ -1263,23 +982,14 @@
 
     <!-- TODO: Revisão manual - Novas strings para tela de Login -->
     <string name="login_app_name">DualDeck</string>
-    <string name="login_privacy_policy">Política de Privacidade</string>
-    <string name="login_welcome_back">Bem-vindo de volta</string>
-    <string name="login_subtitle">Entre para acessar sua biblioteca do Steam</string>
-    <string name="login_tab_credentials">Credenciais</string>
-    <string name="login_tab_qr_code">Código QR</string>
-    <string name="login_username">Nome de usuário</string>
     <string name="login_username_hint">Digite seu nome de usuário Steam</string>
-    <string name="login_password">Senha</string>
     <string name="login_password_hint">Digite sua senha</string>
     <string name="login_password_show">Mostrar senha</string>
     <string name="login_password_hide">Ocultar senha</string>
-    <string name="login_remember_session">Lembrar sessão</string>
     <string name="login_sign_in">Entrar com Steam</string>
     <string name="login_qr_failed">Falha no código QR</string>
     <string name="login_retry_qr">Tentar código QR novamente</string>
     <string name="login_qr_instructions">Abra o aplicativo móvel do Steam e escaneie este código QR para entrar instantaneamente</string>
-    <string name="login_skip_steam">Pular login do Steam</string>
     <string name="login_or_sign_in_with">Ou entre com:</string>
     <string name="login_skip_login">Pular login</string>
 
@@ -1291,36 +1001,22 @@
     <string name="settings_interface_settingslistdropdownsearchable_searchlabel">Pesquisar</string>
 
     <!-- TODO: Revisão manual - Tela de conexão aos servidores -->
-    <string name="connect_to_remote_server">Conectando aos servidores remotos...</string>
 
     <!-- TODO: Revisão manual - LibraryAppScreen: Diálogos -->
     <string name="download_failed_try_again">O download falhou. Por favor, tente novamente.</string>
-    <string name="library_not_enough_space_message">O aplicativo sendo instalado precisa de %1$s de espaço, mas há apenas %2$s restante neste dispositivo</string>
     <string name="library_delete_download_message">Excluir todos os dados baixados para este jogo?</string>
     <string name="library_cancel_download_keep_game_message">Parar o download de %1$s? O jogo instalado será mantido.</string>
     <string name="library_download_completed">Download concluído: %1$s</string>
     <string name="library_download_canceled">Download cancelado</string>
     <string name="library_delete_download_failed">Falha ao excluir o download: %1$s</string>
     <string name="library_syncing_saves">Sincronizando salvamentos…</string>
-    <string name="library_delete_app_message">Tem certeza de que deseja excluir este aplicativo?</string>
-    <string name="library_download_install_imagefs_title">Baixar &amp; instalar ImageFS</string>
-    <string name="library_download_install_imagefs_message">A imagem do Ubuntu precisa ser baixada e instalada antes de poder editar a configuração. Esta operação pode levar alguns minutos. Deseja continuar?</string>
-    <string name="library_install_imagefs_title">Instalar ImageFS</string>
-    <string name="library_install_imagefs_message">A imagem do Ubuntu precisa ser instalada antes de poder editar a configuração. Esta operação pode levar alguns minutos. Deseja continuar?</string>
-    <string name="library_reset_container_title">Redefinir contêiner</string>
     <string name="library_verify_files_title">Verificar arquivos</string>
     <string name="library_verify_files_message">Certifique-se de que seus saves foram enviados para a nuvem ou foram feitos backups antes de verificar, caso contrário, eles podem ser sobrescritos.</string>
     <string name="library_update_title">Atualização</string>
     <string name="library_update_message">Certifique-se de que seus saves foram enviados para a nuvem ou foram feitos backups antes de atualizar, caso contrário, eles podem ser sobrescritos.</string>
-    <string name="library_config_title">Configuração de %s</string>
 
     <!-- TODO: Revisão manual - LibraryAppScreen: Mensagens Toast -->
-    <string name="library_storage_permission_required">Permissão de armazenamento necessária</string>
     <string name="library_exported">Exportado</string>
-    <string name="library_failed_to_export">Falha ao exportar: %s</string>
-    <string name="library_export_cancelled">Exportação cancelada</string>
-    <string name="library_shortcut_created">Atalho criado</string>
-    <string name="library_failed_to_create_shortcut">Falha ao criar atalho: %s</string>
     <string name="library_cloud_sync_starting">Iniciando sincronização de salvamentos na nuvem…</string>
     <string name="library_cloud_sync_success">Sincronização na nuvem concluída com sucesso</string>
     <string name="library_cloud_sync_up_to_date">Os arquivos de save já estão atualizados</string>
@@ -1347,16 +1043,6 @@
     <!-- TODO: Revisão manual - PluviaMain: Falha e suporte -->
     <string name="main_recent_crash_title">Falha recente</string>
     <string name="main_recent_crash_message">Desculpe por isso!\nSeria bom saber sobre o problema recente que você teve.\nVocê pode visualizar e exportar o log de falha mais recente nas configurações do aplicativo e anexá-lo como um problema do Github no repositório do projeto.\nO link para o repositório do Github também está nas configurações!</string>
-    <string name="main_thank_you_title">Curtindo o GameNative?</string>
-    <string name="main_thank_you_message">Torne-se membro hoje. Membros recebem:\n\n• Otimizar: jogos rodam melhor, ajustados ao seu aparelho e estilo de jogo\n• Ajuda com IA para fazer seus jogos rodarem\n• Acesso antecipado a novas builds\n• Cargos premium e canais exclusivos no Discord\n• …e mais\n\nA partir de $5/mês</string>
-    <string name="main_join_kofi">Tornar-se membro</string>
-    <string name="pitch_session_title">Curtindo %1$s?</string>
-    <string name="pitch_five_star_title">Que bom que %1$s rodou muito bem!</string>
-    <string name="main_share">Compartilhar</string>
-    <string name="main_share_text">Confira o GameNative - jogue seus jogos Steam de PC no Android, com suporte completo a salvamentos na nuvem!\nhttps://gamenative.app\nJunte-se à comunidade: https://discord.gg/2hKv4VfZfE</string>
-    <string name="main_discord_support_title">O jogo funcionou?</string>
-    <string name="main_discord_support_message">Junte-se ao Discord para obter suporte para corrigir seu jogo ou melhorar o desempenho.</string>
-    <string name="main_open_discord">Abrir Discord</string>
     <string name="main_downloading_entry">Baixando %s</string>
 
     <!-- TODO: Revisão manual - PluviaMain: Inicialização do jogo -->
@@ -1388,8 +1074,6 @@
     <string name="main_keep_remote">Manter remoto</string>
 
     <!-- TODO: Revisão manual - PluviaMain: Erros de sincronização -->
-    <string name="main_sync_in_progress_retry">A operação de sincronização está demorando muito. Por favor, tente iniciar o jogo novamente em um momento.</string>
-    <string name="main_sync_in_progress">A sincronização está em andamento. Por favor, tente novamente em um momento.</string>
     <string name="main_sync_in_progress_launch_anyway_message">A sincronização na nuvem deste jogo já está em andamento. Você pode esperar e tentar novamente ou iniciar mesmo assim sem sincronizar (pode causar conflitos de salvamento).</string>
     <string name="main_launch_anyway">Iniciar mesmo assim</string>
     <string name="main_wait">Esperar</string>
@@ -1417,7 +1101,6 @@
     <string name="container_config_tab_environment">Ambiente</string>
     <string name="container_config_tab_drives">Unidades</string>
     <string name="container_config_tab_advanced">Avançado</string>
-    <string name="container_config_vkd3d_version">Versão do VKD3D</string>
     <string name="container_config_executable_path">Caminho do executável</string>
     <string name="container_config_executable_path_placeholder">ex.: caminho\\para\\exe</string>
     <string name="container_config_executable_path_custom">Caminho personalizado…</string>
@@ -1428,33 +1111,15 @@
     <string name="libraries_message">Pluvia - github.com/oxters168/Pluvia\nJavaSteam - github.com/Longi94/JavaSteam\nWinlator &amp; Vortek - github.com/brunodev85/winlator\nWinlator Cmod - github.com/coffincolors/winlator\nWrapper - https://github.com/leegao/bionic-vulkan-wrapper &amp; https://github.com/pipetto-crypto/\nUbuntu RootFs - releases.ubuntu.com/focal</string>
 
     <!-- TODO: Revisão manual - Diálogo de apoiadores -->
-    <string name="supporters_art_credits">Créditos de arte</string>
-    <string name="supporters_app_icon">Ícone do app: Hachi</string>
-    <string name="supporters_alt_icon">Ícone alternativo do app: rhapsody_mdr</string>
-    <string name="supporters_loading">Carregando apoiadores...</string>
-    <string name="supporters_error">Não foi possível carregar os apoiadores</string>
-    <string name="supporters_members">Membros</string>
-    <string name="supporters_supporters">Apoiadores</string>
-    <string name="supporters_none">Ainda não há apoiadores.</string>
-    <string name="supporters_anonymous">Anônimo</string>
 
     <!-- TODO: Revisão manual - Tela de chat -->
-    <string name="chat_preview_warning">O chat ainda é um recurso em estágio inicial.\nPor favor, relate quaisquer problemas no repositório do projeto.</string>
-    <string name="chat_no_history">Sem histórico de chat</string>
-    <string name="chat_send_message">Enviar uma mensagem</string>
-    <string name="chat_send">Enviar</string>
-    <string name="chat_emoticons">Emoticons</string>
-    <string name="chat_stickers">Adesivos</string>
 
     <!-- TODO: Revisão manual - Componentes da biblioteca -->
-    <string name="library_open">Abrir</string>
     <string name="library_installed">Instalado</string>
-    <string name="library_installing">Instalando</string>
     <string name="library_not_installed">Não instalado</string>
     <string name="library_family_shared">Compartilhado na família</string>
     <string name="library_shared_short">Compartilhado</string>
     <string name="library_compatible">Compatível</string>
-    <string name="library_gpu_compatible">Compatível com GPU</string>
     <string name="library_compatibility_unknown">Compatibilidade Desconhecida</string>
     <string name="library_not_compatible">Não Compatível</string>
 
@@ -1509,7 +1174,6 @@
     <string name="community_config_gpu">GPU</string>
     <string name="community_config_android">Android</string>
     <string name="community_config_soc">SoC</string>
-    <string name="community_config_app_version">Versão do GameNative</string>
     <string name="community_config_submitted">Enviado em</string>
     <string name="community_config_session_length">Duração da sessão</string>
     <string name="community_config_game_store">Loja do jogo</string>
@@ -1545,16 +1209,11 @@
     <string name="library_layout_shelf">Prateleira</string>
     <string name="library_no_playtime">Nenhum tempo de jogo ainda</string>
     <string name="library_search_placeholder">Pesquisar seus jogos...</string>
-    <string name="library_search_description">Pesquisar</string>
     <string name="library_search_clear">Limpar pesquisa</string>
     <string name="library_no_items">Nenhum item listado com a seleção</string>
-    <string name="library_filters">Filtros</string>
-    <string name="library_game_count">%1$d jogos • %2$d instalados</string>
     <string name="library_source_steam">Steam</string>
     <string name="library_source_custom">Jogos personalizados</string>
-    <string name="library_source_title">Fonte</string>
     <string name="library_layout_title">Layout</string>
-    <string name="library_options">Opções</string>
     <string name="back">Voltar</string>
     <string name="cloud">Nuvem</string>
     <string name="options">Opções</string>
@@ -1600,26 +1259,6 @@
     <string name="two_factor_enter_code">Digite o código de 5 caracteres</string>
 
     <!-- TODO: Revisão manual - Gerenciador de conteúdos -->
-    <string name="contents_validating">Validando conteúdo...</string>
-    <string name="contents_error_badtar">O arquivo não pode ser reconhecido</string>
-    <string name="contents_error_noprofile">Perfil não encontrado no conteúdo</string>
-    <string name="contents_error_badprofile">O perfil não pode ser reconhecido</string>
-    <string name="contents_error_exist">O conteúdo já existe</string>
-    <string name="contents_error_missingfiles">O conteúdo está incompleto</string>
-    <string name="contents_error_untrustprofile">O conteúdo não é confiável</string>
-    <string name="contents_error_nospace">Espaço insuficiente</string>
-    <string name="contents_error_generic">Não foi possível instalar o conteúdo</string>
-    <string name="contents_untrusted_files">Este conteúdo inclui arquivos fora do conjunto confiável.</string>
-    <string name="contents_install_components">Instalar componentes adicionais (.wcp: tar.xz/zst)</string>
-    <string name="contents_type">Tipo</string>
-    <string name="contents_version">Versão</string>
-    <string name="contents_code">Código</string>
-    <string name="contents_description">Descrição</string>
-    <string name="contents_all_trusted">Todos os arquivos são confiáveis. Pronto para instalar.</string>
-    <string name="contents_no_installed">Nenhum conteúdo instalado para este tipo.</string>
-    <string name="contents_delete">Excluir</string>
-    <string name="contents_review_confirm">Este conteúdo inclui arquivos fora do conjunto confiável. Revise e confirme para prosseguir.</string>
-    <string name="contents_removed">Removido %1$s</string>
 
     <!-- TODO: Revisão manual - Gerenciador de drivers -->
     <string name="driver_error_manifest">Falha ao carregar o manifesto do driver: %1$d</string>
@@ -1644,9 +1283,6 @@
     <string name="settings_subtitle">Personalize sua experiência</string>
 
     <!-- TODO: Revisão manual - Conclusão da instalação de conteúdos -->
-    <string name="contents_install_success">Conteúdo instalado com sucesso</string>
-    <string name="contents_install_failed">Falha ao instalar o conteúdo</string>
-    <string name="contents_install_error">Erro de instalação: %1$s</string>
 
     <!-- TODO: Revisão manual - Filtro de app -->
     <string name="app_filter_installed">Instalado</string>
@@ -1655,7 +1291,6 @@
     <string name="app_filter_tool">Ferramenta</string>
     <string name="app_filter_demo">Demo</string>
     <string name="app_filter_playtest">Playtest</string>
-    <string name="app_filter_family">Família</string>
 
     <!-- TODO: Revisão manual - Diálogo de feedback do jogo -->
     <string name="game_feedback_game_run">Como o jogo rodou?</string>
@@ -1683,7 +1318,6 @@
     <string name="steam_imagefs_download_install_message">A imagem do Ubuntu precisa ser baixada e instalada antes de poder editar a configuração. Esta operação pode levar alguns minutos. Deseja continuar?</string>
     <string name="steam_imagefs_install_title">Instalar ImageFS</string>
     <string name="steam_imagefs_install_message">A imagem do Ubuntu precisa ser instalada antes de poder editar a configuração. Esta operação pode levar alguns minutos. Deseja continuar?</string>
-    <string name="steam_reset_container_title">Redefinir contêiner</string>
     <string name="library_reset_container_message">Isso redefinirá seu contêiner para a configuração padrão.</string>
     <string name="steam_verify_files_title">Verificar arquivos</string>
     <string name="steam_verify_files_message">Certifique-se de que seus saves foram enviados para a nuvem ou foram feitos backups antes de verificar, caso contrário, eles podem ser sobrescritos.</string>
@@ -1697,7 +1331,6 @@
     <string name="deleting">Excluindo…</string>
     <string name="amazon_uninstall_game_title">Desinstalar jogo</string>
     <string name="amazon_uninstall_confirmation_message">Tem certeza de que deseja desinstalar %1$s? Esta ação não pode ser desfeita.</string>
-    <string name="amazon_install_confirmation_message">O aplicativo que está sendo instalado tem os seguintes requisitos de espaço. Deseja continuar?\n\n\tTamanho do download: %1$s\n\tEspaço disponível: %2$s</string>
     <string name="amazon_verify_files_title">Verificar arquivos</string>
     <string name="amazon_verify_files_message">Isso verificará todos os arquivos instalados em relação ao manifesto de download para detectar arquivos ausentes ou corrompidos.\n\nIsso pode demorar para jogos grandes.</string>
     <string name="amazon_verify_confirm">Verificar</string>
@@ -1707,29 +1340,10 @@
     <string name="amazon_verify_error">Verificação falhou: %1$s</string>
 
     <!-- Jogos personalizados -->
-    <string name="custom_games_title">Jogos personalizados</string>
-    <string name="custom_games_no_paths">Nenhum caminho adicionado</string>
-    <string name="custom_games_grant_permission">Conceder permissão</string>
-    <string name="custom_games_manual_subtitle">Adicionado da biblioteca</string>
-    <string name="custom_games_no_manual_entries">Nenhum jogo adicionado manualmente ainda.</string>
-    <string name="custom_games_remove_path_title">Remover caminho</string>
-    <string name="custom_games_remove_path_message">Remover este caminho da varredura? O conteúdo da pasta permanecerá no disco.</string>
-    <string name="custom_games_remove_path_content_desc">Remover caminho</string>
-    <string name="custom_games_path_removed_toast">Caminho removido da lista. O conteúdo não foi excluído.</string>
-    <string name="custom_games_remove_manual_title">Remover jogo manual</string>
-    <string name="custom_games_remove_manual_message">Remover esta pasta adicionada manualmente da sua biblioteca? Isso não exclui arquivos no disco.</string>
-    <string name="custom_games_remove_manual_content_desc">Remover pasta manual</string>
-    <string name="custom_games_manual_removed_toast">Pasta manual removida da biblioteca.</string>
-    <string name="custom_games_cannot_access">⚠ Não é possível acessar (verifique se o caminho existe)</string>
-    <string name="custom_games_permission_denied">⚠ Permissão negada</string>
-    <string name="custom_games_zero_folders">0 pastas encontradas</string>
-    <string name="custom_games_folders_found">%d pastas encontradas</string>
-    <string name="custom_games_scan_description">As pastas nesses caminhos são verificadas em busca de arquivos .exe e listadas como jogos personalizados.</string>
     <string name="custom_game_folder_picker_error">Falha ao resolver o caminho da pasta</string>
     <string name="custom_game_folder_add_failed">Não foi possível adicionar esta pasta. No seletor de pastas, abra o armazenamento do dispositivo e selecione a pasta por lá.</string>
     <string name="container_config_drive_letter_missing">A letra da unidade está faltando</string>
     <string name="container_config_invalid_drive_path">Caminho da unidade inválido</string>
-    <string name="custom_game_settings">Configurações de jogo personalizado</string>
     <string name="custom_game_delete_title">Excluir jogo</string>
     <string name="custom_game_delete_message">Tem certeza de que deseja excluir este jogo? Isso removerá os arquivos do jogo e todos os dados associados.</string>
 
@@ -1743,8 +1357,6 @@
     <string name="settings_achievement_play_sound">Reproduzir som de conquistas</string>
 
     <!-- Adições diversas -->
-    <string name="calculating_space_requirements">Calculando requisitos de espaço...</string>
-    <string name="add_custom_game_content_desc">Adicionar jogo personalizado</string>
     <string name="add_custom_game_dialog_title">Adicionar jogo personalizado</string>
     <string name="add_custom_game_dialog_message">Por favor, selecione a pasta contendo os arquivos do jogo que você deseja adicionar como um jogo personalizado.</string>
     <string name="custom_game_importing">Importando jogo…</string>
@@ -1764,9 +1376,7 @@
     <string name="auth_webview_title">Autorização</string>
 
     <!-- GOG Integration -->
-    <string name="gog_integration_title">Integração GOG (Alpha)</string>
     <string name="gog_settings_login_title">Entrar no GOG</string>
-    <string name="gog_settings_login_subtitle">Entre na sua conta GOG</string>
     <string name="gog_login_success_title">Login bem-sucedido</string>
     <string name="rockstar_login_required_title">Login na Rockstar necessário</string>
     <string name="rockstar_login_failed">Falha no login na Rockstar: %1$s</string>
@@ -1785,7 +1395,6 @@
     <string name="rockstar_epic_link_failed">Não foi possível vincular a conta Epic Games: %1$s</string>
     <string name="rockstar_epic_link_unchecked">Não foi possível verificar a vinculação com a Epic Games. Saia da Rockstar em Configurações e entre novamente para tentar de novo.</string>
     <string name="ea_login_required_title">Login na EA necessário</string>
-    <string name="ea_login_success">Conectado à EA como %1$s</string>
     <string name="ea_login_failed">Falha no login na EA: %1$s</string>
     <string name="ea_preparing">Preparando o suporte ao launcher da EA</string>
     <string name="rockstar_preparing">Preparando o suporte ao launcher da Rockstar</string>
@@ -1803,18 +1412,11 @@
     <string name="ubisoft_error_generic">O suporte ao Ubisoft Connect parou com o erro %1$d.</string>
     <string name="gog_login_cancel">Cancelar</string>
     <string name="gog_settings_logout_title">Sair do GOG</string>
-    <string name="gog_settings_logout_subtitle">Desconectar da sua conta GOG</string>
-    <string name="gog_logout_confirm_title">Sair do GOG?</string>
-    <string name="gog_logout_confirm_message">Isso removerá suas credenciais GOG e limpará sua biblioteca GOG deste dispositivo. Você pode entrar novamente a qualquer momento.</string>
-    <string name="gog_logout_confirm">Sair</string>
     <string name="gog_logout_success">Desconectado do GOG com sucesso</string>
     <string name="gog_logout_failed">Falha ao sair: %s</string>
-    <string name="gog_logout_in_progress">Saindo do GOG…</string>
 
     <!-- Epic Games Integration -->
-    <string name="epic_integration_title">Integração Epic Games</string>
     <string name="epic_settings_login_title">Entrar no Epic</string>
-    <string name="epic_settings_login_subtitle">Entre na sua conta Epic Games</string>
     <string name="epic_login_success_title">Login bem-sucedido</string>
     <string name="epic_login_cancel">Cancelar</string>
     <string name="epic_terms_eula_title">Aceitar o contrato de licença da Epic</string>
@@ -1828,28 +1430,16 @@
     <string name="epic_terms_open_website">Abrir o site da Epic</string>
     <string name="epic_agreement_message">A Epic Games exige que você aceite este contrato antes de jogar.</string>
     <string name="epic_settings_logout_title">Sair do Epic</string>
-    <string name="epic_settings_logout_subtitle">Desconecte sua conta Epic Games</string>
-    <string name="epic_logout_confirm_title">Sair do Epic Games?</string>
-    <string name="epic_logout_confirm_message">Isso removerá suas credenciais Epic Games e limpará sua biblioteca Epic Games deste dispositivo. Você pode entrar novamente a qualquer momento.</string>
-    <string name="epic_logout_confirm">Sair</string>
     <string name="epic_logout_success">Desconectado do Epic Games com sucesso</string>
     <string name="epic_logout_failed">Falha ao sair: %s</string>
-    <string name="epic_logout_in_progress">Saindo do Epic Games…</string>
 
     <!-- Amazon Games Integration -->
-    <string name="amazon_integration_title">Integração Amazon Games (Alpha)</string>
     <string name="amazon_settings_login_title">Entrar no Amazon Games</string>
-    <string name="amazon_settings_login_subtitle">Entre na sua conta Amazon Games</string>
     <string name="amazon_login_success_title">Login realizado com sucesso</string>
     <string name="amazon_login_cancel">Cancelar</string>
     <string name="amazon_settings_logout_title">Sair do Amazon Games</string>
-    <string name="amazon_settings_logout_subtitle">Sair da sua conta Amazon Games</string>
-    <string name="amazon_logout_confirm_title">Sair do Amazon Games?</string>
-    <string name="amazon_logout_confirm_message">Isso removerá suas credenciais Amazon Games e limpará sua biblioteca Amazon deste dispositivo. Você pode entrar novamente a qualquer momento.</string>
-    <string name="amazon_logout_confirm">Sair</string>
     <string name="amazon_logout_success">Desconectado do Amazon Games com sucesso</string>
     <string name="amazon_logout_failed">Falha ao sair: %s</string>
-    <string name="amazon_logout_in_progress">Saindo do Amazon Games…</string>
 
     <!-- Epic Install/Uninstall -->
     <string name="epic_uninstall_game_title">Desinstalar jogo</string>
@@ -1863,9 +1453,6 @@
     <string name="manifest_download_failed">Falha no download: %1$s</string>
     <string name="manifest_install_failed">Falha ao instalar %1$s</string>
     <string name="manifest_install_success">%1$s instalado</string>
-    <string name="manifest_content_untrusted">O conteúdo não é confiável e não foi instalado.</string>
-    <string name="manifest_type_mismatch">O conteúdo baixado não corresponde ao tipo esperado.</string>
-    <string name="manifest_glibc_not_supported">Compilações GLIBC não são suportadas.</string>
     <!-- Library: source not logged in splash -->
     <string name="library_source_not_logged_in_steam">Faça login para acessar sua biblioteca Steam.</string>
     <string name="library_source_not_logged_in_gog">Faça login para acessar sua biblioteca GOG.</string>
@@ -1910,9 +1497,6 @@
 
     <!-- Recommendations -->
     <string name="recommended_badge">Recomendado</string>
-    <string name="recommended_buy_button">Comprar na GOG</string>
-    <string name="rec_buy_with_price">%1$s · Comprar na GOG</string>
-    <string name="recommended_support_message">Recebemos uma comissão pelas compras feitas por meio deste link.</string>
     <string name="recommended_about_heading">Sobre este jogo</string>
     <string name="recommended_review_count">Baseado em %1$s avaliações</string>
     <string name="library_store_media_page">%1$d de %2$d</string>
@@ -1928,8 +1512,6 @@
     <string name="review_mixed">Misto</string>
     <string name="review_mostly_negative">Majoritariamente negativo</string>
     <string name="review_overwhelmingly_negative">Extremamente negativo</string>
-    <string name="settings_interface_show_recommendations_title">Mostrar recomendações de jogos</string>
-    <string name="settings_interface_show_recommendations_subtitle">Mostra recomendações personalizadas. Manter isso ativado ajuda a apoiar o GameNative.</string>
     <string name="settings_interface_library_tabs_title">Abas da biblioteca</string>
     <string name="settings_interface_library_tabs_subtitle">Escolha quais abas de lojas aparecem na biblioteca.</string>
     <string name="settings_interface_library_tabs_none">Nenhuma aba de loja</string>
@@ -1941,169 +1523,6 @@
     <string name="option_import_saves">Importar saves</string>
     <string name="option_export_saves">Exportar saves</string>
     <string name="option_restore_save_backup">Restaurar backup de saves</string>
-    <string name="option_optimize">Otimizar</string>
-    <string name="optimize_profile_off">Desativado</string>
-    <string name="optimize_profile_balanced">Equilibrado</string>
-    <string name="optimize_profile_performance">Desempenho</string>
-    <string name="optimize_profile_quality">Qualidade</string>
-    <string name="optimize_profile_power">Energia e calor</string>
-    <string name="optimize_profile_off_description">Mantém as configurações deste jogo como estão</string>
-    <string name="optimize_profile_balanced_description">Jogo mais fluido mantendo quase todos os detalhes</string>
-    <string name="optimize_profile_performance_description">Primeiro, taxas de quadros mais altas e estáveis</string>
-    <string name="optimize_profile_quality_description">Mantém o visual do jogo. Mais estável, com menos quadros se for preciso.</string>
-    <string name="optimize_profile_power_description">Menos lentidão por calor e bateria mais duradoura</string>
-    <string name="optimize_status_not_started">Ainda não começou</string>
-    <plurals name="optimize_status_measuring_play">
-        <item quantity="one">Medindo sua próxima sessão. Jogue por pelo menos %1$d minuto com o jogo rodando.</item>
-        <item quantity="other">Medindo sua próxima sessão. Jogue por pelo menos %1$d minutos com o jogo rodando.</item>
-    </plurals>
-    <string name="optimize_status_tuning_next">Ajuste no seu próximo início</string>
-    <string name="optimize_status_retry_next">Não foi possível aplicar a última alteração; tentando de novo na próxima inicialização</string>
-    <string name="optimize_status_trying_settings">Testando ajustes de configuração</string>
-    <string name="optimize_status_trying_cores">Testando outra distribuição dos núcleos do processador</string>
-    <string name="optimize_status_trying_components">Testando componentes otimizados</string>
-    <string name="optimize_status_trying_cap">Mantendo a taxa de quadros um pouco mais baixa</string>
-    <string name="optimize_status_trying_plain">Testando uma mudança</string>
-    <plurals name="optimize_status_kept">
-        <item quantity="one">%1$d mudança mantida</item>
-        <item quantity="other">%1$d mudanças mantidas</item>
-    </plurals>
-    <string name="optimize_restore_original">Restaurar configurações originais</string>
-    <string name="optimize_restore_confirm">Restaurar configurações originais?</string>
-    <string name="optimize_restored">Configurações originais restauradas</string>
-    <string name="optimize_undo_failed">Algumas mudanças não puderam ser desfeitas. Tente novamente mais tarde.</string>
-    <string name="optimize_game_running">Feche o jogo primeiro</string>
-    <string name="optimize_after_crash_undone">Essa mudança não se deu bem com %1$s, então foi desfeita.</string>
-    <string name="optimize_card_title_gpu">Sua GPU não conseguiu acompanhar em %1$s</string>
-    <string name="optimize_card_title_thermal">%1$s esquentou e começou a perder quadros</string>
-    <string name="optimize_card_title_cpu">%1$s não conseguiu manter uma taxa de quadros fluida</string>
-    <string name="optimize_card_title_memory">%1$s ficou engasgando e travando</string>
-    <string name="optimize_card_title_present">%1$s ficou preso em uma taxa de quadros baixa</string>
-    <string name="optimize_card_title_gpu_after">Sua GPU não conseguiu acompanhar em %1$s e começou a perder quadros após %2$d min</string>
-    <string name="optimize_card_title_thermal_after">%1$s esquentou e começou a perder quadros após %2$d min</string>
-    <string name="optimize_evidence_drop">A taxa de quadros caiu de %1$d para %2$d fps</string>
-    <string name="optimize_evidence_stutter">%1$d %% dos quadros tiveram travadas</string>
-    <string name="optimize_evidence_fps">Média de %1$d fps</string>
-    <string name="optimize_evidence_fps_dips">Média de %1$d fps, com quedas para %2$d</string>
-    <string name="optimize_offer_heat">Podemos ajustar para um jogo mais fluido, menos calor e mais bateria.</string>
-    <string name="optimize_offer_fps">Podemos ajustar para um jogo mais fluido e rápido.</string>
-    <string name="optimize_offer_stutter">Podemos ajustar para um jogo mais fluido e com menos travadas.</string>
-    <string name="optimize_offer_steady">Podemos ajustar para %1$d fps estáveis.</string>
-    <string name="optimize_offer_steady_heat">Podemos ajustar para %1$d fps estáveis com menos calor.</string>
-    <string name="optimize_card_not_now">Agora não</string>
-    <string name="optimize_card_never">Nunca para este jogo</string>
-    <string name="optimize_trial_used_short">Jogos grátis usados</string>
-    <string name="optimize_see_membership">Ver assinatura</string>
-    <string name="optimize_included">Incluído na sua assinatura</string>
-    <string name="optimize_after_helped_stutter">Essa mudança ajudou: menos travadas</string>
-    <string name="optimize_after_helped_fps">Essa mudança ajudou: taxa de quadros maior</string>
-    <string name="optimize_after_helped_stable">Essa mudança ajudou: desempenho mais estável</string>
-    <string name="optimize_after_helped_cooler">Essa mudança ajudou: menos calor e mais duração da bateria</string>
-    <string name="optimize_after_kept_no_visible">Ainda sem mudança visível</string>
-    <string name="optimize_after_kept_no_visible_body">Mantivemos esta etapa e vamos tentar a próxima na próxima vez que você iniciar o jogo.</string>
-    <string name="optimize_measured_fps">+%1$d %% de taxa de quadros</string>
-    <string name="optimize_measured_stutter">Travadas %1$d %% menores</string>
-    <string name="optimize_keep_going">Continuar</string>
-    <string name="optimize_happy">Estou satisfeito</string>
-    <string name="optimize_undo">Desfazer</string>
-    <string name="optimize_after_no_change">Nenhuma mudança desde a última etapa; a próxima será testada na próxima inicialização</string>
-    <string name="optimize_stop_here">Parar aqui</string>
-    <string name="optimize_after_worse">Essa mudança piorou as coisas e foi desfeita</string>
-    <string name="optimize_after_exhausted">Este é o máximo para %1$s neste dispositivo</string>
-    <string name="optimize_after_no_rule">Ainda não há uma mudança segura para %1$s. Vamos verificar de novo mais tarde.</string>
-    <string name="optimize_no_rule_ask">Conte para a gente no Discord ou por e-mail e vamos dar uma olhada.</string>
-    <string name="optimize_tell_us_discord">Avise no Discord</string>
-    <string name="optimize_email_us">Envie um e-mail</string>
-    <string name="optimize_keep_changes">Manter mudanças</string>
-    <string name="optimize_undo_all">Desfazer tudo</string>
-    <string name="optimize_after_done">%1$s está rodando do jeito que você pediu</string>
-    <string name="optimize_status_paused">Pausado</string>
-    <string name="optimize_status_done">Rodando do jeito que você pediu</string>
-    <string name="optimize_cap_title">Manter %1$s a %2$d fps?</string>
-    <string name="optimize_cap_body">Uma taxa de quadros mais baixa e estável parece mais fluida do que uma que não para de cair, com menos calor e mais bateria.</string>
-    <string name="optimize_cap_yes">Sim, manter</string>
-    <string name="optimize_after_cap_held">Mantido a %1$d fps: menos travadas, desempenho mais estável</string>
-    <string name="optimize_after_cap_removed">Manter a %1$d fps não ajudou; o limite foi removido</string>
-    <string name="optimize_status_cap_held">Mantido a %1$d fps</string>
-    <string name="optimize_hint_heat">Aqui o limite é o calor. Experimente Energia e calor.</string>
-    <string name="optimize_status_exhausted">O máximo neste dispositivo</string>
-    <string name="optimize_status_waiting">Ainda não há uma mudança segura. Vamos verificar de novo mais tarde.</string>
-    <string name="optimize_continue">Retomar</string>
-    <string name="optimize_keep_tuning">Continuar ajustando</string>
-    <plurals name="optimize_trial_used">
-        <item quantity="one">Você usou seu %1$d jogo grátis. %2$s</item>
-        <item quantity="other">Você usou seus %1$d jogos grátis. %2$s</item>
-    </plurals>
-    <plurals name="optimize_trial_offer">
-        <item quantity="one">Grátis para testar em %1$d jogo com uma conta</item>
-        <item quantity="other">Grátis para testar em %1$d jogos com uma conta</item>
-    </plurals>
-    <plurals name="optimize_trial_progress">
-        <item quantity="one">%1$d de %2$d jogo grátis usado</item>
-        <item quantity="other">%1$d de %2$d jogos grátis usados</item>
-    </plurals>
-    <string name="optimize_benefit_fps">Taxa de quadros mais alta</string>
-    <string name="optimize_benefit_undo">Desfaça quando quiser</string>
-    <string name="optimize_badge_free_to_try">Grátis para testar</string>
-    <string name="optimize_badge_suggested">Sugerido</string>
-    <string name="optimize_profile_potato">Batata</string>
-    <string name="optimize_profile_potato_description">Tudo no mínimo. Feio, mas roda.</string>
-    <string name="optimize_pill_measuring">Medindo</string>
-    <string name="optimize_pill_tuning">Ajustando</string>
-    <string name="optimize_pill_done">Concluído</string>
-    <string name="optimize_pill_waiting">Aguardando</string>
-    <string name="optimize_pill_trial_used">Teste usado</string>
-    <string name="optimize_pill_month_used">Jogos deste mês usados</string>
-    <string name="optimize_plan_unlimited">Ilimitado com %1$s</string>
-    <string name="optimize_plan_signed_out">Teste grátis com uma conta</string>
-    <string name="optimize_upsell_title">Todos os jogos rodando da melhor forma</string>
-    <string name="optimize_upsell_benefit_perf">Mais quadros por segundo e menos travadas</string>
-    <string name="optimize_upsell_benefit_device">Ajustado para o seu dispositivo, desfaça quando quiser</string>
-    <plurals name="optimize_plan_monthly">
-        <item quantity="one">%1$d de %2$d jogo este mês</item>
-        <item quantity="other">%1$d de %2$d jogos este mês</item>
-    </plurals>
-    <plurals name="optimize_plan_monthly_resets">
-        <item quantity="one">%1$d de %2$d jogo este mês, renova em %3$s</item>
-        <item quantity="other">%1$d de %2$d jogos este mês, renova em %3$s</item>
-    </plurals>
-    <plurals name="optimize_upsell_plan_line">
-        <item quantity="one">%1$s: otimize %2$d jogo por mês. %3$s: ilimitado.</item>
-        <item quantity="other">%1$s: otimize %2$d jogos por mês. %3$s: ilimitado.</item>
-    </plurals>
-    <plurals name="optimize_upsell_free_used">
-        <item quantity="one">Você usou seu %1$d jogo grátis</item>
-        <item quantity="other">Você usou seus %1$d jogos grátis</item>
-    </plurals>
-    <plurals name="optimize_upsell_monthly_used">
-        <item quantity="one">Você usou o %1$d jogo deste mês</item>
-        <item quantity="other">Você usou os %1$d jogos deste mês</item>
-    </plurals>
-    <plurals name="optimize_upsell_monthly_used_resets">
-        <item quantity="one">Você usou o %1$d jogo deste mês. Mais em %2$s</item>
-        <item quantity="other">Você usou os %1$d jogos deste mês. Mais em %2$s</item>
-    </plurals>
-    <string name="optimize_choose_goal">O que importa mais?</string>
-    <string name="optimize_restore_original_body">Volta as configurações deste jogo para como estavam antes de o Otimizar mudar qualquer coisa.</string>
-    <string name="optimize_metric_fps">Taxa de quadros</string>
-    <string name="optimize_metric_stutter">Travadas</string>
-    <string name="optimize_metric_stable_for">Estável por</string>
-    <string name="optimize_metric_frame_p99">Quadros mais lentos</string>
-    <string name="optimize_metric_ms_value">%1$d ms</string>
-    <string name="optimize_metric_fps_value">%1$d FPS</string>
-    <string name="optimize_metric_percent_value">%1$d %%</string>
-    <string name="optimize_metric_delta_up">+%1$d %%</string>
-    <string name="optimize_metric_delta_down">-%1$d %%</string>
-    <string name="optimize_metric_before">Antes: %1$s</string>
-    <plurals name="optimize_metric_minutes">
-        <item quantity="one">%1$d min</item>
-        <item quantity="other">%1$d min</item>
-    </plurals>
-    <string name="optimize_after_short">Essa sessão foi curta demais para medir</string>
-    <plurals name="optimize_play_minutes">
-        <item quantity="one">Jogue por pelo menos %1$d minuto com o jogo rodando, para sabermos se a mudança ajuda.</item>
-        <item quantity="other">Jogue por pelo menos %1$d minutos com o jogo rodando, para sabermos se a mudança ajuda.</item>
-    </plurals>
     <string name="settings_group_cloud_saves">Saves na nuvem</string>
     <string name="settings_save_backups_to_keep">Backups de saves a manter</string>
     <string name="settings_save_backups_off">Desligado</string>
@@ -2156,12 +1575,8 @@
     <string name="lsfg_backend_desc">Legacy executa a camada lsfg-vk dentro do jogo; Nativo executa a geração de quadros no renderizador do DualDeck</string>
     <string name="lsfg_backend_legacy">Legacy (camada)</string>
     <string name="lsfg_backend_native">Nativo (renderizador)</string>
-    <string name="lsfg_not_supported">A geração de quadros requer um contêiner Bionic</string>
     <string name="lsfg_install_prompt">Lossless Scaling não instalado. Toque para instalar. Funciona apenas em Adreno 6xx e posteriores, conforme se sabe.</string>
     <string name="lsfg_not_in_library">Lossless Scaling não está na sua biblioteca Steam</string>
-    <string name="lsfg_install_title">Instalar Lossless Scaling?</string>
-    <string name="lsfg_install_message">Isso baixará o Lossless Scaling do Steam para ativar a geração de quadros.</string>
-    <string name="lsfg_installing">Baixando Lossless Scaling…</string>
     <string name="lsfg_performance_mode_desc">Reduz qualidade para maior taxa de processamento</string>
     <!-- Game Launch Tips -->
     <string name="game_launch_tip_1">A inicialização pode levar alguns minutos na primeira execução</string>
@@ -2210,7 +1625,6 @@
     <string name="frontend_sync_resync_complete">Sincronização de frontend concluída</string>
     <string name="frontend_sync_pick_directory_cd">Escolher diretório para %1$s</string>
     <string name="frontend_sync_clear_directory_cd">Limpar diretório de %1$s</string>
-    <string name="screen_effects_scaling">Escalonamento</string>
     <string name="screen_effects_upscaling">Ampliação</string>
     <string name="screen_effects_basic_scaling">Escalonamento básico</string>
     <string name="screen_effects_scaling_mode_none">Sem escalonamento</string>
@@ -2231,17 +1645,8 @@
     <string name="screen_effects_scaling_mode_dls_desc">Passe de nitidez / clareza.</string>
     <string name="screen_effects_scaling_mode_natural">Natural</string>
     <string name="screen_effects_scaling_mode_natural_desc">Tom de cor mais quente.</string>
-    <string name="screen_effects_fsr">FSR 1.0</string>
-    <string name="screen_effects_fsr_description">AMD FidelityFX Super Resolution 1.0 oficial usando EASU + RCAS com uma resolução de renderização interna mais baixa e upscale em resolução total.</string>
-    <string name="screen_effects_fsr_quality">Qualidade do FSR</string>
-    <string name="screen_effects_fsr_quality_ultra_quality">Ultra Qualidade</string>
-    <string name="screen_effects_fsr_quality_quality">Qualidade</string>
-    <string name="screen_effects_fsr_quality_balanced">Equilibrado</string>
-    <string name="screen_effects_fsr_quality_performance">Desempenho</string>
     <string name="screen_effects_fsr_sharpness">Nitidez do FSR</string>
     <string name="screen_effects_fsr_sharpness_value">%1$d/5</string>
-    <string name="screen_effects_launch_sharpness">Nitidez na inicialização</string>
-    <string name="screen_effects_launch_sharpness_note">CAS e DLS são aplicados através do vkBasalt e entram em vigor na próxima vez que você iniciar o jogo.</string>
     <string name="stats_key_runs">Execuções bem-sucedidas na sua GPU</string>
     <string name="stats_key_reviews">Avaliações 5 estrelas (sua GPU / seu dispositivo)</string>
     <string name="stats_key_fps">FPS esperado</string>
@@ -2326,7 +1731,6 @@
     <string name="nexus_oauth_invalid_callback">O DualDeck rejeitou uma resposta de login inválida do Nexus Mods.</string>
     <string name="nexus_oauth_sign_in_required">Conecte uma conta do Nexus Mods antes de usar os recursos online do Nexus.</string>
     <string name="nexus_oauth_session_unavailable">A autorização do Nexus está temporariamente indisponível. Tente novamente.</string>
-    <string name="nexus_integration_temporarily_unavailable">O suporte ao Nexus Mods foi temporariamente desativado enquanto o GameNative está sendo registrado no Nexus Mods. Os mods já instalados ainda podem ser gerenciados.</string>
     <string name="nexus_invalid_nxm_callback">Esta autorização do Nexus é inválida, expirou, já foi usada ou não corresponde mais a uma solicitação ativa do DualDeck. Inicie o download novamente em Gerenciar mods Nexus.</string>
     <string name="nexus_nxm_callback_received">Autorização de download do Nexus recebida. Volte para Gerenciar mods Nexus se o download não for retomado automaticamente.</string>
     <string name="nexus_nxm_no_active_target">Abra Gerenciar mods Nexus para o jogo de destino e toque em Mod Manager Download novamente no Nexus Mods.</string>
@@ -2388,50 +1792,6 @@
     <string name="option_play_with_diagnostics">Execução de diagnóstico</string>
     <string name="option_share_diagnostics">Compartilhar diagnóstico</string>
     <string name="option_export_run_metrics">Exportar métricas da última sessão</string>
-    <string name="option_ai_debug_run">Obter ajuda de AI</string>
-    <string name="debug_report_title">Relatório de depuração com AI</string>
-    <string name="debug_report_summary">%1$s · %2$s</string>
-    <string name="debug_report_preparing">Preparando seu log…</string>
-    <string name="debug_report_what_went_wrong">O que deu errado?</string>
-    <string name="debug_report_send">Enviar</string>
-    <string name="debug_report_share_instead">Compartilhar em vez disso</string>
-    <string name="debug_report_connect_hint">Conecte sua conta do Discord para que nossa AI possa responder você em um tópico de suporte.</string>
-    <string name="debug_report_connect_discord">Conectar Discord</string>
-    <string name="debug_report_sending">Enviando seu relatório…</string>
-    <string name="debug_report_success_title">Relatório enviado</string>
-    <string name="debug_report_success_message">Um tópico de suporte foi aberto no nosso Discord. Nossa AI está lendo seu log e responderá por lá.</string>
-    <string name="debug_report_open_discord">Abrir Discord</string>
-    <string name="debug_report_failed_title">Não foi possível enviar o relatório</string>
-    <string name="debug_report_failed_message">Seu relatório está salvo neste dispositivo. Tente novamente quando estiver online ou compartilhe o log em vez disso.</string>
-    <string name="debug_report_retry">Tentar novamente</string>
-    <string name="debug_report_share_log_title">Compartilhar log de depuração</string>
-    <string name="debug_report_discord_linked">Discord conectado</string>
-    <string name="debug_report_no_log">Nenhum log de depuração foi capturado nesta execução.</string>
-    <string name="debug_offer_title">Receba ajuda da AI com esta falha</string>
-    <string name="debug_offer_message">Essa sessão terminou antes do esperado. Execute %1$s mais uma vez com o registro de depuração ativado e nossa AI lerá o log e dirá o que mudar.</string>
-    <string name="debug_offer_confirm">Iniciar execução de depuração</string>
-    <string name="debug_prerun_title">Receba ajuda da AI</string>
-    <string name="debug_prerun_message_1">Executa o jogo com registro de depuração e compartilha o log com nossa AI no Discord ao sair. Jogue até que o problema aconteça.</string>
-    <string name="debug_prerun_message_2">As respostas da AI são apenas para assinantes.</string>
-    <string name="debug_prerun_message_1_app">Roda o jogo com registro de depuração. Ao sair, o log vai para nossa AI, e a resposta chega no nosso Discord, ou no app se você entrar com uma conta GameNative. Jogue até que o problema aconteça.</string>
-    <string name="debug_prerun_message_2_app">A primeira análise é gratuita. Respostas seguintes exigem um plano.</string>
-    <string name="debug_prerun_message_1_neutral">O jogo roda com registro de depuração. Ao sair, o log vai para nossa AI. Jogue até que o problema aconteça.</string>
-    <string name="debug_trial_note">Teste gratuito disponível.</string>
-    <string name="debug_signin_answer_in_app">Sua resposta chega aqui no app</string>
-    <string name="debug_signin_first_free">Sua primeira análise é grátis</string>
-    <string name="debug_signin_about_a_minute">Leva cerca de um minuto</string>
-    <string name="debug_prerun_message_3">Qualquer pessoa pode compartilhar o relatório para receber ajuda humana.</string>
-    <string name="debug_paywall_title">Obtenha suporte de depuração com AI</string>
-    <string name="debug_paywall_pitch">Patches e builds personalizados com AI que consertam seus jogos.</string>
-    <string name="debug_paywall_tier5_title">$5/mês · Basic</string>
-    <string name="debug_paywall_tier5_body">Respostas da IA e respostas de acompanhamento. 1 correção personalizada por mês (um patch ou build feito para o seu jogo), até 5 tentativas cada.</string>
-    <string name="debug_paywall_tier10_title">$10/mês · Pro</string>
-    <string name="debug_paywall_tier10_body">Respostas da IA e respostas de acompanhamento, mais rápidas e primeiro na fila. 3 correções personalizadas por mês (um patch ou build feito para o seu jogo).</string>
-    <string name="debug_paywall_cancel_anytime">Cancele quando quiser. Limites de uso justo se aplicam.</string>
-    <string name="debug_paywall_costs_note">As assinaturas cobrem os custos do serviço de AI que torna este recurso possível.</string>
-    <string name="debug_paywall_already">Já é apoiador?</string>
-    <string name="debug_paywall_send_now">Já assinei, enviar agora</string>
-    <string name="debug_paywall_not_now">Agora não</string>
     <string name="diagnostics_share_title">Compartilhar registro de diagnóstico</string>
     <string name="diagnostics_share_none">Ainda não há registro de diagnóstico. Use \"Execução de diagnóstico\" primeiro.</string>
 
@@ -2587,7 +1947,6 @@
     <string name="nexus_use_this_folder">Use esta pasta</string>
     <string name="nexus_use_selected">Usar selecionado</string>
     <string name="nexus_choose_game_container_location">Escolha um local de jogo/contêiner</string>
-    <string name="nexus_no_subdirectories">Nenhum subdiretório</string>
     <string name="nexus_select">Selecionar</string>
     <string name="nexus_scanning">Digitalização</string>
     <string name="nexus_issue_count">Problemas: %1$d</string>
@@ -2700,7 +2059,6 @@
     <string name="nexus_no_downloadable_files_mod">Nenhum arquivo para download foi retornado para este mod</string>
     <string name="nexus_resolve_url_failed">Falha ao resolver Nexus URL</string>
     <string name="nexus_applying_mod_files">Aplicando arquivos mod</string>
-    <string name="nexus_applied_items_backups">Itens aplicados: %1$d, backups: %2$d%3$s</string>
     <string name="nexus_old_files_left_in_place_suffix">; arquivos antigos deixados no lugar: %1$d</string>
     <string name="nexus_mod_apply_already_running">Os arquivos Mod já estão sendo aplicados.</string>
     <string name="nexus_failed_to_apply_mod">Falha ao aplicar o mod</string>
@@ -2772,8 +2130,6 @@
     <string name="button_drag_look">Olhar ao arrastar botão</string>
     <string name="button_drag_look_subtitle">Permite arrastar a partir de botões na tela para mirar ou se mover</string>
     <string name="button_drag_threshold">Limite de arrasto do botão (px)</string>
-    <string name="joystick_behavior">Comportamento do joystick</string>
-    <string name="joystick_behavior_subtitle">Como os centros dos joysticks dinâmicos se comportam durante arrastos longos</string>
     <string name="joystick_behavior_anchored">Ancorado</string>
     <string name="joystick_behavior_floating">Flutuante</string>
     <string name="outer_ring_sprint">Sprint no anel externo</string>
@@ -2807,37 +2163,11 @@
     <string name="toast_no_buttons_to_copy_appearance">Nenhum outro controle disponível para copiar aparência</string>
     <string name="toast_copied_button_appearance">Aparência do controle copiada</string>
     <string name="toast_applied_button_appearance">Aparência aplicada a todos os controles</string>
-    <string name="rec_disclosure_title">Recomendações de jogos</string>
-    <string name="rec_disclosure_body">Para recomendações personalizadas, compartilhamos os jogos que você joga com a GOG. Desative quando quiser nas Configurações.</string>
-    <string name="rec_disclosure_allow">Permitir</string>
-    <string name="rec_disclosure_not_now">Agora não</string>
     <string name="rec_teaser_title">Descubra jogos para o seu dispositivo</string>
     <string name="rec_teaser_subtitle">Toque para dar uma olhada</string>
 
     <!-- Sponsorship (featured slot) -->
     <string name="featured_badge">Patrocinado</string>
-    <string name="featured_action_wishlist">Lista de desejos</string>
-    <string name="featured_action_wishlist_on">Adicionar à lista na %1$s</string>
-    <string name="featured_action_wishlisted">Na lista de desejos</string>
-    <string name="featured_action_get_demo">Obter a demo</string>
-    <string name="featured_action_in_library">Na biblioteca</string>
-    <string name="featured_action_failed">Não foi possível concluir no app – abrindo a página da loja</string>
-    <string name="featured_action_preorder">Reservar</string>
-    <string name="featured_action_preorder_on">Reservar na %1$s</string>
-    <string name="featured_action_buy">Comprar</string>
-    <string name="featured_action_buy_on">Comprar na %1$s</string>
-    <string name="featured_action_notify">Avise-me</string>
-    <string name="featured_action_visit">Saiba mais</string>
-    <string name="featured_status_coming_soon_title">Em breve</string>
-    <string name="featured_status_coming_soon_body">Adicione à lista de desejos para ser avisado no lançamento</string>
-    <string name="featured_status_early_access_title">Acesso antecipado</string>
-    <string name="featured_status_early_access_body">Disponível agora em acesso antecipado</string>
-    <string name="featured_status_preorder_title">Reserve agora</string>
-    <string name="featured_status_preorder_body">Reserve para estar pronto no lançamento</string>
-    <string name="featured_status_out_now_title">Já disponível</string>
-    <string name="featured_status_out_now_body">Disponível agora</string>
-    <string name="tab_recommended">Recomendados</string>
-    <string name="gog_rec_empty">Adicione ou jogue alguns jogos para receber recomendações da GOG com base na sua biblioteca.</string>
     <!-- Steam achievements -->
     <string name="achievements">Conquistas</string>
     <string name="achievements_all_title">Todas as conquistas</string>
@@ -2952,12 +2282,8 @@
 
     <!-- Power Control -->
     <string name="power_control">Controle de desempenho</string>
-    <string name="power_control_info">Controla o escalonamento de frequência da CPU e as configurações do governador. Requer o serviço PServer.</string>
-    <string name="power_control_driver">Driver: %s</string>
     <string name="power_control_profiles">Perfis de desempenho</string>
     <string name="power_control_governor">Governador da CPU</string>
-    <string name="power_control_current_frequencies">Frequências atuais</string>
-    <string name="power_control_frequencies">Configurações de frequência</string>
     <string name="power_control_cpu_min_freq">Frequência mínima da CPU</string>
     <string name="power_control_cpu_max_freq">Frequência máxima da CPU</string>
     <string name="power_control_gpu_freq">Frequência da GPU</string>
@@ -2965,7 +2291,6 @@
     <string name="power_control_gpu_max_power">Potência máxima da GPU</string>
     <string name="power_control_ram_min_power">Frequência mínima da RAM</string>
     <string name="power_control_ram_max_power">Frequência máxima da RAM</string>
-    <string name="power_control_available_frequencies">Frequências disponíveis</string>
     <string name="power_control_auto_tuning">Ajuste automático</string>
     <string name="power_control_auto_tuning_desc">Desempenho mais estável, maior duração da bateria, menos calor: ajusta automaticamente a CPU e a GPU para o seu jogo. Verificado no Retroid Pocket 6.</string>
     <string name="power_control_adaptive_fps">Redução automática de FPS</string>
@@ -3003,11 +2328,6 @@
     <string name="immersive_reset_effects_status_ok">Nada está bloqueando o caminho de renderização mais rápido no momento.</string>
     <string name="immersive_reset_effects_button">Redefinir efeitos de tela</string>
     <string name="immersive_reset_effects_desc">Desativa todos os efeitos, filtros e ajustes de brilho/contraste/gama. Vale imediatamente — sem precisar reiniciar.</string>
-    <string name="immersive_onboarding_disable_passthrough">Desative o passthrough para melhor desempenho</string>
-    <string name="immersive_onboarding_quick_menu">Segure Start para abrir/fechar o menu rápido</string>
-    <string name="immersive_onboarding_pointer_toggle">Clique duas vezes em um analógico para alternar entre controle Xbox e ponteiro XR</string>
-    <string name="immersive_mode_xr_pointer">Modo ponteiro XR</string>
-    <string name="immersive_mode_xbox">Modo controle Xbox</string>
     <string name="tab_favorites">Favoritos</string>
     <string name="favorites_empty_title">Ainda não há favoritos</string>
     <string name="favorites_empty_message">Abra o menu de detalhes do jogo para adicioná-lo aos favoritos ou pressione o botão frontal esquerdo do controle enquanto o jogo estiver em foco (X no Xbox, Quadrado no PlayStation ou Y em controles com layout Nintendo).</string>
@@ -3031,7 +2351,6 @@
     <string name="nexus_plan_ambiguous_case">já existem variantes ambíguas de maiúsculas e minúsculas</string>
     <string name="nexus_plan_blocked">A aplicação automática está bloqueada até que cada arquivo instalável tenha um destino comprovado.</string>
     <string name="nexus_plan_export">Compartilhar diagnóstico</string>
-    <string name="nexus_reconfiguration_preview">Prévia da reconfiguração</string>
     <string name="nexus_reconfiguration_summary">%1$d adicionados • %2$d alterados • %3$d movidos • %4$d obsoletos</string>
     <string name="nexus_choose_package_variant">Escolha uma variante do pacote</string>
     <string name="nexus_confirm_risky_game_root_files">Revisei estes arquivos da pasta do jogo</string>
@@ -3115,16 +2434,9 @@
     <string name="immersive_windows_vr_export">Exportar diagnóstico do Windows VR</string>
     <string name="immersive_windows_vr_export_desc">Salvar o relatório resumido de eventos do runtime</string>
     <string name="xr_windows_vr_toggle">Executar como app de VR (experimental)</string>
-    <string name="xr_windows_vr_toggle_desc">Para títulos de VR nativos como Beat Saber. Requer Wine arm64ec, DXVK e D3D11. Os demais jogos mantêm a tela imersiva plana.</string>
     <string name="xr_open_composite_toggle">Compatibilidade com SteamVR (OpenVR)</string>
     <string name="xr_open_composite_toggle_desc">Roteia jogos feitos para SteamVR pelo OpenComposite. Ative se o jogo disser que o SteamVR não está em execução ou continuar plano com o modo VR ativado.</string>
     <string name="xr_render_scale">Escala de renderização de VR</string>
-    <string name="settings_hide_ai_title">Ocultar ofertas de depuração por IA</string>
-    <string name="settings_hide_ai_subtitle">Interrompe as ofertas automáticas. \"Obter ajuda de AI\" continua no menu do jogo</string>
-    <string name="settings_info_boot_ads_title">Telas de carregamento patrocinadas</string>
-    <string name="settings_info_boot_ads_subtitle">Manter isso ativado ajuda a apoiar o desenvolvimento do GameNative. Nunca deixa o início dos jogos mais lento nem afeta você de forma alguma.</string>
-    <string name="settings_info_boot_recs_title">Recomendações de jogos nas telas de carregamento</string>
-    <string name="settings_info_boot_recs_subtitle">Mostrar um jogo que você pode gostar enquanto um jogo inicia, quando não há card de patrocinador.</string>
     <string name="settings_interface_verbose_boot_title">Progresso detalhado da inicialização</string>
     <string name="settings_interface_verbose_boot_subtitle">Mostrar a etapa atual e uma barra de progresso real enquanto um contêiner inicia</string>
     <string name="boot_progress_preparing">Preparando contêiner</string>
@@ -3147,18 +2459,6 @@
     <string name="boot_progress_dxwrapper">dxwrapper %1$s</string>
     <string name="boot_progress_component">componente %1$s</string>
     <string name="boot_progress_core_driver">driver principal %1$s</string>
-    <string name="boot_rec_badge">Recomendado para você</string>
-    <string name="boot_ad_close_cd">Fechar este cartão</string>
-    <string name="boot_ad_sheet_title_sponsored">Sobre os cartões de patrocínio</string>
-    <string name="boot_ad_sheet_title_rec">Sobre as recomendações</string>
-    <string name="boot_ad_sheet_body_sponsored">Os cartões de patrocínio ajudam a financiar o trabalho em tempo integral no GameNative. Você pode mudar isso a qualquer momento nas Configurações.</string>
-    <string name="boot_ad_sheet_body_rec">As recomendações são escolhidas com base nos jogos que você joga. Você pode mudar isso a qualquer momento nas Configurações.</string>
-    <string name="boot_ad_close_one">Fechar este</string>
-    <string name="boot_ad_turn_off_sponsored">Desativar cartões de patrocínio</string>
-    <string name="boot_ad_turn_off_rec">Desativar recomendações</string>
-    <string name="boot_ad_not_now">Agora não</string>
-    <string name="boot_quiz_win_default">Correto!</string>
-    <string name="boot_quiz_lose_default">A resposta era %1$s</string>
     <string name="gyro_aiming">Mira por giroscópio</string>
     <string name="gyro_settings_title">Configurações do giroscópio</string>
     <string name="gyro_section_output">Saída e movimento</string>
@@ -3304,78 +2604,9 @@
         <item quantity="one">Com base em %1$d sessão registrada na sua família de GPU.</item>
         <item quantity="other">Com base em %1$d sessões registradas na sua família de GPU.</item>
     </plurals>
-    <string name="debug_prerun_instruction">O que fazer nesta execução: %1$s</string>
-    <plurals name="debug_prerun_min_minutes">
-        <item quantity="one">Mantenha o jogo aberto por pelo menos %1$d minuto antes de sair.</item>
-        <item quantity="other">Mantenha o jogo aberto por pelo menos %1$d minutos antes de sair.</item>
-    </plurals>
-    <string name="support_suggestion_title">Configurações sugeridas</string>
-    <string name="support_suggestion_not_applicable">Esta versão do app não consegue aplicar essas mudanças. Você pode alterá-las manualmente nas configurações do jogo.</string>
-    <string name="support_suggestion_no_game">Instale o jogo neste dispositivo para aplicar essas mudanças.</string>
-    <string name="support_suggestion_change">%1$s: %2$s → %3$s</string>
-    <string name="support_suggestion_changed_since">Seu valor atual é %1$s. O relatório tinha %2$s.</string>
-    <string name="support_suggestion_run_record">A próxima execução também vai registrar: %1$s</string>
-    <string name="support_suggestion_run_channels">canais de log do Wine %1$s</string>
-    <string name="support_suggestion_run_env">valores de depuração %1$s</string>
-    <string name="support_suggestion_run_wrapper_diag">diagnóstico do wrapper gráfico</string>
-    <string name="support_suggestion_apply_and_run">Aplicar e executar</string>
-    <string name="support_suggestion_apply_only">Só aplicar</string>
-    <string name="support_suggestion_restore">Restaurar configurações anteriores</string>
-    <string name="support_suggestion_confirm_title">Alterar essas configurações?</string>
-    <string name="support_suggestion_confirm_message">O app salva seus valores atuais primeiro. Você pode restaurá-los neste cartão.</string>
-    <string name="support_suggestion_confirm_run">Depois da mudança, o app inicia uma execução de depuração do jogo.</string>
-    <string name="support_suggestion_confirm_warning">Isso muda a versão do Wine ou o driver gráfico. Se o jogo piorar, restaure as configurações anteriores.</string>
-    <string name="support_suggestion_confirm">Aplicar</string>
-    <string name="support_suggestion_restore_confirm_title">Restaurar as configurações anteriores?</string>
-    <string name="support_suggestion_restore_confirm_message">O app volta os valores que essas mudanças substituíram.</string>
-    <string name="support_suggestion_restore_confirm">Restaurar</string>
-    <string name="support_suggestion_installing">Instalando %1$s</string>
-    <string name="support_suggestion_applied">As configurações foram alteradas.</string>
-    <string name="support_suggestion_restored">As configurações anteriores foram restauradas.</string>
-    <string name="support_suggestion_failed">Não foi possível alterar as configurações. %1$s</string>
-    <string name="support_suggestion_missing">Estes itens não estão disponíveis neste dispositivo: %1$s</string>
-    <string name="support_progress_next">O seu é o próximo.</string>
-    <string name="support_progress_eta_soon">Resposta esperada em breve.</string>
-    <string name="support_progress_analysing">A IA está lendo seus logs</string>
-    <string name="support_progress_analysing_elapsed">A IA está lendo seus logs (%1$d min)</string>
-    <string name="support_progress_building">A IA está compilando uma correção personalizada para o seu dispositivo. Isso pode levar 10 minutos ou mais.</string>
-    <string name="support_progress_building_elapsed">A IA está compilando uma correção personalizada para o seu dispositivo (%1$d min). Isso pode levar 10 minutos ou mais.</string>
-    <string name="support_progress_failed">A análise não terminou. Envie seu relatório novamente para tentar outra vez.</string>
-    <string name="support_progress_retry">Tentar novamente</string>
-    <string name="support_stage_queued">Na fila</string>
-    <string name="support_stage_queued_eta">Na fila · cerca de %1$d min</string>
-    <string name="support_stage_analysing">Analisando</string>
-    <string name="support_stage_analysing_elapsed">Analisando · %1$d min</string>
-    <string name="support_stage_building">Compilando uma correção</string>
-    <string name="support_stage_failed">A análise falhou</string>
-    <plurals name="support_progress_ahead">
-        <item quantity="one">Há %1$d relatório antes do seu.</item>
-        <item quantity="other">Há %1$d relatórios antes do seu.</item>
-    </plurals>
-    <plurals name="support_progress_eta_minutes">
-        <item quantity="one">Resposta esperada em cerca de %1$d minuto.</item>
-        <item quantity="other">Resposta esperada em cerca de %1$d minutos.</item>
-    </plurals>
-    <string name="support_reply_ready">Sua resposta da Ajuda de AI está pronta</string>
-    <string name="support_reply_open">Abrir</string>
-    <string name="support_wait_channel_name">Status da resposta da Ajuda de AI</string>
-    <string name="support_wait_channel_description">Aparece enquanto o DualDeck aguarda uma resposta ao seu relatório.</string>
-    <string name="support_replies_channel_name">Respostas da Ajuda de AI</string>
-    <string name="support_replies_channel_description">Avisa quando a resposta ao seu relatório estiver pronta.</string>
-    <string name="support_wait_title">Aguardando a resposta da Ajuda de AI</string>
-    <string name="support_wait_text">Seu relatório foi enviado. Avisaremos quando a resposta estiver pronta.</string>
-    <string name="support_wait_stop">Parar</string>
     <string name="save_upload_waiting">Aguardando conexão para enviar seu save</string>
     <string name="save_upload_uploading">Enviando seu save</string>
     <string name="save_upload_cancel">Cancelar envio</string>
-    <string name="support_reply_ready_tap">Toque para ler.</string>
-    <string name="support_notify_me">Avise-me quando a resposta chegar</string>
-    <string name="support_files_listing">Lista da pasta: %1$s</string>
-    <string name="support_files_listing_missing">Pasta não encontrada: %1$s</string>
-    <string name="support_files_send_listing">Enviar lista</string>
-    <string name="support_files_listing_sending">Enviando a lista de %1$s</string>
-    <string name="support_files_listing_sent">Lista enviada (%1$d itens)</string>
-    <string name="support_files_listing_failed">Não foi possível enviar a lista de %1$s. %2$s</string>
 
     <!-- HTML5 runtime strings -->
     <string name="steam_imagefs_open_container_title">Configurar o Wine para este contêiner</string>
@@ -3427,8 +2658,6 @@
     <string name="save_sync_unsupported_game">Este jogo não oferece suporte ao Steam Cloud</string>
     <string name="html5_opfs_unsupported_falling_back_to_wine">este jogo precisa do Chromium 109+ para saves HTML5 — iniciando via Wine</string>
     <string name="html5_angle_override_suggested">Este jogo precisa da substituição ANGLE do Android para renderizar. Via adb: settings put global angle_gl_driver_all_angle 1, depois reinicie o DualDeck</string>
-    <string name="html5_diagnostic_log_full">Log de diagnóstico rotacionado — rastreamento antigo arquivado.</string>
-    <string name="html5_diagnostic_write_error">Falha ao gravar o log de diagnóstico.</string>
     <string name="html5_electron_missing_product_name">Perfil HTML5: título Electron sem productName/name em package.json</string>
     <string name="neuralscale_upscaler">Upscaler no jogo</string>
     <string name="graphics_section_driver">Driver</string>
