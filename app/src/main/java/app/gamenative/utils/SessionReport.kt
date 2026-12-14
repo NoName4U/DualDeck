@@ -21,7 +21,6 @@ import app.gamenative.powercontrol.metrics.ThermalHeadroom
 import com.winlator.container.Container
 import java.io.File
 import org.json.JSONObject
-import com.posthog.PostHog
 import com.winlator.core.DXVKHelper
 import com.winlator.core.GPUHelper
 import com.winlator.core.GPUInformation
@@ -33,29 +32,8 @@ import timber.log.Timber
 
 object DeviceInfo {
 
-    fun registerSuperProperties(context: Context) {
-        try {
-            registerAll(deviceProperties(context))
-        } catch (e: Exception) {
-            Timber.w(e, "DeviceInfo: device properties failed")
-        }
-    }
 
-    fun registerGpuSuperProperties(context: Context) {
-        try {
-            registerAll(gpuProperties(context))
-        } catch (e: Exception) {
-            Timber.w(e, "DeviceInfo: gpu properties failed")
-        }
-    }
 
-    fun registerPowerSuperProperties() {
-        try {
-            registerAll(PowerTelemetry.capabilityProperties())
-        } catch (e: Exception) {
-            Timber.w(e, "DeviceInfo: power properties failed")
-        }
-    }
 
     /** The device a run was recorded on, for a reader that has only the exported file. */
     fun exportProperties(context: Context): Map<String, Any> = buildMap {
@@ -71,9 +49,6 @@ object DeviceInfo {
         "soc_model", "soc_manufacturer", "cpu_cores", "ram_total_mb", "screen_width_px", "screen_height_px", "screen_refresh_hz",
     )
 
-    private fun registerAll(props: Map<String, Any>) {
-        props.forEach { (key, value) -> PostHog.register(key, value) }
-    }
 
     private fun systemProperty(name: String): String? = runCatching {
         val cls = Class.forName("android.os.SystemProperties")

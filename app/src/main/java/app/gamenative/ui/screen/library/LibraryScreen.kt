@@ -129,7 +129,6 @@ import app.gamenative.ui.screen.library.components.LibraryCarouselPane
 import app.gamenative.ui.screen.library.components.LibraryDetailPane
 import app.gamenative.ui.screen.library.components.LibraryListPane
 import app.gamenative.ui.screen.library.components.LibraryFavoritesEmptyState
-import app.gamenative.ui.screen.library.components.RecommendationDisclosureDialog
 import app.gamenative.ui.screen.library.components.LibraryOptionsPanel
 import app.gamenative.ui.screen.library.components.LibrarySearchBar
 import app.gamenative.ui.screen.library.components.LibrarySourceNotLoggedInSplash
@@ -153,7 +152,6 @@ import app.gamenative.service.gog.GOGService
 import app.gamenative.utils.CustomGameScanner
 import app.gamenative.utils.PlatformOAuthHandlers
 import app.gamenative.utils.SteamUtils
-import com.posthog.PostHog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -390,17 +388,8 @@ private fun LibraryScreenContent(
     }
     // The Shelf keeps a sort of its own, recently played until one is picked there.
     val shelfShown = currentPaneType == PaneType.ROW
-    var recDisclosureShown by remember { mutableStateOf(PrefManager.recDisclosureShown) }
-    var showRecTeaserDialog by remember { mutableStateOf(false) }
-    val onRecTeaserTapped = {
-        if (PrefManager.usageAnalyticsEnabled) PostHog.capture(event = "rec_teaser_tapped")
-        showRecTeaserDialog = true
-    }
     val recTeaserVisible = state.appInfoList.firstOrNull()?.isRecTeaser == true
     LaunchedEffect(recTeaserVisible) {
-        if (recTeaserVisible && PrefManager.usageAnalyticsEnabled) {
-            PostHog.capture(event = "rec_teaser_shown")
-        }
     }
 
     // Initialize layout if undecided
@@ -434,7 +423,6 @@ private fun LibraryScreenContent(
         shelfShownBefore = shelfShown
     }
 
-    var recommendationItemCount by remember { mutableIntStateOf(0) }
 
     var isSystemMenuOpen by remember { mutableStateOf(false) }
     // Track previous overlay states to detect when they close
@@ -513,11 +501,7 @@ private fun LibraryScreenContent(
     var lastBootstrapAtMs by remember { mutableLongStateOf(0L) }
 
     fun getContentLastIndex(): Int {
-        return if (state.currentTab == LibraryTab.RECOMMENDED) {
-            (recommendationItemCount - 1).coerceAtLeast(0)
-        } else {
-            state.appInfoList.lastIndex.coerceAtLeast(0)
-        }
+        return state.appInfoList.lastIndex.coerceAtLeast(0)
     }
 
     fun firstVisibleContentIndex(): Int {
@@ -532,7 +516,7 @@ private fun LibraryScreenContent(
     }
 
     fun shelfLeadsWithRec(): Boolean =
-        shelfShown && state.currentTab != LibraryTab.RECOMMENDED &&
+        shelfShown &&
             shelfLeadsWithRecommendation(state.appInfoList.size) { state.appInfoList[it].isRecommended }
 
     fun currentCarouselFocusTargetIndex(): Int {
@@ -555,7 +539,7 @@ private fun LibraryScreenContent(
     // The grid keeps the card focused last while it is in view, so a request lands on it at once.
     fun preferredContentFocusIndex(): Int = when {
         currentPaneType.isCarouselPane -> carouselFocusTargetListIndex
-        state.currentTab != LibraryTab.RECOMMENDED && isGridCardInView(gridFocusTargetListIndex) -> gridFocusTargetListIndex
+        isGridCardInView(gridFocusTargetListIndex) -> gridFocusTargetListIndex
         else -> firstVisibleContentIndex()
     }
 
@@ -564,7 +548,6 @@ private fun LibraryScreenContent(
     // The card focused last while its game is still in the list, else the preferred one. Recommended tab cards
     // are not in the app list, so that tab keeps the preferred one.
     fun restoreContentFocusIndex(): Int {
-        if (state.currentTab == LibraryTab.RECOMMENDED) return preferredContentFocusIndex()
         val savedIndex = if (currentPaneType.isCarouselPane) carouselFocusTargetListIndex else gridFocusTargetListIndex
         val appId = lastFocusedAppId ?: return preferredContentFocusIndex()
         val index = if (state.appInfoList.getOrNull(savedIndex)?.appId == appId) {
@@ -596,7 +579,7 @@ private fun LibraryScreenContent(
     }
 
     // Moved all state.appInfoList.isNotEmpty() checking to this function
-    fun isListFocusable(): Boolean = state.appInfoList.isNotEmpty() || state.currentTab == LibraryTab.RECOMMENDED
+    fun isListFocusable(): Boolean = state.appInfoList.isNotEmpty()
 
     fun requestGridFocusOrDefer() {
         if (!isListFocusable()) return
@@ -679,7 +662,6 @@ private fun LibraryScreenContent(
     }
 
     fun focusedLibraryItem(): LibraryItem? {
-        if (state.currentTab == LibraryTab.RECOMMENDED) return null
         val focusedIndex = if (currentPaneType.isCarouselPane) {
             currentCarouselFocusTargetIndex()
         } else {
@@ -860,7 +842,6 @@ private fun LibraryScreenContent(
                 // a card scrolled out of view has no requester attached; touch input keeps its scroll position
                 val targetIndex = gridFocusTargetListIndex
                 if (inputModeManager.inputMode == InputMode.Keyboard &&
-                    state.currentTab != LibraryTab.RECOMMENDED &&
                     targetIndex in state.appInfoList.indices &&
                     listState.layoutInfo.visibleItemsInfo.none { it.index == targetIndex }
                 ) {
@@ -1310,54 +1291,12 @@ private fun LibraryScreenContent(
             val barBlur = LocalBarBlur.current
             // Use Box to allow content to scroll behind the tab bar
             Box(modifier = Modifier.fillMaxSize()) {
-                if (showRecTeaserDialog) {
-                    RecommendationDisclosureDialog(
-                        onContinue = {
-                            PrefManager.recDisclosureShown = true
-                            recDisclosureShown = true
-                            showRecTeaserDialog = false
-                            PluviaApp.events.emit(AndroidEvent.RecommendationToggleChanged)
-                        },
-                        onDismiss = {
-                            PrefManager.recTeaserDismissedDay = System.currentTimeMillis() / (24L * 60 * 60 * 1000)
-                            showRecTeaserDialog = false
-                        },
-                        source = "hero",
-                    )
-                }
                 if (dualHome && state.isSearching) {
                     DualSearchTop(query = state.searchQuery, onQuery = onSearchQuery, modifier = Modifier.fillMaxSize())
                 } else if (dualHome) {
                     DualScreenHero(Modifier.fillMaxSize())
                 } else {
                 // When on Steam/GOG/Epic/Amazon tab and not logged in, or LOCAL tab with no custom games, show splash
-                if (state.currentTab == LibraryTab.RECOMMENDED) {
-                    if (recDisclosureShown) {
-                        RecommendedTabPane(
-                            currentPaneType = currentPaneType,
-                            onNavigate = { item ->
-                                selectedAppId = item.appId
-                                selectedLibraryItem = item
-                            },
-                            modifier = Modifier.fillMaxSize().barBlurSource(barBlur, zIndex = 1f),
-                            firstCarouselItemFocusRequester = carouselFocusRequester,
-                            firstGridItemFocusRequester = gridFirstItemFocusRequester,
-                            focusTargetListIndex = if (currentPaneType.isCarouselPane) currentCarouselFocusTargetIndex() else gridFocusTargetListIndex,
-                            onFocusedIndexChanged = { carouselFocusTargetListIndex = it },
-                            onItemCountChanged = { recommendationItemCount = it },
-                        )
-                    } else {
-                        Box(modifier = Modifier.fillMaxSize())
-                        RecommendationDisclosureDialog(
-                            onContinue = {
-                                PrefManager.recDisclosureShown = true
-                                recDisclosureShown = true
-                                PluviaApp.events.emit(AndroidEvent.RecommendationToggleChanged)
-                            },
-                            onDismiss = { onTabChanged(LibraryTab.ALL) },
-                        )
-                    }
-                } else {
                 val storeHelperFailures by StoreGames.helperFailures.collectAsStateWithLifecycle()
                 val showEmptyStateSplash = when (state.currentTab) {
                     LibraryTab.STEAM -> !SteamUtils.hasStoredCredentials() && !state.isLoading
@@ -1419,16 +1358,10 @@ private fun LibraryScreenContent(
                             onPageChange = onPageChange,
                             onNavigate = { appId ->
                                 val item = state.appInfoList.find { it.appId == appId }
-                                if (item?.isRecTeaser == true) {
-                                    if (!item.isRecLoading && !recDisclosureShown) {
-                                        onRecTeaserTapped()
-                                    }
-                                } else {
-                                    // a tap opens a game without focusing its card
-                                    lastFocusedAppId = appId
-                                    selectedAppId = appId
-                                    selectedLibraryItem = item
-                                }
+                                // a tap opens a game without focusing its card
+                                lastFocusedAppId = appId
+                                selectedAppId = appId
+                                selectedLibraryItem = item
                             },
                             onRefresh = onRefresh,
                             modifier = Modifier.fillMaxSize().barBlurSource(barBlur, zIndex = 1f),
@@ -1451,15 +1384,9 @@ private fun LibraryScreenContent(
                             onPageChange = onPageChange,
                             onNavigate = { appId ->
                                 val item = state.appInfoList.find { it.appId == appId }
-                                if (item?.isRecTeaser == true) {
-                                    if (!item.isRecLoading && !recDisclosureShown) {
-                                        onRecTeaserTapped()
-                                    }
-                                } else {
-                                    lastFocusedAppId = appId
-                                    selectedAppId = appId
-                                    selectedLibraryItem = item
-                                }
+                                lastFocusedAppId = appId
+                                selectedAppId = appId
+                                selectedLibraryItem = item
                             },
                             onRefresh = onRefresh,
                             modifier = Modifier.fillMaxSize().barBlurSource(barBlur, zIndex = 1f),
@@ -1469,7 +1396,6 @@ private fun LibraryScreenContent(
                             },
                         )
                     }
-                }
                 }
                 }
 

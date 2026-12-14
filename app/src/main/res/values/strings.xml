@@ -3810,4 +3810,11 @@
         <item quantity="one">%d found</item>
         <item quantity="other">%d found</item>
     </plurals>
+    <string name="dualdeck_update_title">DualDeck updates</string>
+    <string name="dualdeck_update_build">Build %1$d</string>
+    <string name="dualdeck_update_local_build">Local build</string>
+    <string name="dualdeck_update_tap">Tap to check for an update</string>
+    <string name="dualdeck_update_checking">Checking…</string>
+    <string name="dualdeck_update_none">You have the newest build (%1$s).</string>
+    <string name="dualdeck_update_failed_check">Couldn\'t check for updates. Check your connection and try again.</string>
 </resources>

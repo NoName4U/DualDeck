@@ -16,7 +16,6 @@ import app.gamenative.db.dao.GOGGameDao
 import app.gamenative.events.AndroidEvent
 import app.gamenative.utils.LaunchSkip
 import app.gamenative.utils.Net
-import com.posthog.PostHog
 import com.winlator.container.Container
 import com.winlator.container.ContainerManager
 import com.winlator.core.FileUtils
@@ -818,24 +817,6 @@ object FossilizeManager {
             ReplayedPipelines.fold(replayedDir, driver)
             ReplayedPipelines.mark(replayedDir, driver, pipelines)
         }
-        if (PrefManager.usageAnalyticsEnabled) {
-            runCatching {
-                PostHog.capture(
-                    event = "shader_cache_replayed",
-                    properties = keyProperties(key) + mapOf(
-                        "pool_version" to databases.joinToString(",") { it.id },
-                        "driver" to driver,
-                        "new_pipelines" to newPipelines,
-                        "entries" to databases.sumOf { it.entries },
-                        "seconds" to seconds,
-                        "exit_code" to outcome.exitCode,
-                        "timed_out" to outcome.timedOut,
-                        "completed" to outcome.completed,
-                        "total" to outcome.total,
-                    ),
-                )
-            }
-        }
     }
 
     private fun runReplay(
@@ -1019,14 +1000,6 @@ object FossilizeManager {
         enforceRetentionCap(root)
         for ((key, totals) in uploaded) {
             Timber.tag(TAG).i("Uploaded %d shader databases (%d bytes) for %s", totals.first, totals.second, key)
-            if (PrefManager.usageAnalyticsEnabled) {
-                runCatching {
-                    PostHog.capture(
-                        event = "shader_cache_uploaded",
-                        properties = keyProperties(key) + mapOf("files" to totals.first, "bytes" to totals.second),
-                    )
-                }
-            }
         }
         return complete
     }

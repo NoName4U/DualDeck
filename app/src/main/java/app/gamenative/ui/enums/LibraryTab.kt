@@ -20,16 +20,6 @@ enum class LibraryTab(
     /** The [app.gamenative.service.store.StoreAdapter] store this tab lists, if it is a store tab. */
     val store: GameSource? = null,
 ) {
-    RECOMMENDED(
-        labelResId = R.string.tab_recommended,
-        showCustom = false,
-        showSteam = false,
-        showGoG = false,
-        showEpic = false,
-        showAmazon = false,
-        installedOnly = false,
-        icon = Icons.Outlined.Explore,
-    ),
     ALL(
         labelResId = R.string.tab_all,
         showCustom = true,
@@ -120,7 +110,7 @@ enum class LibraryTab(
     fun includesStore(source: GameSource): Boolean = this == ALL || this == FAVORITES || store == source
 
     companion object {
-        val configurableEntries = listOf(RECOMMENDED, STEAM, GOG, EPIC, AMAZON, EA, UBISOFT)
+        val configurableEntries = listOf(STEAM, GOG, EPIC, AMAZON, EA, UBISOFT)
 
         /**
          * Tabs shown in the UI. Custom (LOCAL) games work on all flavors: legacy maps folders

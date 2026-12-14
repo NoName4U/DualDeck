@@ -42,7 +42,6 @@ interface AndroidEvent<T> : Event<T> {
     /** Opens a Steam app's library page and its install dialog when it can be installed. */
     data class OpenLibraryApp(val steamAppId: Int) : AndroidEvent<Unit>
     data class CustomGameImagesFetched(val appId: String) : AndroidEvent<Unit>
-    data object RecommendationToggleChanged : AndroidEvent<Unit>
     data object AllowedAppsLoaded : AndroidEvent<Unit>
     data class HiddenGamesSettingChanged(val showHiddenGamesByDefault: Boolean) : AndroidEvent<Unit>
     data class LibraryTabsChanged(val visibleTabs: List<LibraryTab>) : AndroidEvent<Unit>

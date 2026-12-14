@@ -38,14 +38,26 @@ jobs:
           # By default only master saves the build cache; save it from every
           # branch so later test builds reuse earlier work.
           cache-read-only: false
+      - name: Pick the release channel
+        run: echo "CHANNEL=test-${{ github.ref_name == 'master' && 'latest' || 'branch' }}" >> "$GITHUB_ENV"
       - name: Build modern debug APK
-        run: ./gradlew :app:assembleModernDebug --no-configuration-cache
-      - name: Name the APK
-        run: mv app/build/outputs/apk/modern/debug/app-modern-debug.apk dualdeck-test.apk
+        run: >
+          ./gradlew :app:assembleModernDebug --no-configuration-cache
+          -PdualdeckBuild=${{ github.run_number }} -PdualdeckChannel=$CHANNEL
+      - name: Name the APK and describe the build
+        run: |
+          mv app/build/outputs/apk/modern/debug/app-modern-debug.apk dualdeck-test.apk
+          jq -n \
+            --argjson build ${{ github.run_number }} \
+            --arg commit "${{ github.sha }}" \
+            --arg notes "$(git log -1 --format=%s)" \
+            '{build: $build, versionCode: (1000 + $build), versionName: "build \($build)", commit: $commit, notes: $notes}' \
+            > dualdeck-version.json
+          cat dualdeck-version.json
       - name: Post to Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: test-${{ github.ref_name == 'master' && 'latest' || 'branch' }}
+          tag_name: ${{ env.CHANNEL }}
           name: ${{ github.ref_name == 'master' && 'Latest test build' || 'Latest branch test build' }}
           target_commitish: ${{ github.sha }}
           prerelease: true
@@ -54,5 +66,7 @@ jobs:
             Automatic test build of `${{ github.ref_name }}` at commit ${{ github.sha }}.
             Modern debug build: Android 10+, 64-bit ARM. Download the .apk below and
             open it on the device, or drag it onto the emulator window.
-          files: dualdeck-test.apk
+          files: |
+            dualdeck-test.apk
+            dualdeck-version.json
           overwrite_files: true

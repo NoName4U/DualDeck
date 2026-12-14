@@ -155,7 +155,6 @@ fun SettingsGroupInterface(
 
     // Controller/gamepad hints visibility
     var showGamepadHints by rememberSaveable { mutableStateOf(PrefManager.showGamepadHints) }
-    var showRecommendations by rememberSaveable { mutableStateOf(PrefManager.showRecommendations) }
     var libraryTabs by remember { mutableStateOf(PrefManager.libraryTabs) }
 
     // Achievements
@@ -429,26 +428,6 @@ fun SettingsGroupInterface(
             },
         )
 
-        SettingsSwitch(
-            colors = settingsTileColorsAlt(),
-            title = { Text(text = stringResource(R.string.settings_interface_show_recommendations_title)) },
-            subtitle = { Text(text = stringResource(R.string.settings_interface_show_recommendations_subtitle)) },
-            state = showRecommendations,
-            onCheckedChange = { enabled ->
-                showRecommendations = enabled
-                PrefManager.showRecommendations = enabled
-                PluviaApp.events.emit(AndroidEvent.RecommendationToggleChanged)
-                if (PrefManager.usageAnalyticsEnabled) {
-                    com.posthog.PostHog.capture(
-                        event = "\$set",
-                        properties = mapOf("\$set" to mapOf("recommendation_enabled" to enabled)),
-                    )
-                    if (!enabled) {
-                        com.posthog.PostHog.capture("recommendation_disabled")
-                    }
-                }
-            },
-        )
 
         var showHiddenGamesByDefault by rememberSaveable { mutableStateOf(PrefManager.showHiddenGamesByDefault) }
         SettingsSwitch(
@@ -463,29 +442,7 @@ fun SettingsGroupInterface(
             },
         )
 
-        var bootScreenAds by rememberSaveable { mutableStateOf(PrefManager.bootScreenAdsEnabled) }
-        SettingsSwitch(
-            colors = settingsTileColorsAlt(),
-            title = { Text(text = stringResource(R.string.settings_info_boot_ads_title)) },
-            subtitle = { Text(text = stringResource(R.string.settings_info_boot_ads_subtitle)) },
-            state = bootScreenAds,
-            onCheckedChange = {
-                bootScreenAds = it
-                PrefManager.bootScreenAdsEnabled = it
-            },
-        )
 
-        var bootScreenRecs by rememberSaveable { mutableStateOf(PrefManager.bootScreenRecommendationsEnabled) }
-        SettingsSwitch(
-            colors = settingsTileColorsAlt(),
-            title = { Text(text = stringResource(R.string.settings_info_boot_recs_title)) },
-            subtitle = { Text(text = stringResource(R.string.settings_info_boot_recs_subtitle)) },
-            state = bootScreenRecs,
-            onCheckedChange = {
-                bootScreenRecs = it
-                PrefManager.bootScreenRecommendationsEnabled = it
-            },
-        )
 
         var verboseBootProgress by rememberSaveable { mutableStateOf(PrefManager.verboseBootProgress) }
         SettingsSwitch(

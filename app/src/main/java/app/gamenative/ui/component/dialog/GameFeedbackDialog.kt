@@ -39,7 +39,6 @@ fun GameFeedbackDialog(
     onStateChange: (GameFeedbackDialogState) -> Unit,
     onSubmit: (GameFeedbackDialogState) -> Unit,
     onDismiss: () -> Unit,
-    onDiscordSupport: () -> Unit,
 ) {
     if (state.visible) {
         Dialog(
@@ -150,13 +149,6 @@ fun GameFeedbackDialog(
                             maxLines = 5,
                         )
 
-                        // Discord support link
-                        RingTextButton(
-                            onClick = onDiscordSupport,
-                            modifier = Modifier.padding(bottom = 16.dp)
-                        ) {
-                            Text(stringResource(R.string.get_support_on_discord))
-                        }
                     }
 
                     // Dialog action buttons

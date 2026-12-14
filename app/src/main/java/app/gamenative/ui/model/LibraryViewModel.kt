@@ -26,8 +26,6 @@ import app.gamenative.data.GameCompatibilityStatus
 import app.gamenative.data.GameSource
 import app.gamenative.data.HiddenGameFilter
 import app.gamenative.data.LibraryItem
-import app.gamenative.data.gog.GogRecommendationsRepository
-import app.gamenative.data.gog.GogSeedCollector
 import app.gamenative.service.gog.GOGAuthManager
 import app.gamenative.data.LibraryPlayHistory
 import app.gamenative.data.SteamApp
@@ -62,8 +60,6 @@ import app.gamenative.ui.enums.SortOption
 import app.gamenative.ui.util.SnackbarManager
 import app.gamenative.utils.CustomGameImporter
 import app.gamenative.utils.CustomGameScanner
-import app.gamenative.data.RecommendationRepository
-import app.gamenative.data.RecommendedGame
 import app.gamenative.utils.DeviceGameStatsCache
 import app.gamenative.utils.GpuGameStatsCache
 import app.gamenative.utils.GameCompatibilityCache
@@ -140,16 +136,6 @@ class LibraryViewModel @Inject constructor(
         onFilterApps(paginationCurrentPage)
     }
 
-    private val onRecommendationToggleChanged: (AndroidEvent.RecommendationToggleChanged) -> Unit = {
-        // Consent granted from the frosted teaser: show a loading spinner on the card
-        // until the refresh below swaps in the personalized pick.
-        if (cachedRecTeaser && PrefManager.recDisclosureShown) {
-            cachedRecLoading = true
-            onFilterApps(paginationCurrentPage)
-        }
-        refreshRecommendationHero()
-    }
-
     private val onHiddenGamesSettingChanged: (AndroidEvent.HiddenGamesSettingChanged) -> Unit = { event ->
         // Use the value from the event rather than re-reading PrefManager: its DataStore write is
         // asynchronous, so reading it here can race and re-filter with the old value.
@@ -188,17 +174,6 @@ class LibraryViewModel @Inject constructor(
 
     // Track if this is the first load to apply minimum load time
     private var isFirstLoad = true
-
-    // Cached recommendation (fetched once at startup)
-    @Volatile private var cachedRecommendation: RecommendedGame? = null
-    @Volatile private var cachedFeatured: app.gamenative.data.FeaturedItem? = null
-    @Volatile private var cachedRecTeaser: Boolean = false
-    @Volatile private var cachedRecLoading: Boolean = false
-
-    // True once this session's hero fetch resolved; until then the slot as last shown stands in.
-    @Volatile private var heroResolved: Boolean = false
-    @Volatile private var lastHeroSlot: app.gamenative.data.LibraryHeroSlot? = null
-    @Volatile private var lastHeroSlotRead: Boolean = false
 
     // The first list waits for every local source's first read (or a short timeout) so it is
     // published whole instead of growing and reordering source by source.
@@ -442,12 +417,9 @@ class LibraryViewModel @Inject constructor(
         PluviaApp.events.on<AndroidEvent.LibraryInstallStatusChanged, Unit>(onInstallStatusChanged)
         PluviaApp.events.on<AndroidEvent.PreferredCopyChanged, Unit>(onPreferredCopyChanged)
         PluviaApp.events.on<AndroidEvent.CustomGameImagesFetched, Unit>(onCustomGameImagesFetched)
-        PluviaApp.events.on<AndroidEvent.RecommendationToggleChanged, Unit>(onRecommendationToggleChanged)
         PluviaApp.events.on<AndroidEvent.HiddenGamesSettingChanged, Unit>(onHiddenGamesSettingChanged)
         PluviaApp.events.on<AndroidEvent.LibraryTabsChanged, Unit>(onLibraryTabsChanged)
         PluviaApp.events.on<AndroidEvent.AllowedAppsLoaded, Unit>(onAllowedAppsLoaded)
-
-        refreshRecommendationHero()
     }
 
     private fun buildCuratedCollections(raw: Map<String, Set<Int>>): List<SteamCollection> {
@@ -461,59 +433,11 @@ class LibraryViewModel @Inject constructor(
         }
     }
 
-    private fun isTeaserDayNow(hasFeatured: Boolean, daySeed: Long): Boolean = LibraryLoadPolicy.isTeaserDay(
-        hasFeatured = hasFeatured,
-        showRecommendations = PrefManager.showRecommendations,
-        disclosureShown = PrefManager.recDisclosureShown,
-        dismissedDay = PrefManager.recTeaserDismissedDay,
-        daySeed = daySeed,
-    )
-
-    private fun refreshRecommendationHero() {
-        viewModelScope.launch(Dispatchers.IO) {
-            val hero = RecommendationRepository.getHero(context)
-            val daySeed = System.currentTimeMillis() / (24L * 60 * 60 * 1000)
-            cachedFeatured = hero.featured
-            val personalized = PrefManager.showRecommendations && PrefManager.recDisclosureShown
-            val recommendation = when {
-                personalized -> runCatching {
-                    val owned = GogSeedCollector.collect(
-                        context,
-                        libraryPlayHistoryDao,
-                        gogGameDao,
-                        epicGameDao,
-                        amazonGameDao,
-                    )
-                    val userId = GOGAuthManager.getStoredCredentials(context).getOrNull()?.userId
-                    RecommendationRepository.setRecommendationPool(
-                        GogRecommendationsRepository.getRecommendations(context, owned, userId, daySeed),
-                    )
-                    GogRecommendationsRepository.getDailyHero(context, owned, userId, daySeed)
-                }.getOrNull() ?: hero.recommendation
-                else -> hero.recommendation
-            }
-            if (!personalized) RecommendationRepository.setRecommendationPool(emptyList())
-            RecommendationRepository.setCurrentHeroRecommendation(recommendation)
-            // A live featured takes the slot (still gated by the showRecommendations
-            // toggle at display time), regardless of GOG consent.
-            cachedRecommendation = if (hero.featured != null) null else recommendation
-            // Frosted teaser: pre-consent only, never over a featured slot. Shows every day
-            // until the first "Not now", then one day in three. A frosted day stays frosted
-            // all day, dismissed or not.
-            cachedRecTeaser = isTeaserDayNow(hasFeatured = hero.featured != null, daySeed = daySeed)
-            cachedRecLoading = false
-            heroResolved = true
-            RecommendationRepository.saveLastHeroSlot(context, hero.featured, cachedRecommendation)
-            onFilterApps(paginationCurrentPage)
-        }
-    }
-
     override fun onCleared() {
         searchDebounceJob?.cancel()
         PluviaApp.events.off<AndroidEvent.LibraryInstallStatusChanged, Unit>(onInstallStatusChanged)
         PluviaApp.events.off<AndroidEvent.PreferredCopyChanged, Unit>(onPreferredCopyChanged)
         PluviaApp.events.off<AndroidEvent.CustomGameImagesFetched, Unit>(onCustomGameImagesFetched)
-        PluviaApp.events.off<AndroidEvent.RecommendationToggleChanged, Unit>(onRecommendationToggleChanged)
         PluviaApp.events.off<AndroidEvent.HiddenGamesSettingChanged, Unit>(onHiddenGamesSettingChanged)
         PluviaApp.events.off<AndroidEvent.LibraryTabsChanged, Unit>(onLibraryTabsChanged)
         PluviaApp.events.off<AndroidEvent.AllowedAppsLoaded, Unit>(onAllowedAppsLoaded)
@@ -909,11 +833,6 @@ class LibraryViewModel @Inject constructor(
             // Loading (skeletons) only while nothing is shown; a refresh keeps the current list
             // on screen and replaces it in place when this pass publishes.
             _state.update { it.copy(isLoading = LibraryLoadPolicy.showLoading(it.appInfoList.size)) }
-            if (!lastHeroSlotRead) {
-                lastHeroSlot = RecommendationRepository.loadLastHeroSlot(context)
-                lastHeroSlotRead = true
-            }
-
             val currentState = _state.value
             val currentFilter = AppFilter.getAppType(currentState.appInfoSortType)
 
@@ -1441,67 +1360,6 @@ class LibraryViewModel @Inject constructor(
             // Calculate how many items to show: (pagesLoaded * pageSize)
             val endIndex = min((clampedPage + 1) * pageSize, totalFound)
             var pagedList = combined.take(endIndex)
-
-            // Prepend the hero (featured > recommendation) as first item on ALL tab when
-            // enabled and not searching. Until this session's fetch resolves, the slot as last
-            // shown stands in, so the card comes with the first list and is replaced in place
-            // (same "HERO_SLOT" key, same position) rather than inserted later.
-            val resolved = heroResolved
-            val storedSlot = lastHeroSlot
-            val (featured, rec) = LibraryLoadPolicy.heroSlot(
-                freshResolved = resolved,
-                freshFeatured = cachedFeatured,
-                freshRecommendation = cachedRecommendation,
-                cachedFeatured = storedSlot?.featured,
-                cachedRecommendation = storedSlot?.recommendation,
-            )
-            val recTeaser = if (resolved) {
-                cachedRecTeaser
-            } else {
-                isTeaserDayNow(hasFeatured = false, daySeed = System.currentTimeMillis() / (24L * 60 * 60 * 1000))
-            }
-            if (PrefManager.showRecommendations
-                && currentTab == LibraryTab.ALL
-                && currentState.searchQuery.isEmpty()
-            ) {
-                val heroItem = when {
-                    featured != null -> LibraryItem(
-                        index = -1,
-                        appId = "FEATURED_${featured.campaignId}",
-                        name = featured.title,
-                        heroImageUrl = featured.heroImageUrl,
-                        headerImageUrl = featured.heroImageUrl,
-                        capsuleImageUrl = featured.capsuleImageUrl ?: featured.heroImageUrl,
-                        iconHash = featured.iconUrl ?: featured.capsuleImageUrl ?: featured.heroImageUrl,
-                        isRecommended = true,
-                        isFeatured = true,
-                        recommendedGameId = featured.campaignId,
-                        recSource = "hero",
-                        gameSource = GameSource.STEAM,
-                    )
-                    rec != null -> LibraryItem(
-                        index = -1,
-                        appId = "RECOMMENDED_${rec.id}",
-                        name = rec.name,
-                        // GOG's store background fades to white, so the tile takes the landscape
-                        // cover and the backdrop a screenshot when the recommendation has them.
-                        heroImageUrl = rec.backdropImageUrl ?: rec.heroImageUrl,
-                        headerImageUrl = rec.headerImageUrl ?: rec.heroImageUrl,
-                        capsuleImageUrl = rec.capsuleImageUrl,
-                        iconHash = rec.iconUrl ?: rec.capsuleImageUrl,
-                        isRecommended = true,
-                        recommendedGameId = rec.id,
-                        recSource = "hero",
-                        gameSource = GameSource.STEAM,
-                        isRecTeaser = recTeaser || cachedRecLoading,
-                        isRecLoading = cachedRecLoading,
-                    )
-                    else -> null
-                }
-                if (heroItem != null) {
-                    pagedList = listOf(heroItem) + pagedList.map { it.copy(index = it.index + 1) }
-                }
-            }
 
             Timber.tag("LibraryViewModel").d("Filtered list size (with Custom Games): $totalFound")
 

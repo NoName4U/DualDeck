@@ -6,11 +6,13 @@ import android.net.Uri
 import android.os.Build
 import androidx.core.content.FileProvider
 import app.gamenative.BuildConfig
-import app.gamenative.service.SteamService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.io.File
+import java.util.concurrent.TimeUnit
+import okhttp3.OkHttpClient
+import okhttp3.Request
 
 object UpdateInstaller {
     suspend fun downloadAndInstall(
@@ -20,23 +22,9 @@ object UpdateInstaller {
         onProgress: (Float) -> Unit
     ): Boolean = withContext(Dispatchers.IO) {
         try {
-            val apkFileName = "gamenative-v$versionName.apk"
-            val destFile = File(context.cacheDir, apkFileName)
-
-            // Extract filename from URL for fetchFileWithFallback
-            // The URL should be like: https://downloads.gamenative.app/gamenative-v0.5.3.apk
-            val fileName = downloadUrl.substringAfterLast("https://downloads.gamenative.app/")
-
-            Timber.i("Downloading update: $fileName from URL: $downloadUrl")
-            Timber.i("Saving to: ${destFile.absolutePath}")
-
-            // Use the existing fetchFileWithFallback method which handles fallback URLs
-            SteamService.fetchFileWithFallback(
-                fileName = fileName,
-                dest = destFile,
-                context = context,
-                onProgress = onProgress
-            )
+            val destFile = File(context.cacheDir, "dualdeck-update.apk")
+            Timber.i("Downloading update $versionName from $downloadUrl")
+            download(downloadUrl, destFile, onProgress)
 
             // Verify the file exists and has content
             if (!destFile.exists()) {
@@ -62,6 +50,35 @@ object UpdateInstaller {
             Timber.e(e, "Error downloading/installing update")
             return@withContext false
         }
+    }
+
+    private val httpClient = OkHttpClient.Builder()
+        .connectTimeout(15, TimeUnit.SECONDS)
+        .readTimeout(60, TimeUnit.SECONDS)
+        .build()
+
+    private fun download(url: String, dest: File, onProgress: (Float) -> Unit) {
+        val partial = File(dest.path + ".part")
+        httpClient.newCall(Request.Builder().url(url).build()).execute().use { response ->
+            check(response.isSuccessful) { "HTTP ${response.code}" }
+            val body = response.body ?: error("Empty response")
+            val total = body.contentLength()
+            var done = 0L
+            body.byteStream().use { input ->
+                partial.outputStream().use { output ->
+                    val buffer = ByteArray(64 * 1024)
+                    while (true) {
+                        val n = input.read(buffer)
+                        if (n < 0) break
+                        output.write(buffer, 0, n)
+                        done += n
+                        if (total > 0) onProgress(done.toFloat() / total)
+                    }
+                }
+            }
+        }
+        dest.delete()
+        check(partial.renameTo(dest)) { "Could not save the update" }
     }
 
     private fun installApk(context: Context, apkFile: File) {

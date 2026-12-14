@@ -88,7 +88,6 @@ import app.gamenative.data.CommunityCompatibilitySummary
 import app.gamenative.data.GameCompatibilityStatus
 import app.gamenative.data.GameSource
 import app.gamenative.data.LibraryItem
-import app.gamenative.data.gog.GogRecommendationsRepository
 import app.gamenative.service.gog.GOGService
 import app.gamenative.ui.component.CommunityCompatibilityBadge
 import app.gamenative.ui.component.CompatibilityBadge
@@ -554,21 +553,6 @@ internal fun GridViewCard(
                             .align(Alignment.TopStart)
                             .padding(top = topOverlayPadding, start = topOverlayPadding),
                     )
-                } else if (appInfo.isRecommended && appInfo.recStoreCard) {
-                    val productId = appInfo.recommendedGameId.toLongOrNull()
-                    val rating by produceState(initialValue = appInfo.recRating, productId) {
-                        if (value == null && productId != null) {
-                            value = GogRecommendationsRepository.getRating(productId)
-                        }
-                    }
-                    rating?.let {
-                        RecRatingPill(
-                            rating = it,
-                            modifier = Modifier
-                                .align(Alignment.TopStart)
-                                .padding(top = topOverlayPadding, start = topOverlayPadding),
-                        )
-                    }
                 } else if (!hideBadges) {
                     if (!appInfo.isRecommended && communityCompatibility != null) {
                         CommunityCompatibilityBadge(

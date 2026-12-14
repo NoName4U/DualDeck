@@ -89,7 +89,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import com.winlator.container.ContainerData
 import com.winlator.core.GPUInformation
-import com.posthog.PostHog
 import java.io.File
 import kotlin.text.Charsets
 import kotlinx.coroutines.CoroutineScope
@@ -1957,19 +1956,6 @@ abstract class BaseAppScreen {
         val onOpenStorePage: (() -> Unit)? = storePageTarget?.let { target ->
             {
                 val result = StorePageLauncher.launch(context, target)
-                if (PrefManager.usageAnalyticsEnabled) {
-                    PostHog.capture(
-                        event = "store_page_opened",
-                        properties = mapOf(
-                            "store" to target.source.name.lowercase(),
-                            "route" to when (result) {
-                                StorePageLaunchResult.NativeLaunched -> "native"
-                                StorePageLaunchResult.WebLaunched -> "web"
-                                is StorePageLaunchResult.Failed -> "failed"
-                            },
-                        ),
-                    )
-                }
                 when (result) {
                     StorePageLaunchResult.NativeLaunched,
                     StorePageLaunchResult.WebLaunched,

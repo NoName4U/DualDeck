@@ -6,7 +6,6 @@ import androidx.webkit.WebViewCompat
 import app.gamenative.PrefManager
 import app.gamenative.utils.ContainerUtils
 import app.gamenative.utils.GameSessionId
-import com.posthog.PostHog
 import com.winlator.container.Container
 
 // game_exited for webview sessions. like the wine event it always fires with the game identity and session
@@ -30,20 +29,6 @@ internal object Html5SessionTelemetry {
         if (start == 0L) return
         sessionStartMs = 0L
         val webViewPackage = runCatching { WebViewCompat.getCurrentWebViewPackage(context) }.getOrNull()
-        PostHog.capture(
-            event = "game_exited",
-            properties = exitProperties(
-                gameName = ContainerUtils.resolveGameName(appId),
-                gameStore = ContainerUtils.extractGameSourceFromContainerId(appId).name,
-                sessionLengthSec = (SystemClock.elapsedRealtime() - start) / 1000,
-                sessionUuid = GameSessionId.active(),
-                usageAnalytics = PrefManager.usageAnalyticsEnabled,
-                engineProfile = engineProfile,
-                webViewPackage = webViewPackage?.packageName,
-                webViewVersion = webViewPackage?.versionName,
-                rendererGone = rendererGone,
-            ),
-        )
         GameSessionId.end()
     }
 
@@ -73,16 +58,5 @@ internal object Html5SessionTelemetry {
 
     // trigger: "hint" (game page), "container_dialog", or "opfs_unsupported" (the launch fell back to wine).
     fun captureRuntimeSwitched(appId: String, from: String, to: String, trigger: String) {
-        if (!PrefManager.usageAnalyticsEnabled) return
-        PostHog.capture(
-            event = "game_runtime_switched",
-            properties = mapOf(
-                "game_name" to ContainerUtils.resolveGameName(appId),
-                "game_store" to ContainerUtils.extractGameSourceFromContainerId(appId).name,
-                "from" to from,
-                "to" to to,
-                "trigger" to trigger,
-            ),
-        )
     }
 }

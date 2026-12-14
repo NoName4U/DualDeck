@@ -1489,65 +1489,11 @@ object PrefManager {
             setPref(RECOMMENDATION_CACHE_JSON, value)
         }
 
-    private val RECOMMENDATION_CACHE_TIMESTAMP = longPreferencesKey("recommendation_cache_timestamp")
-    var recommendationCacheTimestamp: Long
-        get() = getPref(RECOMMENDATION_CACHE_TIMESTAMP, 0L)
-        set(value) {
-            setPref(RECOMMENDATION_CACHE_TIMESTAMP, value)
-        }
-
     private val FILE_DETECTION_RULES_FETCHED_AT = longPreferencesKey("file_detection_rules_fetched_at")
     var fileDetectionRulesFetchedAt: Long
         get() = getPref(FILE_DETECTION_RULES_FETCHED_AT, 0L)
         set(value) {
             setPref(FILE_DETECTION_RULES_FETCHED_AT, value)
-        }
-
-    // Cached boot-screen sponsor payload; boot renders from this, never from network
-    private val BOOT_AD_CACHE_JSON = stringPreferencesKey("boot_ad_cache_json")
-    var bootAdCacheJson: String
-        get() = getPref(BOOT_AD_CACHE_JSON, "")
-        set(value) {
-            setPref(BOOT_AD_CACHE_JSON, value)
-        }
-
-    // campaignId shown on the most recent boot, so rotation never repeats back-to-back
-    private val BOOT_AD_LAST_SHOWN = stringPreferencesKey("boot_ad_last_shown")
-    var bootAdLastShown: String
-        get() = getPref(BOOT_AD_LAST_SHOWN, "")
-        set(value) {
-            setPref(BOOT_AD_LAST_SHOWN, value)
-        }
-
-    // Comma-separated "campaignId:daySeed:count" entries — per-campaign daily frequency caps
-    private val BOOT_AD_SHOW_COUNT = stringPreferencesKey("boot_ad_show_count")
-    var bootAdShowCount: String
-        get() = getPref(BOOT_AD_SHOW_COUNT, "")
-        set(value) {
-            setPref(BOOT_AD_SHOW_COUNT, value)
-        }
-
-    // Show the day's game recommendation on the booting splash when no sponsor card is eligible
-    private val BOOT_SCREEN_RECOMMENDATIONS_ENABLED = booleanPreferencesKey("boot_screen_recommendations_enabled")
-    var bootScreenRecommendationsEnabled: Boolean
-        get() = getPref(BOOT_SCREEN_RECOMMENDATIONS_ENABLED, false)
-        set(value) {
-            setPref(BOOT_SCREEN_RECOMMENDATIONS_ENABLED, value)
-        }
-
-    private val BOOT_SCREEN_ADS_ENABLED = booleanPreferencesKey("boot_screen_ads_enabled")
-    var bootScreenAdsEnabled: Boolean
-        get() = getPref(BOOT_SCREEN_ADS_ENABLED, true)
-        set(value) {
-            setPref(BOOT_SCREEN_ADS_ENABLED, value)
-        }
-
-    // Show game recommendations in library
-    private val SHOW_RECOMMENDATIONS = booleanPreferencesKey("show_recommendations")
-    var showRecommendations: Boolean
-        get() = getPref(SHOW_RECOMMENDATIONS, true)
-        set(value) {
-            setPref(SHOW_RECOMMENDATIONS, value)
         }
 
     /**
@@ -1562,41 +1508,6 @@ object PrefManager {
             setPref(SHOW_HIDDEN_GAMES_BY_DEFAULT, value)
         }
 
-    private val REC_DISCLOSURE_SHOWN = booleanPreferencesKey("rec_disclosure_shown")
-
-    // Cached in memory because the DataStore write is async: consumers read this back
-    // immediately after granting consent, before the write lands on disk.
-    @Volatile private var recDisclosureShownCache: Boolean? = null
-    var recDisclosureShown: Boolean
-        get() = recDisclosureShownCache
-            ?: getPref(REC_DISCLOSURE_SHOWN, false).also { recDisclosureShownCache = it }
-        set(value) {
-            recDisclosureShownCache = value
-            setPref(REC_DISCLOSURE_SHOWN, value)
-        }
-
-    // Day seed when the user last dismissed the frosted rec teaser ("Not now")
-    private val RECOMMENDED_TAB_SEEN_DAY = longPreferencesKey("recommended_tab_seen_day")
-    var recommendedTabSeenDay: Long
-        get() = getPref(RECOMMENDED_TAB_SEEN_DAY, 0L)
-        set(value) {
-            setPref(RECOMMENDED_TAB_SEEN_DAY, value)
-        }
-
-    // Recent campaign CTA clicks keyed by app id, attached to later install/launch events
-    private val CAMPAIGN_CLICKS_JSON = stringPreferencesKey("campaign_clicks_json")
-    var campaignClicksJson: String
-        get() = getPref(CAMPAIGN_CLICKS_JSON, "")
-        set(value) {
-            setPref(CAMPAIGN_CLICKS_JSON, value)
-        }
-
-    private val REC_TEASER_DISMISSED_DAY = longPreferencesKey("rec_teaser_dismissed_day")
-    var recTeaserDismissedDay: Long
-        get() = getPref(REC_TEASER_DISMISSED_DAY, 0L)
-        set(value) {
-            setPref(REC_TEASER_DISMISSED_DAY, value)
-        }
 
     // Show dialog when adding custom game folder
     private val SHOW_ADD_CUSTOM_GAME_DIALOG = booleanPreferencesKey("show_add_custom_game_dialog")
@@ -1926,11 +1837,6 @@ object PrefManager {
     var warnBeforeExit: Boolean
         get() = getPref(WARN_BEFORE_EXIT, false)
         set(value) { setPref(WARN_BEFORE_EXIT, value) }
-
-    private val USAGE_ANALYTICS_ENABLED = booleanPreferencesKey("usage_analytics_enabled")
-    var usageAnalyticsEnabled: Boolean
-        get() = getPref(USAGE_ANALYTICS_ENABLED, true)
-        set(value) { setPref(USAGE_ANALYTICS_ENABLED, value) }
 
     // FEX code maps: record which code FEX translated and upload it (FexCodeMaps). The key is the one of the
     // earlier single FEX code cache switch, so a player who turned that off stays off.

@@ -9,7 +9,6 @@ import androidx.lifecycle.viewModelScope
 import app.gamenative.BuildConfig
 import app.gamenative.PluviaApp
 import app.gamenative.PrefManager
-import app.gamenative.data.BootAdRepository
 import app.gamenative.data.GameProcessInfo
 import app.gamenative.data.GameSource
 import app.gamenative.data.LibraryPlayHistory
@@ -27,8 +26,6 @@ import app.gamenative.service.SteamService
 import app.gamenative.service.amazon.AmazonService
 import app.gamenative.service.epic.EpicService
 import app.gamenative.service.gog.GOGService
-import app.gamenative.utils.BootAdView
-import app.gamenative.utils.ConversionTracker
 import app.gamenative.utils.CustomGameScanner
 import app.gamenative.ui.data.MainState
 import app.gamenative.ui.enums.ConnectionState
@@ -79,16 +76,11 @@ class MainViewModel @Inject constructor(
     companion object {
         private const val KEY_CURRENT_SCREEN_ROUTE = "current_screen_route"
         private const val BOOT_GAME_SEEN_GRACE_MS = 15_000L
-        private const val BOOT_AD_REUSE_WINDOW_MS = 2 * 60 * 1000L
 
         var gamePlayedThisSession = false
             private set
     }
 
-    private var bootAdShownAtMs = 0L
-    private var bootAdHiddenAtMs = 0L
-    private var bootAdDismissedAtMs = 0L
-    private var bootAdDwellReported = false
     private var bootAwaitingGameWindow = false
     private var gameWindowSeen = false
     sealed class MainUiEvent {
@@ -98,7 +90,6 @@ class MainViewModel @Inject constructor(
         data class ExternalGameLaunch(val appId: String, val execArgs: String?) : MainUiEvent()
         data class OnLogonEnded(val result: LoginResult) : MainUiEvent()
         data class SteamDisconnected(val isTerminal: Boolean) : MainUiEvent()
-        data object ShowDiscordSupportDialog : MainUiEvent()
         data class ShowGameFeedbackDialog(val appId: String) : MainUiEvent()
         data class UbisoftExit(val appId: String, val outcome: app.gamenative.service.ubisoft.UbisoftExitOutcome) : MainUiEvent()
         data object ServiceReady : MainUiEvent()
@@ -382,49 +373,9 @@ class MainViewModel @Inject constructor(
         if (!value) BootProgress.stop()
         val wasShowing = _state.value.showBootingSplash
         if (value && !wasShowing) {
-            // The splash hides and re-shows between boot phases; a quick re-show is the same
-            // impression. Re-querying here would record extra shows and null the ad mid-boot
-            // once the daily cap is crossed, unmounting the sponsor card while the splash is up.
-            val held = _state.value.bootAd
-            val heldAllowed = held != null &&
-                (if (held.sponsored) PrefManager.bootScreenAdsEnabled else PrefManager.bootScreenRecommendationsEnabled)
-            val reuse = heldAllowed && System.currentTimeMillis() - bootAdHiddenAtMs < BOOT_AD_REUSE_WINDOW_MS
-            val dismissed = System.currentTimeMillis() - bootAdDismissedAtMs < BOOT_AD_REUSE_WINDOW_MS
-            val ad = if (reuse || dismissed) {
-                held
-            } else {
-                BootAdRepository.pickBootCard()?.also {
-                    bootAdShownAtMs = System.currentTimeMillis()
-                    bootAdDwellReported = false
-                    BootAdView.begin(it)
-                    if (it.sponsored) BootAdRepository.recordShown(it.campaignId) else BootAdRepository.noteShown(it.campaignId)
-                }
-            }
-            Timber.tag("BootAdTrace").i("show: wasShowing=false held=%s reuse=%s ad=%s", held != null, reuse, ad?.campaignId)
             PluviaApp.isBootingSplashShowing = true
-            _state.update { it.copy(showBootingSplash = true, bootAd = ad) }
-            // Resolve after publishing so an instant cache hit can't race the state write.
-            if (ad != null && !ad.sponsored && !reuse) {
-                viewModelScope.launch(Dispatchers.IO) {
-                    val upgraded = BootAdRepository.resolveHouseTrailer(ad) ?: return@launch
-                    _state.update { s -> if (s.bootAd?.campaignId == upgraded.campaignId) s.copy(bootAd = upgraded) else s }
-                }
-            }
+            _state.update { it.copy(showBootingSplash = true) }
         } else if (!value && wasShowing) {
-            Timber.tag("BootAdTrace").i("hide: ad=%s", _state.value.bootAd?.campaignId)
-            bootAdHiddenAtMs = System.currentTimeMillis()
-            _state.value.bootAd?.let { ad ->
-                if (!bootAdDwellReported) {
-                    bootAdDwellReported = true
-                    val dwellSeconds = (System.currentTimeMillis() - bootAdShownAtMs) / 1000L
-                    if (ad.sponsored) {
-                        ConversionTracker.bootAdShown(campaignId = ad.campaignId, dwellSeconds = dwellSeconds)
-                    } else {
-                        ConversionTracker.bootRecShown(campaignId = ad.campaignId, dwellSeconds = dwellSeconds)
-                    }
-                }
-            }
-            // bootAd stays in state so the exit fade keeps rendering it; the next show replaces it.
             PluviaApp.isBootingSplashShowing = false
             _state.update { it.copy(showBootingSplash = false, alreadyClearedBootingSplash = true, bootingSplashProgress = MainState().bootingSplashProgress) }
         } else {
@@ -561,8 +512,6 @@ class MainViewModel @Inject constructor(
     }
 
     fun setLaunchedAppId(value: String) {
-        // A dismissed card stays gone for the rest of that boot only.
-        bootAdDismissedAtMs = 0L
         _state.update { it.copy(launchedAppId = value) }
     }
 
@@ -602,12 +551,9 @@ class MainViewModel @Inject constructor(
                 )
             }
 
-            // A new launch is a new impression: never reuse the previous launch's ad.
-            bootAdHiddenAtMs = 0L
             setShowBootingSplash(true)
             setExecArgs(execArgs)
-            bootAwaitingGameWindow = _state.value.bootAd != null
-            if (bootAwaitingGameWindow) startBootGameExitWatch(context, appId)
+            bootAwaitingGameWindow = false
             PluviaApp.events.emit(AndroidEvent.SetAllowedOrientation(PrefManager.allowedOrientation))
 
             // html5 dismisses the splash here: there's no onWindowMapped equivalent. Open Container FORCES
@@ -688,18 +634,7 @@ class MainViewModel @Inject constructor(
                 startBootGameExitWatch(context, appId)
             }
 
-            if (app.gamenative.BuildConfig.XR_BUILD &&
-                container.isLaunchImmersiveMode() &&
-                app.gamenative.MainActivity.isHeadset(context)
-            ) {
-                bootingSplashTimeoutJob?.cancel()
-                bootingSplashTimeoutJob = null
-                setShowBootingSplash(false)
-                SteamService.keepAlive = true
-                app.gamenative.ui.screen.xr.ImmersiveXrActivity.start(context, appId, _offline.value)
-            } else {
-                _uiEvent.send(MainUiEvent.LaunchApp)
-            }
+            _uiEvent.send(MainUiEvent.LaunchApp)
         }
     }
 
@@ -984,46 +919,6 @@ class MainViewModel @Inject constructor(
             // You could also show an error dialog here if needed
             Timber.tag("MainViewModel").e("Game launch error: $error")
         }
-    }
-
-    /** The card's close control: drop the boot card for this boot, optionally turning the channel off. */
-    fun dismissBootAd(optOut: Boolean) {
-        val ad = _state.value.bootAd ?: return
-        val now = System.currentTimeMillis()
-        val dwellMs = now - bootAdShownAtMs
-        Timber.tag("BootAdTrace").i("dismiss: ad=%s optOut=%s dwellMs=%d", ad.campaignId, optOut, dwellMs)
-        ConversionTracker.track(
-            "boot_ad_dismissed",
-            mapOf(
-                "campaign_id" to ad.campaignId,
-                "sponsored" to ad.sponsored,
-                "template" to ad.template,
-                "opt_out" to optOut,
-                "dwell_ms" to dwellMs,
-            ),
-        )
-        if (optOut) {
-            if (ad.sponsored) PrefManager.bootScreenAdsEnabled = false else PrefManager.bootScreenRecommendationsEnabled = false
-            ConversionTracker.track(
-                "boot_ad_opted_out",
-                mapOf(
-                    "campaign_id" to ad.campaignId,
-                    "sponsored" to ad.sponsored,
-                    "\$set" to mapOf((if (ad.sponsored) "boot_ads_enabled" else "boot_recs_enabled") to false),
-                ),
-            )
-        }
-        if (!bootAdDwellReported) {
-            bootAdDwellReported = true
-            val dwellSeconds = dwellMs / 1000L
-            if (ad.sponsored) {
-                ConversionTracker.bootAdShown(campaignId = ad.campaignId, dwellSeconds = dwellSeconds)
-            } else {
-                ConversionTracker.bootRecShown(campaignId = ad.campaignId, dwellSeconds = dwellSeconds)
-            }
-        }
-        bootAdDismissedAtMs = now
-        _state.update { it.copy(bootAd = null) }
     }
 
     /** The splash's back button: hide the splash and close the guest the way a blocked session does. */

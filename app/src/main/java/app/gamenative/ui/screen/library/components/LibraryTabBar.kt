@@ -94,19 +94,11 @@ fun LibraryTabBar(
 ) {
     val widthClass = rememberWindowWidthClass()
 
-    val today = System.currentTimeMillis() / (24L * 60 * 60 * 1000)
-    var recommendedSeenDay by remember { mutableLongStateOf(PrefManager.recommendedTabSeenDay) }
-    LaunchedEffect(currentTab) {
-        recommendedSeenDay = PrefManager.recommendedTabSeenDay
-    }
-    val showRecommendedDot = recommendedSeenDay != today
-
     when (widthClass) {
         WindowWidthClass.COMPACT -> CompactLibraryTabBar(
             currentTab = currentTab,
             tabs = tabs,
             tabCounts = tabCounts,
-            showRecommendedDot = showRecommendedDot,
             onTabSelected = onTabSelected,
             onOptionsClick = onOptionsClick,
             onSearchClick = onSearchClick,
@@ -122,7 +114,6 @@ fun LibraryTabBar(
             currentTab = currentTab,
             tabs = tabs,
             tabCounts = tabCounts,
-            showRecommendedDot = showRecommendedDot,
             onTabSelected = onTabSelected,
             onOptionsClick = onOptionsClick,
             onSearchClick = onSearchClick,
@@ -145,7 +136,6 @@ private fun CompactLibraryTabBar(
     currentTab: LibraryTab,
     tabs: List<LibraryTab>,
     tabCounts: Map<LibraryTab, Int>,
-    showRecommendedDot: Boolean,
     onTabSelected: (LibraryTab) -> Unit,
     onOptionsClick: () -> Unit,
     onSearchClick: () -> Unit,
@@ -280,7 +270,6 @@ private fun CompactLibraryTabBar(
                                 TabIcon(
                                     tab = tab,
                                     isSelected = isSelected,
-                                    showDot = showRecommendedDot,
                                     tint = tabColor,
                                     size = 18.dp,
                                 )
@@ -403,7 +392,6 @@ private fun ExpandedLibraryTabBar(
     currentTab: LibraryTab,
     tabs: List<LibraryTab>,
     tabCounts: Map<LibraryTab, Int>,
-    showRecommendedDot: Boolean,
     onTabSelected: (LibraryTab) -> Unit,
     onOptionsClick: () -> Unit,
     onSearchClick: () -> Unit,
@@ -553,7 +541,6 @@ private fun ExpandedLibraryTabBar(
                             tab = tab,
                             count = if (PluviaTheme.hideTabCounts) null else tabCounts[tab],
                             isSelected = tab == currentTab,
-                            showDot = showRecommendedDot,
                             onClick = { onTabSelected(tab) },
                             onPositioned = { position, width ->
                                 tabPositions[index] = position
@@ -669,7 +656,6 @@ private fun TabItem(
     tab: LibraryTab,
     count: Int?,
     isSelected: Boolean,
-    showDot: Boolean,
     onClick: () -> Unit,
     onPositioned: (Float, Float) -> Unit,
     modifier: Modifier = Modifier,
@@ -721,7 +707,6 @@ private fun TabItem(
                 TabIcon(
                     tab = tab,
                     isSelected = isSelected,
-                    showDot = showDot,
                     tint = when {
                         isSelected -> PluviaTheme.onSelectedTab
                         else -> barContentColor(textAlpha)
@@ -763,7 +748,6 @@ private fun TabItem(
 private fun TabIcon(
     tab: LibraryTab,
     isSelected: Boolean,
-    showDot: Boolean,
     tint: Color,
     size: Dp,
 ) {
@@ -775,16 +759,6 @@ private fun TabIcon(
             tint = tint,
             modifier = Modifier.size(size),
         )
-        if (tab == LibraryTab.RECOMMENDED && !isSelected && showDot) {
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .offset(x = 3.dp, y = (-2).dp)
-                    .size(8.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.tertiary),
-            )
-        }
     }
 }
 
