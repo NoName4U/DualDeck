@@ -4,7 +4,6 @@ import android.content.Context
 import android.os.Build
 import app.gamenative.BuildConfig
 import app.gamenative.PrefManager
-import app.gamenative.api.ApiResult
 import app.gamenative.data.GameSource
 import com.winlator.container.Container
 import com.winlator.contents.ContentsManager

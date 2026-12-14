@@ -1,7 +1,6 @@
 package app.gamenative.utils
 
 import android.content.Context
-import app.gamenative.api.GameNativeApi
 import app.gamenative.data.GameSource
 import com.winlator.container.Container
 import okhttp3.Request
@@ -148,7 +147,7 @@ object RuntimeCapture {
         val tmp = File(dll.parentFile, "${dll.name}.tmp")
         try {
             val deadline = System.currentTimeMillis() + FETCH_TIMEOUT_MS
-            fun client() = GameNativeApi.httpClient.newBuilder()
+            fun client() = Net.http.newBuilder()
                 .callTimeout((deadline - System.currentTimeMillis()).coerceAtLeast(1), TimeUnit.MILLISECONDS).build()
             val expected = client().newCall(Request.Builder().url("$url.sha256").build()).execute().use { r ->
                 if (r.code == 404) miss.writeText("")

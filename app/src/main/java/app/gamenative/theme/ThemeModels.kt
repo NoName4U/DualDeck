@@ -22,14 +22,8 @@ data class InstalledTheme(
     val native: Boolean = true,
     /** Newer version offered by the theme store, or null. */
     val updateAvailable: String? = null,
-    /** Id of this theme in the GameNative community list, when it was installed from or shared to it. */
-    val communityId: String? = null,
-    /** True when this folder was installed from the community list; false for a theme shared from this device. */
-    val communityInstalled: Boolean = false,
-) {
-    /** This device shared the theme to the community list (it was not installed from there). */
-    val sharedFromHere: Boolean get() = communityId != null && !communityInstalled
-}
+
+)
 
 sealed interface ThemeOption {
     /** Stable key to pass back to [ThemeManager]. */
@@ -91,43 +85,9 @@ data class StoreTheme(
     val targets: List<String> = emptyList(),
 )
 
-/** A theme shared by a GameNative user. */
-data class CommunityTheme(
-    val id: String,
-    val name: String,
-    val description: String? = null,
-    val authorName: String? = null,
-    val version: Int = 1,
-    val downloads: Int = 0,
-    val sizeBytes: Long = 0,
-    /** Appearance values of the theme at its defaults, for drawing a preview without downloading it. */
-    val preview: ThemeSpec? = null,
-    /** Uploaded by the signed-in account. */
-    val mine: Boolean = false,
-    val updatedAt: String? = null,
-    /** Taken off the public list; only reported in the account's own uploads. */
-    val hidden: Boolean = false,
-    /** Why a [hidden] theme is off the list: reports, copyright or other. */
-    val hiddenReason: String? = null,
-)
-
-data class CommunityPage(
-    val themes: List<CommunityTheme>,
-    val hasMore: Boolean,
-)
-
-enum class CommunitySort { POPULAR, NEW }
-
 /** Why an installed theme cannot be shared. */
 enum class ShareBlocker {
     TOO_LARGE,
     /** The theme sets nothing. */
     EMPTY,
 }
-
-/**
- * Failure of a community request. [code] is one of: unauthorized, invalid_theme, text_rejected, too_large, rate_limited,
- * not_found, terms_required, terms_outdated (the accepted terms are not the current ones), forbidden (this account may
- * not upload, or the upload replaces a removed theme), network, server.
- */
-class CommunityException(val code: String, message: String? = null) : Exception(message ?: code)

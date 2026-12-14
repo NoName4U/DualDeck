@@ -171,7 +171,6 @@ import app.gamenative.utils.LsfgVkManager
 import app.gamenative.utils.ManifestComponentHelper
 import app.gamenative.utils.ModDllOverrides
 import app.gamenative.utils.WindowActivity
-import app.gamenative.utils.GameCompatibilityService
 import app.gamenative.utils.SessionReport
 import app.gamenative.utils.launchdependencies.BionicSteamAssetsDependency
 import app.gamenative.utils.downloader.DXWrapperDownloader
@@ -5710,8 +5709,6 @@ private fun exit(
             ?.let { mapOf("render_w" to it.width.toInt(), "render_h" to it.height.toInt()) }
     }.getOrNull().orEmpty() + runCatching {
         SessionReport.exitProperties(frameRating?.context ?: PluviaApp.xServerView?.context, frameRating, windowActivity, container, reason)
-    }.getOrElse { emptyMap() } + runCatching {
-        GameCompatibilityService.badgeProperties(ContainerUtils.resolveGameName(appId))
     }.getOrElse { emptyMap() } + runCatching {
         val fingerprint = CoroutineScope(Dispatchers.IO).async { SessionReport.crashFingerprintProperties(container, reason) }
         runBlocking { withTimeoutOrNull(200) { fingerprint.await() } }

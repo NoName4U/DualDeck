@@ -12,8 +12,6 @@ enum class AppOptionMenuType(@StringRes val title: Int) {
     EditContainer(R.string.option_edit_container),
     ResetToDefaults(R.string.option_reset_to_defaults),
     ResetDrm(R.string.option_reset_drm),
-    UseKnownConfig(R.string.option_use_known_config),
-    BrowseCommunityConfigs(R.string.option_browse_community_configs),
     ImportConfig(R.string.import_config),
     ExportConfig(R.string.export_config),
     ImportSaves(R.string.option_import_saves),

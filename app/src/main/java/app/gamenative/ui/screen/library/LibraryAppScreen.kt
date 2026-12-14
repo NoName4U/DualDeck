@@ -172,11 +172,9 @@ import app.gamenative.NetworkMonitor
 import app.gamenative.PrefManager
 import app.gamenative.R
 import app.gamenative.dualscreen.dualPageBackground
-import app.gamenative.data.CommunityCompatibilitySummary
 import app.gamenative.data.LibraryItem
 import app.gamenative.data.StoreGameDetails
 import app.gamenative.service.SteamService
-import app.gamenative.ui.component.CommunityCompatibilitySection
 import app.gamenative.ui.component.GamepadAction
 import app.gamenative.ui.component.GamepadActionBar
 import app.gamenative.ui.component.GamepadButton
@@ -1020,14 +1018,6 @@ internal data class ImmersiveModeUiState(
     val onVrChange: (Boolean) -> Unit = {},
 )
 
-internal data class CommunityCompatibilityUiState(
-    val summary: CommunityCompatibilitySummary = CommunityCompatibilitySummary.unknown(),
-    val loading: Boolean = false,
-    val loadError: Boolean = false,
-    val onRetry: () -> Unit = {},
-    val onViewReports: () -> Unit = {},
-)
-
 @Composable
 internal fun AppScreenContent(
     modifier: Modifier = Modifier,
@@ -1044,7 +1034,6 @@ internal fun AppScreenContent(
     optionsMenu: List<AppMenuOption>,
     dialogOpen: Boolean = false,
     immersiveMode: ImmersiveModeUiState = ImmersiveModeUiState(),
-    communityCompatibility: CommunityCompatibilityUiState = CommunityCompatibilityUiState(),
 ) {
     // DualDeck: with two screens, the game page draws in the 3DS style.
     val dualShown by app.gamenative.dualscreen.DualScreenLibrary.secondScreenShown.collectAsState()
@@ -1066,7 +1055,6 @@ internal fun AppScreenContent(
                     optionsMenu = optionsMenu,
                     dialogOpen = dialogOpen,
                     immersiveMode = immersiveMode,
-                    communityCompatibility = communityCompatibility,
                 )
             }
         }
@@ -1086,7 +1074,6 @@ internal fun AppScreenContent(
         optionsMenu = optionsMenu,
         dialogOpen = dialogOpen,
         immersiveMode = immersiveMode,
-        communityCompatibility = communityCompatibility,
         )
     }
 }
@@ -1107,7 +1094,6 @@ private fun AppScreenContentInner(
     optionsMenu: List<AppMenuOption>,
     dialogOpen: Boolean = false,
     immersiveMode: ImmersiveModeUiState = ImmersiveModeUiState(),
-    communityCompatibility: CommunityCompatibilityUiState = CommunityCompatibilityUiState(),
 ) {
     // Unpacked so the body below is unchanged; bundling the params avoids a Compose VerifyError.
     val isInstalled = downloadDisplayDetails.isInstalled
@@ -1870,7 +1856,6 @@ private fun AppScreenContentInner(
                 isInstalled = isInstalled,
                 isDownloading = isDownloading,
                 isUpdatePending = isUpdatePending,
-                communityCompatibility = communityCompatibility,
                 onUpdateClick = onUpdateClick,
             )
         }
@@ -1946,7 +1931,6 @@ private fun AppDetailsColumn(
     isInstalled: Boolean,
     isDownloading: Boolean,
     isUpdatePending: Boolean,
-    communityCompatibility: CommunityCompatibilityUiState,
     onUpdateClick: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -1995,15 +1979,6 @@ private fun AppDetailsColumn(
             Spacer(modifier = Modifier.height(16.dp))
         }
 
-        CommunityCompatibilitySection(
-            gameKey = displayInfo.appId.toString(),
-            summary = communityCompatibility.summary,
-            loading = communityCompatibility.loading,
-            loadError = communityCompatibility.loadError,
-            onRetry = communityCompatibility.onRetry,
-            onViewReports = communityCompatibility.onViewReports,
-        )
-        Spacer(modifier = Modifier.height(16.dp))
 
         if (displayInfo.storeDetails.hasOverview) {
             StoreDetailsSection(

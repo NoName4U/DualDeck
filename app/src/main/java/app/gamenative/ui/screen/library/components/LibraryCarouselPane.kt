@@ -97,10 +97,7 @@ import app.gamenative.service.SteamService
 import app.gamenative.theme.CssValues
 import app.gamenative.theme.HomeRowGeometry
 import app.gamenative.theme.ThemeHero
-import app.gamenative.ui.component.GameStatsRow
 import app.gamenative.ui.data.LibraryState
-import app.gamenative.ui.data.statsFor
-import app.gamenative.ui.data.communityCompatibilityFor
 import app.gamenative.ui.enums.PaneType
 import app.gamenative.ui.theme.PluviaTheme
 import app.gamenative.ui.theme.ThemedSubtitleText
@@ -723,12 +720,8 @@ internal fun LibraryCarouselPane(
                                             },
                                             paneType = PaneType.GRID_CAPSULE,
                                             imageRefreshCounter = state.imageRefreshCounter,
-                                            compatibilityStatus = state.compatibilityMap[item.name],
-                                            communityCompatibility = state.communityCompatibilityFor(item),
-                                            gameStats = state.statsFor(item),
                                             showFocusGlow = false,
                                             enableFocusScale = false,
-                                            animateStats = item.appId == settledBackdropItem?.appId,
                                             themedCover = false,
                                         )
                                     }
@@ -1123,12 +1116,8 @@ private fun LibraryShelf(
                             onFocus = { onFocusedIndexChanged(listIndex) },
                             paneType = if (wide) PaneType.GRID_HERO else PaneType.GRID_CAPSULE,
                             imageRefreshCounter = state.imageRefreshCounter,
-                            compatibilityStatus = state.compatibilityMap[item.name],
-                            communityCompatibility = state.communityCompatibilityFor(item),
-                            gameStats = state.statsFor(item),
                             showFocusGlow = false,
                             enableFocusScale = false,
-                            animateStats = item.appId == settledAppId,
                             showTitle = false,
                             skewTilt = true,
                             fillSize = resizes,
@@ -1254,7 +1243,6 @@ private fun ShelfLabel(
     val tileWidth = shelf.tileWidth
     val wideTileWidth = shelf.wideTileWidth
     val anchorWide = if (index == wideIndex) wideProgress else null
-    val gameStats = item?.let { state.statsFor(it) }
     val center = PluviaTheme.centerTitles
     val textColor = MaterialTheme.colorScheme.onBackground
     val titleColor = PluviaTheme.headingColor(textColor)
@@ -1280,7 +1268,6 @@ private fun ShelfLabel(
             stringResource(if (item.isInstalled) R.string.library_installed else R.string.library_not_installed)
         else -> noPlaytime
     }
-    val showStats = item != null && !item.isRecommended && gameStats != null
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -1318,27 +1305,19 @@ private fun ShelfLabel(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        if (shelf.showSubtitle && (status != null || showStats)) {
+        if (shelf.showSubtitle && status != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val subtitleColor = PluviaTheme.subtitleColor(textColor.copy(alpha = 0.75f))
-                if (status != null) {
-                    ThemedSubtitleText(
-                        text = status.uppercase(),
-                        style = MaterialTheme.typography.labelMedium.copy(
-                            fontWeight = FontWeight.SemiBold,
-                            letterSpacing = 1.sp,
-                            shadow = shadow,
-                        ),
-                        color = subtitleColor,
-                        maxLines = 1,
-                    )
-                }
-                if (showStats) {
-                    if (status != null) Spacer(modifier = Modifier.width(12.dp))
-                    Box(modifier = Modifier.width(IntrinsicSize.Max)) {
-                        GameStatsRow(stats = gameStats, tint = subtitleColor, animate = false)
-                    }
-                }
+                ThemedSubtitleText(
+                    text = status.uppercase(),
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        fontWeight = FontWeight.SemiBold,
+                        letterSpacing = 1.sp,
+                        shadow = shadow,
+                    ),
+                    color = subtitleColor,
+                    maxLines = 1,
+                )
             }
         }
     }

@@ -790,10 +790,6 @@
     <string name="app_filter_demo">デモ</string>
     <string name="app_filter_playtest">プレイテスト</string>
     <string name="filter_expired">期限切れ</string>
-    <string name="filter_playable">プレイ可能（30+ FPS）</string>
-    <string name="filter_five_star_device">5つ星レビュー（デバイス）</string>
-    <string name="filter_five_star_gpu">5つ星レビュー（GPU）</string>
-    <string name="filter_proven_gpu">お使いのGPUで動作確認済み</string>
     <string name="app_filter_vr">VRゲーム</string>
 
     <!-- Login & Connection -->
@@ -807,12 +803,9 @@
 
 
     <!--Game Feedback Dialog -->
-    <string name="game_feedback_game_run">ゲームの動作はどうでしたか？</string>
-    <string name="game_feedback_issues_question">発生した問題を選択してください:</string>
 
 
     <!-- Profile & Menu -->
-    <string name="help_and_support">ヘルプ &amp; サポート</string>
     <string name="go_online">オンラインにする</string>
     <string name="go_offline">オフラインにする</string>
     <string name="log_out">ログアウト</string>
@@ -1055,7 +1048,6 @@
     <string name="allowed_orientations">画面方向</string>
     <string name="select_wine_debug_channels">Wine デバッグ チャンネルの選択</string>
     <string name="cpu_label">CPU%d</string>
-    <string name="describe_what_happened">何が起こったのか説明してください</string>
 
     <!-- Driver Manager -->
     <string name="driver_manager">ドライバーマネージャー</string>
@@ -1113,10 +1105,6 @@
     <string name="settings_emulation_default_config_title">デフォルト設定の変更</string>
     <string name="settings_emulation_default_config_subtitle">各ゲームのコンテナの初期設定 (すでにインストールされているゲームには影響しません)</string>
     <string name="settings_emulation_default_config_dialog_title">デフォルトのコンテナ構成</string>
-    <string name="settings_emulation_auto_apply_known_config_title">既知の構成を自動適用する</string>
-    <string name="settings_emulation_auto_apply_known_config_subtitle">初回起動時に Steam ゲームの推奨設定を自動的に適用する</string>
-    <string name="settings_emulation_fex_code_map_upload_title">FEX コードデータをアップロード</string>
-    <string name="settings_emulation_fex_code_map_upload_subtitle">ゲームの実行ファイルのどのコードブロックが実行されたかと、FEX がそのために変換したコードを送信します。個人データは含まれません。ゲームの実行中に変更されたコードページ、コード領域への入り方、そのコードのどの部分が実行されたかも送信します。通常は 1 ゲームあたり 5 MB 未満。</string>
     <string name="settings_emulation_fex_code_cache_use_title">FEX コードキャッシュを使用 (実験的)</string>
     <string name="settings_emulation_fex_code_cache_use_subtitle">起動を高速化し CPU 使用率を下げられる場合がありますが、1 ゲームあたり数百 MB を使用することがあり、ゲーム起動時に追加の手順が入ります</string>
     <string name="settings_emulation_box64_presets_title">Box64 プリセット</string>
@@ -1232,23 +1220,10 @@
     <string name="themes_update_to">%1$s に更新</string>
     <string name="themes_update">更新</string>
     <string name="themes_filter_all">すべて</string>
-    <string name="themes_tab_community">コミュニティ</string>
-    <string name="themes_community_sort_popular">人気</string>
-    <string name="themes_community_sort_new">新着</string>
-    <string name="themes_community_empty">コミュニティテーマが見つかりません</string>
-    <string name="themes_community_error">コミュニティテーマを読み込めませんでした: %1$s</string>
-    <string name="themes_community_version">バージョン %1$d</string>
-    <string name="themes_community_error_invalid">テーマが受け付けられませんでした: %1$s</string>
-    <string name="themes_community_error_text_rejected">その名前または説明は使用できません。別の言葉をお試しください。</string>
-    <string name="themes_community_error_rate_limited">リクエストが多すぎます。しばらくしてから再試行してください。</string>
-    <string name="themes_community_error_not_found">このテーマは利用できなくなりました。</string>
-    <string name="themes_community_error_network">接続できませんでした。インターネット接続を確認してください。</string>
-    <string name="themes_community_error_server">問題が発生しました。しばらくしてから再試行してください。</string>
     <string name="themes_new_theme">新しいテーマ</string>
     <string name="themes_rename">名前を変更</string>
     <string name="themes_share_name">名前</string>
     <string name="themes_share_name_hint">テーマに名前を付けてください</string>
-    <string name="themes_share_blocked_too_large">このテーマはサイズが大きすぎるため共有できません。</string>
     <string name="themes_tab_sounds">サウンド</string>
     <string name="themes_sounds_interface">インターフェースのサウンド</string>
     <string name="themes_sounds_interface_subtitle">メニューでの移動やボタン操作時にサウンドを再生します</string>
@@ -1270,8 +1245,6 @@
     <string name="themes_sounds_store_error">サウンドパックを読み込めませんでした: %1$s</string>
     <string name="themes_sounds_store_empty">サウンドパックが見つかりません</string>
     <string name="themes_sounds_delete_title">サウンドパックを削除しますか？</string>
-    <string name="themes_share_terms_changed">アップロード規約が変更されました。共有するには内容を確認して再度同意してください。</string>
-    <string name="themes_share_forbidden">このアカウントはテーマを共有できません。</string>
     <plurals name="themes_downloads">
         <item quantity="other">%d 件のダウンロード</item>
     </plurals>
@@ -1502,15 +1475,9 @@
     <string name="library_not_installed">未インストール</string>
     <string name="library_family_shared">ファミリーシェアリング</string>
     <string name="library_shared_short">シェアリング</string>
-    <string name="library_compatible">互換性あり</string>
     <string name="library_compatibility_unknown">未確認</string>
-    <string name="library_not_compatible">互換性なし</string>
 
     <!-- Device game stats key/legend (for your device) -->
-    <string name="stats_key_runs">お使いのGPUでの成功した実行回数</string>
-    <string name="stats_key_reviews">5つ星レビュー（GPU / お使いのデバイス）</string>
-    <string name="stats_key_fps">予想FPS</string>
-    <string name="stats_key_session">お使いのデバイスでの最長セッション</string>
 
     <!-- Best Config Compatibility Messages -->
     <string name="best_config_exact_gpu_match">既知の構成が GPU で動作する</string>
@@ -1521,69 +1488,11 @@
     <!-- Best Config Toast Messages -->
     <string name="best_config_applied_successfully">構成が正常に適用されました</string>
     <string name="best_config_known_config_invalid">既知の構成が無効です</string>
-    <string name="best_config_no_config_available">このゲームに最適な設定はありません</string>
-    <string name="best_config_fetch_failed">構成の取得に失敗しました。ネットワーク接続を確認してください。</string>
     <string name="best_config_apply_failed">構成の適用に失敗しました: %s</string>
     <string name="best_config_missing_components_title">設定が適用されていません</string>
     <string name="best_config_missing_components_message">次の必須コンポーネントは使用できません:\n\n%1$s</string>
     <string name="best_config_apply_anyway">そのまま適用</string>
     <string name="best_config_applied_with_defaults">欠落しているコンポーネントがデフォルトで置き換えられて適用される構成</string>
-    <string name="community_config_title">コミュニティ設定</string>
-    <string name="community_config_close">コミュニティ設定を閉じる</string>
-    <string name="community_config_refresh">コミュニティ設定を更新</string>
-    <string name="community_config_retry">再試行</string>
-    <string name="community_config_unknown_error">不明なエラー</string>
-    <string name="community_config_unknown">不明</string>
-    <string name="community_config_load_failed">コミュニティ設定を読み込めませんでした: %1$s</string>
-    <string name="community_config_game_not_found">%1$s の互換性情報が見つかりませんでした</string>
-    <string name="community_config_gpu_unknown">GPU を利用できません</string>
-    <plurals name="community_config_result_count">
-        <item quantity="other">%1$d 件の設定</item>
-    </plurals>
-    <string name="community_config_highest_rated">評価順</string>
-    <string name="community_config_newest">新着順</string>
-    <string name="community_config_same_device">同じデバイス</string>
-    <string name="community_config_this_gpu">同じ GPU</string>
-    <string name="community_config_compatible_gpus">互換</string>
-    <string name="community_config_load_more">さらに読み込む</string>
-    <string name="community_config_no_device_results">このデバイス向けの設定は見つかりませんでした。</string>
-    <string name="community_config_no_gpu_results">この GPU 向けの設定は見つかりませんでした。</string>
-    <string name="community_config_no_compatible_results">互換 GPU の設定は見つかりませんでした。</string>
-    <string name="community_config_show_this_gpu">この GPU を表示</string>
-    <string name="community_config_show_compatible_gpus">互換 GPU を表示</string>
-    <string name="community_config_rating_value">%1$d/5</string>
-    <string name="community_config_fps_value">%1$s FPS</string>
-    <string name="community_config_details_title">設定の詳細</string>
-    <string name="community_config_other_gpu_warning">この結果は別の GPU を使用しています。GPU 固有のドライバーとラッパーの設定は適用されません。</string>
-    <string name="community_config_run_details">テスト実行</string>
-    <string name="community_config_rating">評価</string>
-    <string name="community_config_average_fps">平均 FPS</string>
-    <string name="community_config_device">デバイス</string>
-    <string name="community_config_gpu">GPU</string>
-    <string name="community_config_android">Android</string>
-    <string name="community_config_soc">SoC</string>
-    <string name="community_config_submitted">送信日時</string>
-    <string name="community_config_session_length">セッション時間</string>
-    <string name="community_config_game_store">ゲームストア</string>
-    <string name="community_config_custom_game">カスタムゲーム</string>
-    <string name="community_config_settings">設定</string>
-    <string name="community_config_additional_launch_settings">追加の起動設定</string>
-    <string name="community_config_apply_launch_arguments">起動引数を適用</string>
-    <string name="community_config_apply_environment_variables">環境変数を適用</string>
-    <string name="community_config_replaces_existing_value">現在の値を置き換えます</string>
-    <string name="community_config_dependencies">依存関係</string>
-    <string name="community_config_dependencies_apply_check">設定を適用するときに依存関係を確認します。</string>
-    <string name="community_config_no_downloads">現在、マニフェストからのダウンロードは必要ありません。</string>
-    <string name="community_config_downloads_required">次のコンポーネントは自動的にダウンロードされます:\n%1$s</string>
-    <string name="community_config_tags">タグ</string>
-    <string name="community_config_notes">メモ</string>
-    <string name="community_config_apply">設定を適用</string>
-    <string name="community_config_container">コンテナ</string>
-    <string name="community_config_wine">Wine または Proton</string>
-    <string name="community_config_emulator">エミュレーター</string>
-    <string name="community_config_wrapper">DirectX ラッパー</string>
-    <string name="community_config_box64_preset">Box64 プリセット</string>
-    <string name="community_config_driver">グラフィックスドライバー</string>
     <string name="import_config">設定をインポート(取り込み)</string>
     <string name="export_config">設定をエクスポート(書き出し)</string>
     <string name="steam_save_export_success">セーブをエクスポートしました</string>
@@ -1626,10 +1535,6 @@
     <string name="sort_recently_played">最近プレイした順</string>
     <string name="sort_size_smallest">サイズ（最小）</string>
     <string name="sort_size_largest">サイズ（最大）</string>
-    <string name="sort_fps">予想FPS</string>
-    <string name="sort_runs">成功した実行回数</string>
-    <string name="sort_reviews">5つ星レビュー（デバイス）</string>
-    <string name="sort_reviews_gpu">5つ星レビュー（GPU）</string>
 
     <!-- Game Options Panel -->
     <string name="game_options_title">オプション</string>
@@ -1831,8 +1736,6 @@
     <string name="option_open_container">コンテナを開く</string>
     <string name="option_edit_container">コンテナの編集</string>
     <string name="option_reset_to_defaults">コンテナをリセットする</string>
-    <string name="option_get_support">サポートを受ける</string>
-    <string name="option_submit_feedback">フィードバックを送信する</string>
     <string name="option_add_to_favorites">お気に入りに追加</string>
     <string name="option_remove_from_favorites">お気に入りから削除</string>
     <string name="favorite_add_named">%1$s をお気に入りに追加</string>
@@ -1842,8 +1745,6 @@
     <string name="favorite_removed">お気に入りから削除しました</string>
     <string name="favorite_removed_named">%1$s をお気に入りから削除しました</string>
     <string name="option_reset_drm">DRMをリセットする</string>
-    <string name="option_use_known_config">既知の構成を使用する</string>
-    <string name="option_browse_community_configs">コミュニティ設定を参照</string>
     <string name="option_import_saves">セーブデータをインポート</string>
     <string name="option_export_saves">セーブデータをエクスポート</string>
     <string name="option_restore_save_backup">セーブのバックアップを復元</string>
@@ -2366,7 +2267,6 @@
     <string name="nexus_unpacking_archive">アーカイブを展開中</string>
     <string name="nexus_profile_name_duplicate">その名前のプロファイルはすでに存在します</string>
     <!-- Recommendations -->
-    <string name="recommended_badge">推奨</string>
     <string name="recommended_about_heading">このゲームについて</string>
     <string name="recommended_review_count">%1$s のレビューに基づく</string>
     <string name="library_store_media_page">%2$d 件中 %1$d</string>
@@ -2473,14 +2373,12 @@
     <string name="game_launch_tip_7">ヒント: DirectX 12 ゲームをプレイするには Turnip ドライバーを使用してください。Turnip をサポートしていないデバイスに対する DirectX 12 のサポートは現在制限されています。</string>
     <string name="game_launch_tip_8">ヒント: コントロールが動作しない場合は、Steam Input を有効にし、アプリがプライベート スペースにインストールされていないことを確認してください。</string>
     <string name="game_launch_tip_9">ヒント: ゲームにファイルを追加するには、デバイスの Downloads フォルダーにファイルを置き、\"%s\" を押すと D: drive に表示されます。</string>
-    <string name="game_launch_tip_10">ヒント: ゲームが動作しない場合は、お使いの GPU または GPU ファミリー向けの設定を gamenative.app/compatibility からインポートしてください。</string>
     <string name="game_launch_tip_11">ヒント: ゲーム内で FPS 統計が必要な場合は、クイック メニュー パフォーマンス HUD を使用してください。</string>
     <string name="game_launch_tip_12">ヒント: ゲームに音声がない場合は、Proton 10 を使用して XAudio DLLs を自動的に展開してください。</string>
     <string name="game_launch_tip_13">ヒント: お使いのデバイスの戻るキーで、オンスクリーンコントローラーの有効/無効を切り替えられます。</string>
     <string name="game_launch_tip_14">ヒント: お使いのデバイスの戻るキーでキーボードを表示できます。</string>
     <string name="game_launch_tip_15">ヒント: コンテナ内を 2 本の指でタップして右クリックできます。</string>
     <string name="game_launch_tip_16">ヒント: オンスクリーン コントローラーを使用している場合は、マウスを無効にして誤ってタッチすることを防ぐことができます。</string>
-    <string name="game_launch_tip_17">ヒント: Discord で問題を報告してください。問題を解決できるようになります。</string>
     <string name="game_launch_tip_18">ヒント: 8 Elite デバイスをお使いの場合は、Turnip Gen8 V25/V30 または MrPurple T26 ドライバーを使用してください。</string>
     <string name="game_launch_tip_19">ヒント: 解像度を下げ、ゲーム内のクイック メニューから FSR を使用してパフォーマンスを向上させましょう。</string>
     <string name="game_launch_tip_20">ヒント: ゲームの読み込み後にアプリ全体がクラッシュする場合は、デバイスの RAM が不足しています。</string>
@@ -2671,52 +2569,6 @@
     <string name="gyro_degrees_per_second_value">%1$.1f°/秒</string>
     <string name="gyro_milliseconds_value">%1$d ミリ秒</string>
     <string name="reset_gyro_settings">ジャイロ設定をリセット</string>
-    <string name="sort_compatibility">互換性</string>
-    <string name="community_compatibility_details">詳細</string>
-    <string name="community_compatibility_expanded">展開済み</string>
-    <string name="community_compatibility_collapsed">折りたたみ済み</string>
-    <string name="community_compatibility_short_disclaimer">コミュニティの結果は動作を保証するものではありません。</string>
-    <string name="community_compatibility_unreliable_short">結果が不安定で、プレイできることは確認されていません。</string>
-    <string name="community_compatibility_performance_caution">報告されたパフォーマンスは限定的な可能性があります。</string>
-    <plurals name="community_compatibility_model_sessions">
-        <item quantity="other">お使いのデバイスモデルで記録された %1$d 回のセッションに基づきます。</item>
-    </plurals>
-    <plurals name="community_compatibility_soc_sessions">
-        <item quantity="other">同じチップセットで記録された %1$d 回のセッションに基づきます。</item>
-    </plurals>
-    <plurals name="community_compatibility_gpu_sessions">
-        <item quantity="other">お使いの GPU で記録された %1$d 回のセッションに基づきます。</item>
-    </plurals>
-    <plurals name="community_compatibility_family_sessions">
-        <item quantity="other">お使いの GPU ファミリーで記録された %1$d 回のセッションに基づきます。</item>
-    </plurals>
-    <string name="community_compatibility_checking_short">確認中…</string>
-    <string name="community_compatibility_unavailable_short">利用不可</string>
-    <string name="community_compatibility_unavailable">互換性を読み込めませんでした</string>
-    <string name="community_compatibility_missing_tier">応答には、結果をお使いのデバイスに適用するためのハードウェア情報が含まれていません。</string>
-    <string name="community_compatibility_works">快適に動作</string>
-    <string name="community_compatibility_should">動作</string>
-    <string name="community_compatibility_may">動作の可能性あり</string>
-    <string name="community_compatibility_mixed">不安定</string>
-    <string name="community_compatibility_wont">動作不可</string>
-    <string name="community_compatibility_unknown">未検証</string>
-    <string name="community_compatibility_checking">互換性を確認中…</string>
-    <plurals name="community_compatibility_device_evidence">
-        <item quantity="other">このデバイスモデルの評価済み共有設定: %1$d 件</item>
-    </plurals>
-    <plurals name="community_compatibility_gpu_evidence">
-        <item quantity="other">お使いの GPU の評価済み共有設定: %1$d 件</item>
-    </plurals>
-    <string name="community_compatibility_no_reports">お使いのハードウェア向けの共有設定が見つかりません</string>
-    <string name="community_compatibility_configs_unavailable">一部の互換性データを読み込めませんでした。利用可能な情報を表示しています。</string>
-    <string name="community_compatibility_retry">再試行</string>
-    <string name="community_compatibility_fps_median">報告された中央値: %1$d FPS</string>
-    <string name="community_compatibility_fps_device">%1$s（お使いのデバイスモデル）。</string>
-    <string name="community_compatibility_fps_soc">%1$s（同じチップセット）。</string>
-    <string name="community_compatibility_fps_gpu">%1$s（お使いの GPU）。</string>
-    <string name="community_compatibility_fps_family">%1$s（互換性のある GPU）。</string>
-    <string name="community_compatibility_view_reports">設定を参照</string>
-    <string name="community_config_install_before_apply">コミュニティ設定を適用する前に、このゲームをインストールしてください。</string>
     <string name="save_upload_waiting">セーブデータをアップロードするため接続を待っています</string>
     <string name="save_upload_uploading">セーブデータをアップロード中</string>
     <string name="save_upload_cancel">アップロードをキャンセル</string>

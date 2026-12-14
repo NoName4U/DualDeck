@@ -11,7 +11,6 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
-import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
@@ -104,21 +103,12 @@ object ThemeManager {
         var storeId: String? = null,
         var storeVersion: String? = null,
         var updateAvailable: String? = null,
-        /** Community theme this folder was installed from ([communityInstalled]) or shared as. */
-        var communityId: String? = null,
-        var communityVersion: Int? = null,
-        var communityInstalled: Boolean = false,
-        /** The community theme belongs to the signed-in account, as last reported by the server or an upload. */
-        var communityMine: Boolean = false,
         /** Made in the app with the Custom options; it has no folder and [name] is its title. */
         val custom: Boolean = false,
         var name: String? = null,
     )
 
     private val entries = ArrayList<Entry>()
-    /** Latest list record of each community theme seen this session. */
-    private val communitySeen = ConcurrentHashMap<String, CommunityTheme>()
-    private val community: CommunityThemeClient get() = CommunityThemeClient.default
     private val manifests = HashMap<String, DeckyThemeManifest>()
     /** Read from its file on the first translation. */
     private var classMap: SteamClassMap? = null
@@ -491,19 +481,14 @@ object ThemeManager {
     }
 
     /**
-     * Asks the store for the current version of every theme installed from it (one request each), and the community
-     * list for every theme installed from it (one search by name each), and sets [InstalledTheme.updateAvailable].
+     * Asks the store for the current version of every theme installed from it (one request each) and sets
+     * [InstalledTheme.updateAvailable].
      * Failures leave a theme's state as it was; nothing is thrown.
      */
     suspend fun checkForUpdates() {
         op("checkForUpdates") {
             val targets = mutex.withLock { entries.mapNotNull { e -> e.storeId?.let { Triple(e.id, it, e.storeVersion) } } }
-            val communityTargets = mutex.withLock {
-                entries.filter { it.communityInstalled && it.communityId != null }.map { e ->
-                    Triple(e.id, e.communityId!!, manifests[e.id]?.label ?: e.id)
-                }
-            }
-            if (targets.isEmpty() && communityTargets.isEmpty()) return@op
+            if (targets.isEmpty()) return@op
             val found = HashMap<String, String?>()
             for ((id, storeId, installed) in targets) {
                 val latest = try {
@@ -516,114 +501,20 @@ object ThemeManager {
                 }
                 found[id] = latest?.takeIf { StoreVersion.isNewer(it, installed) }
             }
-            val communityLatest = HashMap<String, Int>()
-            for ((id, communityId, name) in communityTargets) {
-                val listed = try {
-                    community.list(name, 1, CommunitySort.POPULAR).themes.onEach { communitySeen[it.id] = it }
-                        .firstOrNull { it.id == communityId }
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    Timber.w(e, "ThemeManager: community update check for $id failed")
-                    null
-                }
-                (listed ?: communitySeen[communityId])?.let { communityLatest[id] = it.version }
-            }
             mutex.withLock {
                 for ((id, v) in found) entries.firstOrNull { it.id == id }?.updateAvailable = v
-                for ((id, v) in communityLatest) {
-                    val e = entries.firstOrNull { it.id == id } ?: continue
-                    e.updateAvailable = communityUpdate(v, e.communityVersion)
-                }
                 relistLocked()
             }
         }
     }
 
-    private fun communityUpdate(listed: Int, installed: Int?): String? = CommunityThemeClient.updateVersion(listed, installed)
-
-    /** Downloads the current version of [id] from the store or the community list into its folder; options and the enabled state are kept. */
+    /** Downloads the current version of [id] from the store into its folder; options and the enabled state are kept. */
     suspend fun updateFromStore(id: String): Result<InstalledTheme> = op("updateFromStore") {
-        val communityRecord = mutex.withLock {
-            val e = entries.firstOrNull { it.id == id }
-            val cid = e?.communityId
-            if (e == null || cid == null || !e.communityInstalled || e.storeId != null) {
-                null
-            } else {
-                val latest = e.updateAvailable?.toIntOrNull() ?: e.communityVersion ?: 1
-                val seen = communitySeen[cid]
-                CommunityTheme(
-                    id = cid,
-                    name = manifests[id]?.label ?: id,
-                    version = maxOf(latest, seen?.version ?: 0),
-                    mine = seen?.mine ?: e.communityMine,
-                )
-            }
-        }
-        if (communityRecord != null) {
-            downloadCommunity(communityRecord, forceId = id)
-            return@op _themes.value.first { it.id == id }
-        }
         val storeId = mutex.withLock { entries.firstOrNull { it.id == id }?.storeId }
             ?: throw IllegalArgumentException("Theme $id was not installed from the store")
         val record = ThemeStoreClient.details(storeId)?.first ?: throw IOException("Theme $id is no longer in the store")
         downloadAndInstall(record, enable = false, forceId = id)
         _themes.value.first { it.id == id }
-    }
-
-    private fun communityFailure(e: Throwable?, fallback: String): CommunityException = when (e) {
-        is CommunityException -> e
-        else -> CommunityException(fallback, e?.message)
-    }
-
-    private suspend fun <T> communityOp(name: String, fallback: String, block: suspend () -> T): Result<T> {
-        val r = op(name, block)
-        return r.exceptionOrNull()?.let { Result.failure(communityFailure(it, fallback)) } ?: r
-    }
-
-    suspend fun communityList(query: String, page: Int, sort: CommunitySort): Result<CommunityPage> =
-        communityOp("communityList", "server") {
-            val result = community.list(query, page, sort)
-            for (t in result.themes) communitySeen[t.id] = t
-            mutex.withLock {
-                var changed = false
-                for (t in result.themes) for (e in entries) {
-                    if (e.communityId != t.id) continue
-                    if (e.communityMine != t.mine) {
-                        e.communityMine = t.mine
-                        changed = true
-                    }
-                    if (e.communityInstalled) {
-                        val v = communityUpdate(t.version, e.communityVersion)
-                        if (v != e.updateAvailable) {
-                            e.updateAvailable = v
-                            changed = true
-                        }
-                    }
-                }
-                if (changed) {
-                    saveLocked()
-                    relistLocked()
-                }
-            }
-            result
-        }
-
-    suspend fun installFromCommunity(theme: CommunityTheme): Result<InstalledTheme> =
-        communityOp("installFromCommunity", "invalid_theme") {
-            val existing = mutex.withLock { entries.firstOrNull { it.communityInstalled && it.communityId == theme.id }?.id }
-            val installed = downloadCommunity(theme, existing)
-            _themes.value.firstOrNull { it.id == installed.id } ?: installed
-        }
-
-    private suspend fun downloadCommunity(theme: CommunityTheme, forceId: String?): InstalledTheme {
-        val zip = File(appContext.cacheDir, "theme-community-${System.nanoTime()}.zip")
-        try {
-            community.download(theme.id, zip)
-            return installZip(zip, theme.name, enable = true, store = null, forceId = forceId, community = theme)
-        } finally {
-            zip.delete()
-        }
     }
 
     private suspend fun downloadAndInstall(t: StoreTheme, enable: Boolean, forceId: String? = null): InstalledTheme {
@@ -643,32 +534,29 @@ object ThemeManager {
         enable: Boolean,
         store: StoreTheme?,
         forceId: String? = null,
-        community: CommunityTheme? = null,
     ): InstalledTheme {
         val work = newWorkDir()
         try {
             ThemeZip.extract(zip, work)
             val themeRoot = ThemeZip.findThemeRoot(work) ?: throw IOException("No theme.json or theme.css in the zip")
-            return installFolder(themeRoot, fallbackName, enable, store, forceId, community)
+            return installFolder(themeRoot, fallbackName, enable, store, forceId)
         } finally {
             work.deleteRecursively()
         }
     }
 
-    /** A new community theme takes a free folder name instead of replacing a local theme with the same name. */
     private suspend fun installFolder(
         src: File,
         fallbackName: String?,
         enable: Boolean,
         store: StoreTheme?,
         forceId: String? = null,
-        community: CommunityTheme? = null,
     ): InstalledTheme {
         val parsed = ThemeLoader.loadManifest(src)
         val manifest = if (parsed.cssOnly) DeckyThemeManifest.cssOnly(fallbackName?.takeIf { it.isNotBlank() } ?: "Theme") else parsed
         val map = fetchClassMapIfNeeded(src, manifest, onlyWithoutTable = false)
         val result = mutex.withLock {
-            val id = forceId ?: if (community != null) freeId(themeId(manifest.name)) else themeId(manifest.name)
+            val id = forceId ?: themeId(manifest.name)
             val dest = themeDir(id)
             if (dest.exists()) dest.deleteRecursively()
             dest.parentFile?.mkdirs()
@@ -681,14 +569,6 @@ object ThemeManager {
             entry.storeId = store?.id
             entry.storeVersion = store?.version
             entry.updateAvailable = null
-            if (community != null) {
-                entry.communityId = community.id
-                entry.communityVersion = community.version
-                entry.communityInstalled = true
-                entry.communityMine = community.mine
-            } else {
-                entry.communityInstalled = false
-            }
             map?.let { classMap = it }
             saveLocked()
             recomputeLocked()
@@ -732,14 +612,6 @@ object ThemeManager {
     private fun cssFilesOf(dir: File): List<CssSheet> =
         dir.walkTopDown().maxDepth(8).filter { it.isFile && it.extension.equals("css", ignoreCase = true) }
             .take(MAX_THEME_CSS_FILES).mapNotNull { ThemeLoader.parseFile(it) }.toList()
-
-    private fun freeId(base: String): String {
-        fun taken(id: String) = entries.any { it.id.equals(id, ignoreCase = true) } || themeDir(id).exists()
-        if (!taken(base)) return base
-        var n = 2
-        while (taken("$base ($n)")) n++
-        return "$base ($n)"
-    }
 
     private fun themeId(name: String): String {
         var id = name.trim().map { if (it.isLetterOrDigit() || it in " ._-()") it else '_' }.joinToString("").trim().take(80)
@@ -920,8 +792,6 @@ object ThemeManager {
                     custom = e.custom,
                     native = native,
                     updateAvailable = e.updateAvailable,
-                    communityId = e.communityId,
-                    communityInstalled = e.communityInstalled,
                 ),
             )
         }
@@ -952,11 +822,11 @@ object ThemeManager {
         _activeSpec.value = spec
     }
 
-    /** Republishes [themes] after a change to update or community fields, which translation does not depend on. */
+    /** Republishes [themes] after a change to update fields, which translation does not depend on. */
     private fun relistLocked() {
         _themes.value = _themes.value.map { t ->
             val e = entries.firstOrNull { it.id == t.id } ?: return@map t
-            t.copy(updateAvailable = e.updateAvailable, communityId = e.communityId, communityInstalled = e.communityInstalled)
+            t.copy(updateAvailable = e.updateAvailable)
         }
     }
 
@@ -1057,10 +927,6 @@ object ThemeManager {
                         fonts = strMap(t["fonts"]),
                         storeId = (t["storeId"] as? JsonPrimitive)?.contentOrNull,
                         storeVersion = (t["storeVersion"] as? JsonPrimitive)?.contentOrNull,
-                        communityId = (t["communityId"] as? JsonPrimitive)?.contentOrNull,
-                        communityVersion = (t["communityVersion"] as? JsonPrimitive)?.contentOrNull?.toIntOrNull(),
-                        communityInstalled = (t["communityInstalled"] as? JsonPrimitive)?.booleanOrNull ?: false,
-                        communityMine = (t["communityMine"] as? JsonPrimitive)?.booleanOrNull ?: false,
                         custom = id == BuiltInTheme.ID || (t["custom"] as? JsonPrimitive)?.booleanOrNull ?: false,
                         name = (t["name"] as? JsonPrimitive)?.contentOrNull?.let(::customName),
                     )
@@ -1077,7 +943,7 @@ object ThemeManager {
         fun tryLoad(id: String): Boolean {
             val e = saved[id]
             // the first Custom theme is listed only once it was used; an untouched one is made again with New theme
-            if (e?.custom == true) return id != BuiltInTheme.ID || e.enabled || e.communityId != null ||
+            if (e?.custom == true) return id != BuiltInTheme.ID || e.enabled ||
                 e.choices.isNotEmpty() || e.colors.isNotEmpty() || e.images.isNotEmpty() || e.fonts.isNotEmpty()
             val dir = byId[id] ?: return false
             return try {
@@ -1122,10 +988,6 @@ object ThemeManager {
                             if (it.fonts.isNotEmpty()) put("fonts", obj(it.fonts))
                             it.storeId?.let { v -> put("storeId", JsonPrimitive(v)) }
                             it.storeVersion?.let { v -> put("storeVersion", JsonPrimitive(v)) }
-                            it.communityId?.let { v -> put("communityId", JsonPrimitive(v)) }
-                            it.communityVersion?.let { v -> put("communityVersion", JsonPrimitive(v)) }
-                            if (it.communityInstalled) put("communityInstalled", JsonPrimitive(true))
-                            if (it.communityMine) put("communityMine", JsonPrimitive(true))
                             if (it.custom) put("custom", JsonPrimitive(true))
                             it.name?.let { v -> put("name", JsonPrimitive(v)) }
                         },

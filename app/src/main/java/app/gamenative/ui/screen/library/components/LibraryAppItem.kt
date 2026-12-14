@@ -36,12 +36,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
 import app.gamenative.PrefManager
-import app.gamenative.data.GameCompatibilityStatus
-import app.gamenative.data.CommunityCompatibilitySummary
 import app.gamenative.data.GameSource
 import app.gamenative.data.LibraryItem
 import app.gamenative.ui.enums.PaneType
-import app.gamenative.ui.data.GameCardStats
 import app.gamenative.ui.icons.Amazon
 import app.gamenative.ui.icons.Ea
 import app.gamenative.ui.icons.Steam
@@ -73,12 +70,8 @@ internal fun AppItem(
     onFocus: () -> Unit = {},
     isRefreshing: Boolean = false,
     imageRefreshCounter: Long = 0L,
-    compatibilityStatus: GameCompatibilityStatus? = null,
-    communityCompatibility: CommunityCompatibilitySummary? = null,
-    gameStats: GameCardStats? = null,
     showFocusGlow: Boolean = true,
     enableFocusScale: Boolean = true,
-    animateStats: Boolean = true,
     showTitle: Boolean = true,
     skewTilt: Boolean = false,
     fillSize: Boolean = false,
@@ -135,9 +128,6 @@ internal fun AppItem(
             isFocused = isFocused,
             onFocusChanged = { isFocused = it },
             isRefreshing = isRefreshing,
-            compatibilityStatus = compatibilityStatus,
-            communityCompatibility = communityCompatibility,
-            gameStats = gameStats,
             context = context,
         )
 
@@ -161,12 +151,8 @@ internal fun AppItem(
                 hideText = true
                 alpha = 1f
             },
-            compatibilityStatus = compatibilityStatus,
-            communityCompatibility = communityCompatibility,
-            gameStats = gameStats,
             showFocusGlow = showFocusGlow,
             context = context,
-            animateStats = animateStats,
             showTitle = showTitle,
             skewTilt = skewTilt,
             fillSize = fillSize,
@@ -229,16 +215,9 @@ private fun Preview_AppItem() {
                         )
                     },
                     itemContent = {
-                        val status = when (it.index % 4) {
-                            0 -> GameCompatibilityStatus.COMPATIBLE
-                            1 -> GameCompatibilityStatus.GPU_COMPATIBLE
-                            2 -> GameCompatibilityStatus.NOT_COMPATIBLE
-                            else -> GameCompatibilityStatus.UNKNOWN
-                        }
                         AppItem(
                             appInfo = it,
                             onClick = {},
-                            compatibilityStatus = status,
                         )
                     },
                 )
@@ -272,17 +251,10 @@ private fun Preview_AppItemGrid() {
                     contentPadding = PaddingValues(20.dp),
                 ) {
                     items(items = appInfoList, key = { it.index }) { item ->
-                        val status = when (item.index % 4) {
-                            0 -> GameCompatibilityStatus.COMPATIBLE
-                            1 -> GameCompatibilityStatus.GPU_COMPATIBLE
-                            2 -> GameCompatibilityStatus.NOT_COMPATIBLE
-                            else -> GameCompatibilityStatus.UNKNOWN
-                        }
                         AppItem(
                             appInfo = item,
                             onClick = { },
                             paneType = PaneType.GRID_HERO,
-                            compatibilityStatus = status,
                         )
                     }
                 }

@@ -50,7 +50,6 @@ import androidx.compose.ui.unit.sp
 import app.gamenative.R
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.Image
-import app.gamenative.data.GameCompatibilityStatus
 import app.gamenative.data.GameSource
 import app.gamenative.data.LibraryItem
 import com.skydoves.landscapist.ImageOptions
@@ -275,7 +274,6 @@ private fun ShoulderTag(text: String, u: Dp, modifier: Modifier, onClick: () -> 
 @Composable
 private fun subtitle(game: LibraryItem, owned: app.gamenative.data.OwnedGames?): String {
     val parts = mutableListOf(sourceLabel(game.gameSource))
-    compatibilityLabel(game.compatibilityStatus)?.let { parts += it.first }
     val minutes = owned?.playtimeForever ?: 0
     if (minutes > 0) parts += stringResource(R.string.dualdeck_hours_played, playTimeText(minutes))
     val last = owned?.rtimeLastPlayed ?: 0
@@ -320,13 +318,4 @@ private fun sourceLabel(source: GameSource): String = when (source) {
     GameSource.AMAZON -> "Amazon"
     GameSource.EA -> "EA"
     GameSource.UBISOFT -> "Ubisoft"
-}
-
-@Composable
-private fun compatibilityLabel(status: GameCompatibilityStatus?): Pair<String, Color>? = when (status) {
-    GameCompatibilityStatus.RECOMMENDED -> stringResource(R.string.dualdeck_compat_recommended) to Color(0xFF4ADE80)
-    GameCompatibilityStatus.COMPATIBLE -> stringResource(R.string.dualdeck_compat_works) to Color(0xFF4ADE80)
-    GameCompatibilityStatus.GPU_COMPATIBLE -> stringResource(R.string.dualdeck_compat_gpu) to Color(0xFFFACC15)
-    GameCompatibilityStatus.NOT_COMPATIBLE -> stringResource(R.string.dualdeck_compat_not) to Color(0xFFF87171)
-    GameCompatibilityStatus.UNKNOWN, null -> null
 }

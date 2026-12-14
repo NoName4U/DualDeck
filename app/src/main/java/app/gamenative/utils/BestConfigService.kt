@@ -31,14 +31,10 @@ import org.json.JSONObject
 import timber.log.Timber
 
 /**
- * Service for fetching best configurations for games from GameNative API.
+ * Reads game configs (from community configs or an imported file), checks them against the installed
+ * components, and turns them into container settings.
  */
 object BestConfigService {
-    private const val API_BASE_URL = "https://api.gamenative.app/api/best-config"
-    private val httpClient = Net.http
-
-    // In-memory cache keyed by "${gameName}_${gpuName}"
-    private val cache = ConcurrentHashMap<String, BestConfigResponse>()
 
     /**
      * Data class for API response.
@@ -95,93 +91,6 @@ object BestConfigService {
     internal fun usesWowBox64(wineVersion: String, emulator: String): Boolean =
         wineVersion.contains("arm64ec", ignoreCase = true) &&
             !emulator.equals("FEXCore", ignoreCase = true)
-
-    /**
-     * Fetches best configuration for a game.
-     * Returns cached response if available, otherwise makes API call.
-     */
-    suspend fun fetchBestConfig(
-        context: Context,
-        gameName: String,
-        gpuName: String,
-        gameStore: String,
-    ): BestConfigResponse? = withContext(Dispatchers.IO) {
-        val cacheKey = "${gameName}_${gpuName}_${gameStore}"
-
-        // Check cache first
-        cache[cacheKey]?.let {
-            Timber.tag("BestConfigService").d("Using cached config for $cacheKey")
-            return@withContext it
-        }
-
-        try {
-            val requestBody = JSONObject().apply {
-                put("gameName", gameName)
-                put("gpuName", gpuName)
-                put("game_store", gameStore)
-                // Modern build can't run glibc containers — server should pick a config that
-                // doesn't require glibc when this is true.
-                put("modernBuild", BuildConfig.MODERN_ANDROID)
-                HardwareUtils.getSOCName()?.let { put("socModel", it) }
-                put("manufacturer", Build.MANUFACTURER)
-                put("model", Build.MODEL)
-                put("androidSdk", Build.VERSION.SDK_INT)
-                put("androidVersion", Build.VERSION.RELEASE)
-                put("appVersionCode", BuildConfig.VERSION_CODE)
-                val memInfo = ActivityManager.MemoryInfo()
-                (context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager)?.getMemoryInfo(memInfo)
-                if (memInfo.totalMem > 0) put("ramTotalMb", memInfo.totalMem / (1024L * 1024L))
-                GPUInformation.getVersion(context)?.takeIf { it.isNotBlank() }?.let { put("gpuDriverVersion", it) }
-            }
-
-            PlayIntegrity.signingCertSha256?.let { requestBody.put("signingCertSha256", it) }
-
-            val attestation = KeyAttestationHelper.getAttestationFields("https://api.gamenative.app")
-            if (attestation != null) {
-                requestBody.put("nonce", attestation.first)
-                requestBody.put("attestationChain", org.json.JSONArray(attestation.second))
-            }
-
-            val mediaType = "application/json".toMediaType()
-            val bodyString = requestBody.toString()
-            val body = bodyString.toRequestBody(mediaType)
-
-            val integrityToken = PlayIntegrity.requestToken(bodyString.toByteArray())
-
-            val requestBuilder = Request.Builder()
-                .url(API_BASE_URL)
-                .post(body)
-                .header("Content-Type", "application/json")
-            if (integrityToken != null) {
-                requestBuilder.header("X-Integrity-Token", integrityToken)
-            }
-            val request = requestBuilder.build()
-
-            httpClient.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) {
-                    Timber.tag("BestConfigService")
-                        .w("API request failed - HTTP ${response.code}")
-                    return@withContext null
-                }
-
-                val responseBody = response.body?.string() ?: return@withContext null
-                val jsonResponse = JSONObject(responseBody)
-
-                val bestConfigResponse = parseBestConfigResponse(jsonResponse, gameStore)
-
-                cache[cacheKey] = bestConfigResponse
-
-                Timber.tag("BestConfigService")
-                    .d("Fetched best config for $gameName on $gpuName (matchType: ${bestConfigResponse.matchType})")
-
-                bestConfigResponse
-            }
-        } catch (e: Exception) {
-            Timber.tag("BestConfigService")
-                .e(e, "Error fetching best config: ${e.message}")
-            null
-        }
-    }
 
     /**
      * Gets user-friendly compatibility message based on match type.

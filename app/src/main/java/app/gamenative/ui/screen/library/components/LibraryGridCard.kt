@@ -84,16 +84,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.gamenative.R
-import app.gamenative.data.CommunityCompatibilitySummary
-import app.gamenative.data.GameCompatibilityStatus
 import app.gamenative.data.GameSource
 import app.gamenative.data.LibraryItem
 import app.gamenative.service.gog.GOGService
-import app.gamenative.ui.component.CommunityCompatibilityBadge
-import app.gamenative.ui.component.CompatibilityBadge
-import app.gamenative.ui.component.GameStatsRow
 import app.gamenative.ui.component.focusRing
-import app.gamenative.ui.data.GameCardStats
 import app.gamenative.ui.enums.PaneType
 import app.gamenative.ui.theme.PluviaTheme
 import app.gamenative.ui.theme.ThemedTitleText
@@ -124,12 +118,8 @@ internal fun GridViewCard(
     imageAlpha: Float,
     onImageLoadFailed: () -> Unit,
     onImageLoaded: () -> Unit = {},
-    compatibilityStatus: GameCompatibilityStatus?,
-    communityCompatibility: CommunityCompatibilitySummary?,
-    gameStats: GameCardStats?,
     showFocusGlow: Boolean,
     context: Context,
-    animateStats: Boolean = true,
     showTitle: Boolean = true,
     skewTilt: Boolean = false,
     fillSize: Boolean = false,
@@ -166,8 +156,6 @@ internal fun GridViewCard(
     // an inward border, so a Shelf cover's ring is drawn that much outside the cover.
     val ringOutset = if (shelfCover) PluviaTheme.spec.focusStyle?.ringDp?.coerceAtLeast(0f)?.dp ?: 4.dp else 0.dp
     val topOverlayPadding = if (isCapsule || shelfCover) 8.dp else 4.dp
-    // Shelf covers are too narrow for most labels: only the focused one spells its status out.
-    val badgeLabel = focusedOverride ?: true
     val cardContentBottomPadding = if (isCapsule) 12.dp else 8.dp
     val topIconPadding = if (isCapsule) 10.dp else 8.dp
     val bottomGradientHeight = if (isCapsule) 80.dp else 56.dp
@@ -528,13 +516,6 @@ internal fun GridViewCard(
                         }
                     }
 
-                    if (!appInfo.isFeatured) {
-                        GameStatsRow(
-                            stats = gameStats,
-                            tint = PluviaTheme.subtitleColor(Color.White.copy(alpha = 0.55f)),
-                            animate = animateStats,
-                        )
-                    }
                 }
                 } else if (frost < 1f && isFocused && !hideBadges) {
                     Box(
@@ -546,41 +527,13 @@ internal fun GridViewCard(
                     }
                 }
 
-                // Top-left: Featured badge, GOG rating (store rec), or Recommended/compat badge
+                // Top-left: Featured badge
                 if (appInfo.isFeatured) {
                     FeaturedBadge(
                         modifier = Modifier
                             .align(Alignment.TopStart)
                             .padding(top = topOverlayPadding, start = topOverlayPadding),
                     )
-                } else if (!hideBadges) {
-                    if (!appInfo.isRecommended && communityCompatibility != null) {
-                        CommunityCompatibilityBadge(
-                            verdict = communityCompatibility.verdict,
-                            verdictLoaded = communityCompatibility.verdictLoaded,
-                            loadFailed = communityCompatibility.loadFailed,
-                            checking = communityCompatibility.isChecking,
-                            showLabel = badgeLabel,
-                            modifier = Modifier
-                                .align(Alignment.TopStart)
-                                .padding(top = topOverlayPadding, start = topOverlayPadding, end = topIconPadding + 24.dp),
-                        )
-                    } else {
-                        val badgeStatus = if (appInfo.isRecommended) {
-                            GameCompatibilityStatus.RECOMMENDED
-                        } else {
-                            compatibilityStatus
-                        }
-                        badgeStatus?.let { status ->
-                            CompatibilityBadge(
-                                status = status,
-                                showLabel = badgeLabel,
-                                modifier = Modifier
-                                    .align(Alignment.TopStart)
-                                    .padding(top = topOverlayPadding, start = topOverlayPadding),
-                            )
-                        }
-                    }
                 }
 
                 // Top-right: seed-game badge (store rec), source icon for normal cards

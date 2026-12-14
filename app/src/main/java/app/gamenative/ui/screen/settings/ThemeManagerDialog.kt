@@ -109,7 +109,6 @@ import app.gamenative.ui.component.PluviaSwitch
 import app.gamenative.PrefManager
 import app.gamenative.R
 import app.gamenative.service.SteamService
-import app.gamenative.theme.CommunityTheme
 import app.gamenative.theme.InstalledTheme
 import app.gamenative.theme.StoreTheme
 import app.gamenative.theme.ThemeCompat
@@ -142,7 +141,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private enum class ThemeTab { INSTALLED, COMMUNITY, STEAM_DECK, SOUNDS }
+private enum class ThemeTab { INSTALLED, STEAM_DECK, SOUNDS }
 
 private const val STARTER_THEME_FILE_NAME = "gamenative-starter-theme.zip"
 
@@ -213,7 +212,6 @@ fun ThemeManagerDialog(
     var pendingFont by remember { mutableStateOf<Pair<String, String>?>(null) }
     val store = remember { StoreState() }
     val updating = remember { mutableStateListOf<String>() }
-    val community = remember { CommunityState() }
     var newThemeOpen by remember { mutableStateOf(false) }
     var renameTarget by remember { mutableStateOf<InstalledTheme?>(null) }
     var scrollTo by remember { mutableStateOf<String?>(null) }
@@ -280,43 +278,6 @@ fun ThemeManagerDialog(
         }
     }
 
-    fun loadCommunity(reset: Boolean) {
-        if (!reset && community.loading) return
-        community.job?.cancel()
-        community.job = scope.launch {
-            community.loading = true
-            community.error = null
-            val nextPage = if (reset) 1 else community.page + 1
-            val result = withContext(Dispatchers.IO) {
-                ThemeManager.communityList(community.query.trim(), nextPage, community.sort)
-            }
-            result.onSuccess { page ->
-                if (reset) community.items.clear()
-                val fresh = page.themes.filter { item -> community.items.none { it.id == item.id } }
-                community.items.addAll(fresh)
-                community.page = nextPage
-                community.hasMore = page.hasMore
-                community.loaded = true
-            }.onFailure {
-                if (reset) community.items.clear()
-                community.error = communityErrorText(ctx, it)
-            }
-            community.loading = false
-        }
-    }
-
-    fun installFromCommunity(theme: CommunityTheme) {
-        if (theme.id in community.installing) return
-        scope.launch {
-            community.installing.add(theme.id)
-            val result = withContext(Dispatchers.IO) { ThemeManager.installFromCommunity(theme) }
-            community.installing.remove(theme.id)
-            snackbarHostState.showSnackbar(
-                result.fold({ ctx.getString(R.string.themes_installed_message, it.name) }, { communityErrorText(ctx, it) }),
-            )
-        }
-    }
-
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) { ThemeManager.checkForUpdates() }
     }
@@ -369,7 +330,6 @@ fun ThemeManagerDialog(
 
     LaunchedEffect(tab) {
         if (tab == ThemeTab.STEAM_DECK && !store.loaded) loadStore(reset = true)
-        if (tab == ThemeTab.COMMUNITY && !community.loaded && !community.loading) loadCommunity(reset = true)
         if (tab == ThemeTab.STEAM_DECK && store.compat == null) store.compat = ThemeCompat.load(ctx.applicationContext)
     }
 
@@ -421,7 +381,6 @@ fun ThemeManagerDialog(
                                     text = stringResource(
                                         when (entry) {
                                             ThemeTab.INSTALLED -> R.string.themes_tab_installed
-                                            ThemeTab.COMMUNITY -> R.string.themes_tab_community
                                             ThemeTab.STEAM_DECK -> R.string.themes_tab_steam_deck
                                             ThemeTab.SOUNDS -> R.string.themes_tab_sounds
                                         },
@@ -479,21 +438,6 @@ fun ThemeManagerDialog(
                                 imageLauncher.launch(arrayOf("image/*"))
                             }
                         },
-                    )
-
-                    ThemeTab.COMMUNITY -> CommunityThemesTab(
-                        state = community,
-                        installedByCommunityId = themes.filter { it.communityInstalled }.mapNotNull { t -> t.communityId?.let { it to t } }.toMap(),
-                        onSearch = { loadCommunity(reset = true) },
-                        onSortChange = { sort ->
-                            if (sort != community.sort) {
-                                community.sort = sort
-                                loadCommunity(reset = true)
-                            }
-                        },
-                        onLoadMore = { loadCommunity(reset = false) },
-                        onRetry = { loadCommunity(reset = community.items.isEmpty()) },
-                        onInstall = { installFromCommunity(it) },
                     )
 
                     ThemeTab.STEAM_DECK -> BrowseThemesTab(

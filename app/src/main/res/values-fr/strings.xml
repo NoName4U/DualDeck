@@ -648,12 +648,9 @@
     <string name="connection_retry">Réessayer</string>
 
     <!--Game Feedback Dialog -->
-    <string name="game_feedback_game_run">Comment le jeu s\'est-il exécuté ?</string>
-    <string name="game_feedback_issues_question">Sélectionnez les problèmes rencontrés :</string>
 
 
     <!-- Profile & Menu -->
-    <string name="help_and_support">Aide et support</string>
     <string name="go_online">Se connecter</string>
     <string name="go_offline">Se déconnecter</string>
     <string name="log_out">Déconnexion</string>
@@ -922,7 +919,6 @@
     <string name="allowed_orientations">Orientations autorisées</string>
     <string name="select_wine_debug_channels">Sélectionner les canaux de débogage Wine</string>
     <string name="cpu_label">CPU%d</string>
-    <string name="describe_what_happened">Décrivez ce qui s\'est passé</string>
 
     <!-- Driver Manager -->
     <string name="driver_manager">Gestionnaire de pilotes</string>
@@ -980,10 +976,6 @@
     <string name="settings_emulation_default_config_title">Modifier la configuration par défaut</string>
     <string name="settings_emulation_default_config_subtitle">Les paramètres de conteneur initiaux pour chaque jeu (n\'affecte pas les jeux déjà installés)</string>
     <string name="settings_emulation_default_config_dialog_title">Configuration de conteneur par défaut</string>
-    <string name="settings_emulation_auto_apply_known_config_title">Appliquer automatiquement la configuration connue</string>
-    <string name="settings_emulation_auto_apply_known_config_subtitle">Appliquer automatiquement les paramètres recommandés pour les jeux Steam au premier lancement</string>
-    <string name="settings_emulation_fex_code_map_upload_title">Envoyer les données de code FEX</string>
-    <string name="settings_emulation_fex_code_map_upload_subtitle">Envoie les blocs de code des exécutables d\'un jeu qui ont été exécutés et le code que FEX a traduit pour eux, sans données personnelles. Envoie aussi les pages de code que le jeu a modifiées pendant son exécution, la façon dont une région de code a été atteinte et les parties de ce code qui ont été exécutées. Généralement moins de 5 Mo par jeu.</string>
     <string name="settings_emulation_fex_code_cache_use_title">Utiliser les caches de code FEX (expérimental)</string>
     <string name="settings_emulation_fex_code_cache_use_subtitle">Peut accélérer les lancements et réduire l\'utilisation du processeur, peut occuper quelques centaines de Mo par jeu et ajoute une étape supplémentaire au lancement des jeux</string>
     <string name="settings_emulation_box64_presets_title">Préréglages Box64</string>
@@ -1077,23 +1069,10 @@
     <string name="themes_update_to">Mettre à jour vers %1$s</string>
     <string name="themes_update">Mettre à jour</string>
     <string name="themes_filter_all">Tous</string>
-    <string name="themes_tab_community">Communauté</string>
-    <string name="themes_community_sort_popular">Populaires</string>
-    <string name="themes_community_sort_new">Nouveaux</string>
-    <string name="themes_community_empty">Aucun thème de la communauté trouvé</string>
-    <string name="themes_community_error">Impossible de charger les thèmes de la communauté : %1$s</string>
-    <string name="themes_community_version">Version %1$d</string>
-    <string name="themes_community_error_invalid">Le thème n\'a pas été accepté : %1$s</string>
-    <string name="themes_community_error_text_rejected">Ce nom ou cette description n\'est pas autorisé. Essayez une autre formulation.</string>
-    <string name="themes_community_error_rate_limited">Trop de requêtes. Réessayez plus tard.</string>
-    <string name="themes_community_error_not_found">Ce thème n\'est plus disponible.</string>
-    <string name="themes_community_error_network">Connexion impossible. Vérifiez votre connexion Internet.</string>
-    <string name="themes_community_error_server">Une erreur s\'est produite. Réessayez plus tard.</string>
     <string name="themes_new_theme">Nouveau thème</string>
     <string name="themes_rename">Renommer</string>
     <string name="themes_share_name">Nom</string>
     <string name="themes_share_name_hint">Donnez un nom à votre thème</string>
-    <string name="themes_share_blocked_too_large">Ce thème est trop volumineux pour être partagé.</string>
     <string name="themes_tab_sounds">Sons</string>
     <string name="themes_sounds_interface">Sons de l\'interface</string>
     <string name="themes_sounds_interface_subtitle">Joue des sons lorsque vous vous déplacez et appuyez sur des boutons dans les menus</string>
@@ -1115,8 +1094,6 @@
     <string name="themes_sounds_store_error">Impossible de charger les packs de sons : %1$s</string>
     <string name="themes_sounds_store_empty">Aucun pack de sons trouvé</string>
     <string name="themes_sounds_delete_title">Supprimer le pack de sons ?</string>
-    <string name="themes_share_terms_changed">Les conditions de publication ont changé. Lisez-les et acceptez-les à nouveau pour partager.</string>
-    <string name="themes_share_forbidden">Ce compte ne peut pas partager de thèmes.</string>
     <plurals name="themes_downloads">
         <item quantity="one">%d téléchargement</item>
         <item quantity="other">%d téléchargements</item>
@@ -1286,9 +1263,7 @@
     <string name="library_not_installed">Non installé</string>
     <string name="library_family_shared">Partagé en famille</string>
     <string name="library_shared_short">Partagé</string>
-    <string name="library_compatible">Compatible</string>
     <string name="library_compatibility_unknown">Compatibilité inconnue</string>
-    <string name="library_not_compatible">Non compatible</string>
 
     <!-- Best Config Compatibility Messages -->
     <string name="best_config_exact_gpu_match">Configuration connue fonctionne sur votre appareil</string>
@@ -1301,68 +1276,9 @@
     <string name="best_config_missing_components_title">Configuration non appliquée</string>
     <string name="best_config_missing_components_message">Les composants requis suivants ne sont pas disponibles sur cet appareil :\n\n%1$s\n\nInstallez les composants manquants et réessayez.</string>
     <string name="best_config_known_config_invalid">Configuration connue invalide</string>
-    <string name="best_config_no_config_available">Aucune meilleure configuration disponible pour ce jeu</string>
-    <string name="best_config_fetch_failed">Échec de la récupération de la configuration. Vérifiez votre connexion réseau.</string>
     <string name="best_config_apply_anyway">Appliquer quand même</string>
     <string name="best_config_applied_with_defaults">Configuration appliquée, composants manquants remplacés par les valeurs par défaut</string>
     <string name="best_config_apply_failed">Échec de l\'application de la configuration : %s</string>
-    <string name="community_config_title">Configurations de la communauté</string>
-    <string name="community_config_close">Fermer les configurations de la communauté</string>
-    <string name="community_config_refresh">Actualiser les configurations de la communauté</string>
-    <string name="community_config_retry">Réessayer</string>
-    <string name="community_config_unknown_error">Erreur inconnue</string>
-    <string name="community_config_unknown">Inconnu</string>
-    <string name="community_config_load_failed">Impossible de charger les configurations de la communauté : %1$s</string>
-    <string name="community_config_game_not_found">Aucune entrée de compatibilité trouvée pour %1$s</string>
-    <string name="community_config_gpu_unknown">GPU indisponible</string>
-    <plurals name="community_config_result_count">
-        <item quantity="one">%1$d configuration</item>
-        <item quantity="other">%1$d configurations</item>
-    </plurals>
-    <string name="community_config_highest_rated">Les mieux notées</string>
-    <string name="community_config_newest">Les plus récentes</string>
-    <string name="community_config_same_device">Même appareil</string>
-    <string name="community_config_this_gpu">Même GPU</string>
-    <string name="community_config_compatible_gpus">Compatibles</string>
-    <string name="community_config_load_more">Charger plus</string>
-    <string name="community_config_no_device_results">Aucune configuration trouvée pour cet appareil.</string>
-    <string name="community_config_no_gpu_results">Aucune configuration trouvée pour ce GPU.</string>
-    <string name="community_config_no_compatible_results">Aucune configuration trouvée pour les GPU compatibles.</string>
-    <string name="community_config_show_this_gpu">Afficher ce GPU</string>
-    <string name="community_config_show_compatible_gpus">Afficher les GPU compatibles</string>
-    <string name="community_config_rating_value">%1$d/5</string>
-    <string name="community_config_fps_value">%1$s FPS</string>
-    <string name="community_config_details_title">Détails de la configuration</string>
-    <string name="community_config_other_gpu_warning">Ce résultat utilise un autre GPU. Les paramètres du pilote et du wrapper propres au GPU ne seront pas appliqués.</string>
-    <string name="community_config_run_details">Exécution de test</string>
-    <string name="community_config_rating">Note</string>
-    <string name="community_config_average_fps">FPS moyens</string>
-    <string name="community_config_device">Appareil</string>
-    <string name="community_config_gpu">GPU</string>
-    <string name="community_config_android">Android</string>
-    <string name="community_config_soc">SoC</string>
-    <string name="community_config_submitted">Envoyée</string>
-    <string name="community_config_session_length">Durée de la session</string>
-    <string name="community_config_game_store">Boutique du jeu</string>
-    <string name="community_config_custom_game">Jeu personnalisé</string>
-    <string name="community_config_settings">Paramètres</string>
-    <string name="community_config_additional_launch_settings">Paramètres de lancement supplémentaires</string>
-    <string name="community_config_apply_launch_arguments">Appliquer les arguments de lancement</string>
-    <string name="community_config_apply_environment_variables">Appliquer les variables d’environnement</string>
-    <string name="community_config_replaces_existing_value">Remplace la valeur actuelle</string>
-    <string name="community_config_dependencies">Dépendances</string>
-    <string name="community_config_dependencies_apply_check">Les dépendances seront vérifiées lors de l’application de la configuration.</string>
-    <string name="community_config_no_downloads">Aucun téléchargement depuis le manifeste n’est actuellement requis.</string>
-    <string name="community_config_downloads_required">Ces composants seront téléchargés automatiquement :\n%1$s</string>
-    <string name="community_config_tags">Étiquettes</string>
-    <string name="community_config_notes">Notes</string>
-    <string name="community_config_apply">Appliquer la configuration</string>
-    <string name="community_config_container">Conteneur</string>
-    <string name="community_config_wine">Wine ou Proton</string>
-    <string name="community_config_emulator">Émulateur</string>
-    <string name="community_config_wrapper">Wrapper DirectX</string>
-    <string name="community_config_box64_preset">Préréglage Box64</string>
-    <string name="community_config_driver">Pilote graphique</string>
     <string name="import_config">Importer la configuration</string>
     <string name="export_config">Exporter la configuration</string>
     <string name="library_app_type">Type d\'app</string>
@@ -1617,14 +1533,9 @@
     <string name="option_open_container">Ouvrir le conteneur</string>
     <string name="option_edit_container">Modifier le conteneur</string>
     <string name="option_reset_to_defaults">Réinitialiser le conteneur</string>
-    <string name="option_get_support">Obtenir de l\'aide</string>
-    <string name="option_submit_feedback">Envoyer un commentaire</string>
     <string name="option_reset_drm">Réinitialiser le DRM</string>
-    <string name="option_use_known_config">Utiliser la configuration connue</string>
-    <string name="option_browse_community_configs">Parcourir les configurations de la communauté</string>
 
     <!-- Recommendations -->
-    <string name="recommended_badge">Recommandé</string>
     <string name="recommended_about_heading">À propos de ce jeu</string>
     <string name="recommended_review_count">Basé sur %1$s avis</string>
     <string name="library_store_media_page">%1$d sur %2$d</string>
@@ -1716,14 +1627,12 @@
     <string name="game_launch_tip_7">Conseil : Utilisez les pilotes Turnip pour jouer aux jeux DirectX 12. La prise en charge de DirectX 12 pour les appareils qui ne supportent pas Turnip est actuellement limitée.</string>
     <string name="game_launch_tip_8">Conseil : Si les contrôles ne fonctionnent pas, activez Steam Input et vérifiez que votre application n\'est pas installée dans un espace privé.</string>
     <string name="game_launch_tip_9">Conseil : Pour ajouter des fichiers au jeu, placez-les dans le dossier Téléchargements de votre appareil, appuyez sur \"%s\" et ils seront sur le D: drive.</string>
-    <string name="game_launch_tip_10">Conseil : Importez une configuration depuis gamenative.app/compatibility pour votre GPU ou votre famille de GPU si vous n\'arrivez pas à faire fonctionner votre jeu.</string>
     <string name="game_launch_tip_11">Conseil : Utilisez le HUD de performances du menu rapide lorsque vous souhaitez des statistiques FPS en jeu.</string>
     <string name="game_launch_tip_12">Conseil : Si votre jeu n\'a pas de son, utilisez Proton 10 pour extraire automatiquement les DLLs XAudio.</string>
     <string name="game_launch_tip_13">Conseil : Vous pouvez activer ou désactiver la manette à l\'écran avec la touche retour de votre appareil.</string>
     <string name="game_launch_tip_14">Conseil : Vous pouvez faire apparaître le clavier avec la touche retour de votre appareil.</string>
     <string name="game_launch_tip_15">Conseil : Vous pouvez taper avec deux doigts à l\'intérieur du conteneur pour un clic droit.</string>
     <string name="game_launch_tip_16">Conseil : Si vous utilisez la manette à l\'écran, vous pouvez désactiver la souris pour éviter les touches accidentelles.</string>
-    <string name="game_launch_tip_17">Conseil : Signalez les problèmes sur Discord pour que nous puissions les corriger.</string>
     <string name="game_launch_tip_18">Conseil : Utilisez le pilote Turnip Gen8 V25/V30 ou MrPurple T26 si vous êtes sur un appareil 8 Elite.</string>
     <string name="game_launch_tip_19">Conseil : Abaissez la résolution et utilisez FSR depuis le menu rapide en jeu pour augmenter les performances.</string>
     <string name="game_launch_tip_20">Conseil : Si toute l\'application plante après le chargement d\'un jeu, votre appareil manque de RAM.</string>
@@ -1775,19 +1684,7 @@
     <string name="screen_effects_scaling_mode_natural_desc">Teinte plus chaude.</string>
     <string name="screen_effects_fsr_sharpness">Netteté FSR</string>
     <string name="screen_effects_fsr_sharpness_value">%1$d/5</string>
-    <string name="stats_key_runs">Lancements réussis sur votre GPU</string>
-    <string name="stats_key_reviews">Avis 5 étoiles (votre GPU / votre appareil)</string>
-    <string name="stats_key_fps">FPS attendus</string>
-    <string name="stats_key_session">Session la plus longue sur votre appareil</string>
-    <string name="sort_fps">FPS attendus</string>
-    <string name="sort_runs">Lancements réussis</string>
-    <string name="sort_reviews">Avis 5 étoiles (appareil)</string>
-    <string name="sort_reviews_gpu">Avis 5 étoiles (GPU)</string>
     <string name="filter_expired">Expiré</string>
-    <string name="filter_playable">Jouable (30+ FPS)</string>
-    <string name="filter_five_star_device">Avis 5 étoiles sur l\'appareil</string>
-    <string name="filter_five_star_gpu">Avis 5 étoiles sur le GPU</string>
-    <string name="filter_proven_gpu">Éprouvé sur votre GPU</string>
     <string name="vibration_intensity">Intensité des vibrations</string>
     <string name="option_import_files">Importer des fichiers</string>
     <string name="option_export_files">Exporter des fichiers</string>
@@ -2667,58 +2564,6 @@
     <string name="control_profile_failed">Échec de l’opération sur le profil de commandes : %1$s</string>
     <string name="control_profile_delete_title">Supprimer le profil de commandes ?</string>
     <string name="control_profile_delete_message">Retirer « %1$s » de la bibliothèque ? Les jeux déjà configurés avec ce profil conserveront leurs commandes.</string>
-    <string name="sort_compatibility">Compatibilité</string>
-    <string name="community_compatibility_details">Détails</string>
-    <string name="community_compatibility_expanded">Développé</string>
-    <string name="community_compatibility_collapsed">Réduit</string>
-    <string name="community_compatibility_short_disclaimer">Les résultats de la communauté ne sont pas une garantie.</string>
-    <string name="community_compatibility_unreliable_short">Résultats peu fiables ; la jouabilité n’est pas confirmée.</string>
-    <string name="community_compatibility_performance_caution">Les performances signalées peuvent être limitées.</string>
-    <string name="community_compatibility_checking_short">Vérification…</string>
-    <string name="community_compatibility_unavailable_short">Indisponible</string>
-    <string name="community_compatibility_unavailable">Impossible de charger la compatibilité</string>
-    <string name="community_compatibility_missing_tier">La réponse ne contient pas les données matérielles nécessaires pour appliquer le résultat à votre appareil.</string>
-    <string name="community_compatibility_works">Fonctionne bien</string>
-    <string name="community_compatibility_should">Fonctionne</string>
-    <string name="community_compatibility_may">Peut fonctionner</string>
-    <string name="community_compatibility_mixed">Peu fiable</string>
-    <string name="community_compatibility_wont">Ne fonctionne pas</string>
-    <string name="community_compatibility_unknown">Non testé</string>
-    <string name="community_compatibility_checking">Vérification de la compatibilité…</string>
-    <plurals name="community_compatibility_device_evidence">
-        <item quantity="one">%1$d configuration partagée évaluée de ce modèle d’appareil</item>
-        <item quantity="other">%1$d configurations partagées évaluées de ce modèle d’appareil</item>
-    </plurals>
-    <plurals name="community_compatibility_gpu_evidence">
-        <item quantity="one">%1$d configuration partagée évaluée avec votre GPU</item>
-        <item quantity="other">%1$d configurations partagées évaluées avec votre GPU</item>
-    </plurals>
-    <string name="community_compatibility_no_reports">Aucune configuration partagée trouvée pour votre matériel</string>
-    <string name="community_compatibility_configs_unavailable">Certaines données de compatibilité n’ont pas pu être chargées. Affichage des données disponibles.</string>
-    <string name="community_compatibility_retry">Réessayer</string>
-    <string name="community_compatibility_fps_median">Médiane signalée : %1$d FPS</string>
-    <string name="community_compatibility_fps_device">%1$s sur votre modèle d’appareil.</string>
-    <string name="community_compatibility_fps_soc">%1$s avec le même chipset.</string>
-    <string name="community_compatibility_fps_gpu">%1$s avec votre GPU.</string>
-    <string name="community_compatibility_fps_family">%1$s avec des GPU compatibles.</string>
-    <string name="community_compatibility_view_reports">Configurations</string>
-    <string name="community_config_install_before_apply">Installez ce jeu avant d’appliquer une configuration de la communauté.</string>
-    <plurals name="community_compatibility_model_sessions">
-        <item quantity="one">Selon %1$d session enregistrée sur votre modèle d’appareil.</item>
-        <item quantity="other">Selon %1$d sessions enregistrées sur votre modèle d’appareil.</item>
-    </plurals>
-    <plurals name="community_compatibility_soc_sessions">
-        <item quantity="one">Selon %1$d session enregistrée avec le même chipset.</item>
-        <item quantity="other">Selon %1$d sessions enregistrées avec le même chipset.</item>
-    </plurals>
-    <plurals name="community_compatibility_gpu_sessions">
-        <item quantity="one">Selon %1$d session enregistrée avec votre GPU.</item>
-        <item quantity="other">Selon %1$d sessions enregistrées avec votre GPU.</item>
-    </plurals>
-    <plurals name="community_compatibility_family_sessions">
-        <item quantity="one">Selon %1$d session enregistrée dans votre famille de GPU.</item>
-        <item quantity="other">Selon %1$d sessions enregistrées dans votre famille de GPU.</item>
-    </plurals>
     <string name="save_upload_waiting">En attente d\'une connexion pour envoyer votre sauvegarde</string>
     <string name="save_upload_uploading">Envoi de votre sauvegarde</string>
     <string name="save_upload_cancel">Annuler l\'envoi</string>

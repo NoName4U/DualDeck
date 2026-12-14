@@ -133,11 +133,6 @@ private val TYPE_FILTERS = listOf(
 private val STATUS_FILTERS = listOf(
     AppFilter.INSTALLED,
     AppFilter.SHARED,
-    AppFilter.COMPATIBLE,
     AppFilter.EXPIRED,
-    AppFilter.PLAYABLE,
-    AppFilter.FIVE_STAR,
-    AppFilter.FIVE_STAR_GPU,
-    AppFilter.PROVEN_GPU,
     AppFilter.VR,
 )

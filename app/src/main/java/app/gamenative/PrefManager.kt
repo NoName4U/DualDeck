@@ -1763,12 +1763,6 @@ object PrefManager {
         get() = getPref(APP_LANGUAGE, "")
         set(value) = setPref(APP_LANGUAGE, value)
 
-    // auto-apply known config from BestConfigService on first container creation
-    private val AUTO_APPLY_KNOWN_CONFIG = booleanPreferencesKey("auto_apply_known_config")
-    var autoApplyKnownConfig: Boolean
-        get() = getPref(AUTO_APPLY_KNOWN_CONFIG, true)
-        set(value) = setPref(AUTO_APPLY_KNOWN_CONFIG, value)
-
     // Game compatibility cache (JSON string)
     private val GAME_COMPATIBILITY_CACHE = stringPreferencesKey("game_compatibility_cache")
     var gameCompatibilityCache: String
@@ -1806,11 +1800,6 @@ object PrefManager {
     var keyAttestationAvailable: Boolean
         get() = getPref(KEY_ATTESTATION_AVAILABLE, false)
         set(value) = setPref(KEY_ATTESTATION_AVAILABLE, value)
-
-    private val PLAY_INTEGRITY_AVAILABLE = booleanPreferencesKey("play_integrity_available")
-    var playIntegrityAvailable: Boolean
-        get() = getPref(PLAY_INTEGRITY_AVAILABLE, false)
-        set(value) = setPref(PLAY_INTEGRITY_AVAILABLE, value)
 
     private val GOG_AMAZON_PATH_MIGRATED = booleanPreferencesKey("gog_amazon_path_migrated")
     var gogAmazonPathMigrated: Boolean

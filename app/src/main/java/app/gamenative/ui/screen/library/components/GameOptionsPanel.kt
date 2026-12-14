@@ -363,8 +363,6 @@ private fun getIconForOption(type: AppOptionMenuType): ImageVector {
         AppOptionMenuType.EditContainer -> Icons.Default.Settings
         AppOptionMenuType.ResetToDefaults -> Icons.Default.RestartAlt
         AppOptionMenuType.ResetDrm -> Icons.Default.Key
-        AppOptionMenuType.UseKnownConfig -> Icons.Default.Build
-        AppOptionMenuType.BrowseCommunityConfigs -> Icons.Default.Search
         AppOptionMenuType.Uninstall -> Icons.Default.Delete
         AppOptionMenuType.VerifyFiles -> Icons.Default.VerifiedUser
         AppOptionMenuType.Update -> Icons.Default.Update
@@ -428,8 +426,6 @@ private fun groupOptions(options: List<AppMenuOption>): Map<OptionCategory, List
             // Container Settings
             AppOptionMenuType.ResetToDefaults,
             AppOptionMenuType.ResetDrm,
-            AppOptionMenuType.UseKnownConfig,
-            AppOptionMenuType.BrowseCommunityConfigs,
             AppOptionMenuType.ImportConfig,
             AppOptionMenuType.ExportConfig,
             AppOptionMenuType.ImportFiles,

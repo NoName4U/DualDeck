@@ -630,12 +630,9 @@
     <string name="connection_retry">Повторити</string>
 
     <!--Game Feedback Dialog -->
-    <string name="game_feedback_game_run">Як працювала гра?</string>
-    <string name="game_feedback_issues_question">Оберіть знайдені проблеми:</string>
 
 
     <!-- Profile & Menu -->
-    <string name="help_and_support">Довідка та підтримка</string>
     <string name="go_online">Увійти в мережу</string>
     <string name="go_offline">Вийти з мережі</string>
     <string name="log_out">Вийти з акаунта</string>
@@ -904,7 +901,6 @@
     <string name="allowed_orientations">Дозволені орієнтації екрану</string>
     <string name="select_wine_debug_channels">Обрати канали налагодження Wine</string>
     <string name="cpu_label">CPU%d</string>
-    <string name="describe_what_happened">Опишіть, що сталось</string>
 
     <!-- Driver Manager -->
     <string name="driver_manager">Менеджер драйверів</string>
@@ -962,10 +958,6 @@
     <string name="settings_emulation_default_config_title">Змінити стандартну конфігурацію</string>
     <string name="settings_emulation_default_config_subtitle">Стандартні налаштування контейнера для кожної гри (не впливає на вже інстальовані ігри)</string>
     <string name="settings_emulation_default_config_dialog_title">Стандартні налаштування контейнера</string>
-    <string name="settings_emulation_auto_apply_known_config_title">Автоматично застосовувати відому конфігурацію</string>
-    <string name="settings_emulation_auto_apply_known_config_subtitle">Автоматично застосовувати рекомендовані налаштування для ігор Steam при першому запуску</string>
-	<string name="settings_emulation_fex_code_map_upload_title">Надсилати дані коду FEX</string>
-	<string name="settings_emulation_fex_code_map_upload_subtitle">Надсилає відомості про те, які блоки коду виконуваних файлів гри виконувалися, і код, який FEX для них транслював, без особистих даних. Також надсилає, які сторінки коду гра змінила під час роботи, як виконувався вхід в область коду і які частини цього коду виконувалися. Зазвичай менше 5 МБ на гру.</string>
 	<string name="settings_emulation_fex_code_cache_use_title">Використовувати кеш коду FEX (експериментально)</string>
 	<string name="settings_emulation_fex_code_cache_use_subtitle">Може пришвидшити запуск і зменшити навантаження на процесор, може займати кілька сотень МБ на гру та додає додатковий крок під час запуску ігор</string>
     <string name="settings_emulation_box64_presets_title">Box64 Пресети</string>
@@ -1059,23 +1051,10 @@
     <string name="themes_update_to">Оновити до %1$s</string>
     <string name="themes_update">Оновити</string>
     <string name="themes_filter_all">Усі</string>
-    <string name="themes_tab_community">Спільнота</string>
-    <string name="themes_community_sort_popular">Популярні</string>
-    <string name="themes_community_sort_new">Нові</string>
-    <string name="themes_community_empty">Теми спільноти не знайдено</string>
-    <string name="themes_community_error">Не вдалося завантажити теми спільноти: %1$s</string>
-    <string name="themes_community_version">Версія %1$d</string>
-    <string name="themes_community_error_invalid">Тему не прийнято: %1$s</string>
-    <string name="themes_community_error_text_rejected">Ця назва або опис неприпустимі. Спробуйте інші слова.</string>
-    <string name="themes_community_error_rate_limited">Забагато запитів. Спробуйте пізніше.</string>
-    <string name="themes_community_error_not_found">Ця тема більше недоступна.</string>
-    <string name="themes_community_error_network">Не вдалося під\'єднатися. Перевірте з\'єднання з інтернетом.</string>
-    <string name="themes_community_error_server">Щось пішло не так. Спробуйте пізніше.</string>
     <string name="themes_new_theme">Нова тема</string>
     <string name="themes_rename">Перейменувати</string>
     <string name="themes_share_name">Назва</string>
     <string name="themes_share_name_hint">Дайте темі назву</string>
-    <string name="themes_share_blocked_too_large">Ця тема завелика, щоб нею поділитися.</string>
     <string name="themes_tab_sounds">Звуки</string>
     <string name="themes_sounds_interface">Звуки інтерфейсу</string>
     <string name="themes_sounds_interface_subtitle">Відтворювати звуки під час переміщення та натискання кнопок у меню</string>
@@ -1097,8 +1076,6 @@
     <string name="themes_sounds_store_error">Не вдалося завантажити набори звуків: %1$s</string>
     <string name="themes_sounds_store_empty">Наборів звуків не знайдено</string>
     <string name="themes_sounds_delete_title">Видалити набір звуків?</string>
-    <string name="themes_share_terms_changed">Умови завантаження змінилися. Прочитайте їх і знову прийміть, щоб поділитися.</string>
-    <string name="themes_share_forbidden">Цей обліковий запис не може ділитися темами.</string>
     <plurals name="themes_downloads">
         <item quantity="one">%d завантаження</item>
         <item quantity="few">%d завантаження</item>
@@ -1269,9 +1246,7 @@
     <string name="library_not_installed">Не інстальовано</string>
     <string name="library_family_shared">Сімейна бібліотека</string>
     <string name="library_shared_short">Спільний доступ</string>
-    <string name="library_compatible">Сумісно</string>
     <string name="library_compatibility_unknown">Сумісність невідома</string>
-    <string name="library_not_compatible">Несумісно</string>
 
     <!-- Best Config Compatibility Messages -->
     <string name="best_config_exact_gpu_match">Відома конфігурація працює на вашому пристрої</string>
@@ -1284,70 +1259,9 @@
     <string name="best_config_missing_components_title">Конфігурацію не застосовано</string>
     <string name="best_config_missing_components_message">Наступні необхідні компоненти недоступні на цьому пристрої:\n\n%1$s\n\nВстановіть відсутні компоненти та спробуйте знову.</string>
     <string name="best_config_known_config_invalid">Відома конфігурація недійсна</string>
-    <string name="best_config_no_config_available">Немає доступної найкращої конфігурації для цієї гри</string>
-    <string name="best_config_fetch_failed">Не вдалося отримати конфігурацію. Перевірте підключення до мережі.</string>
     <string name="best_config_apply_anyway">Застосувати все одно</string>
     <string name="best_config_applied_with_defaults">Конфігурацію застосовано, відсутні компоненти замінено значеннями за замовчуванням</string>
     <string name="best_config_apply_failed">Не вдалося застосувати конфігурацію: %s</string>
-    <string name="community_config_title">Конфігурації спільноти</string>
-    <string name="community_config_close">Закрити конфігурації спільноти</string>
-    <string name="community_config_refresh">Оновити конфігурації спільноти</string>
-    <string name="community_config_retry">Повторити</string>
-    <string name="community_config_unknown_error">Невідома помилка</string>
-    <string name="community_config_unknown">Невідомо</string>
-    <string name="community_config_load_failed">Не вдалося завантажити конфігурації спільноти: %1$s</string>
-    <string name="community_config_game_not_found">Для %1$s не знайдено запису про сумісність</string>
-    <string name="community_config_gpu_unknown">GPU недоступний</string>
-    <plurals name="community_config_result_count">
-        <item quantity="one">%1$d конфігурація</item>
-        <item quantity="few">%1$d конфігурації</item>
-        <item quantity="many">%1$d конфігурацій</item>
-        <item quantity="other">%1$d конфігурації</item>
-    </plurals>
-    <string name="community_config_highest_rated">За рейтингом</string>
-    <string name="community_config_newest">Найновіші</string>
-    <string name="community_config_same_device">Той самий пристрій</string>
-    <string name="community_config_this_gpu">Той самий GPU</string>
-    <string name="community_config_compatible_gpus">Сумісні</string>
-    <string name="community_config_load_more">Завантажити ще</string>
-    <string name="community_config_no_device_results">Для цього пристрою не знайдено конфігурацій.</string>
-    <string name="community_config_no_gpu_results">Для цього GPU не знайдено конфігурацій.</string>
-    <string name="community_config_no_compatible_results">Конфігурацій для сумісних GPU не знайдено.</string>
-    <string name="community_config_show_this_gpu">Показати цей GPU</string>
-    <string name="community_config_show_compatible_gpus">Показати сумісні GPU</string>
-    <string name="community_config_rating_value">%1$d/5</string>
-    <string name="community_config_fps_value">%1$s FPS</string>
-    <string name="community_config_details_title">Відомості про конфігурацію</string>
-    <string name="community_config_other_gpu_warning">Цей результат отримано з іншим GPU. Налаштування драйвера та обгортки, що залежать від GPU, не буде застосовано.</string>
-    <string name="community_config_run_details">Тестовий запуск</string>
-    <string name="community_config_rating">Оцінка</string>
-    <string name="community_config_average_fps">Середній FPS</string>
-    <string name="community_config_device">Пристрій</string>
-    <string name="community_config_gpu">GPU</string>
-    <string name="community_config_android">Android</string>
-    <string name="community_config_soc">SoC</string>
-    <string name="community_config_submitted">Надіслано</string>
-    <string name="community_config_session_length">Тривалість сеансу</string>
-    <string name="community_config_game_store">Магазин гри</string>
-    <string name="community_config_custom_game">Користувацька гра</string>
-    <string name="community_config_settings">Налаштування</string>
-    <string name="community_config_additional_launch_settings">Додаткові параметри запуску</string>
-    <string name="community_config_apply_launch_arguments">Застосувати аргументи запуску</string>
-    <string name="community_config_apply_environment_variables">Застосувати змінні середовища</string>
-    <string name="community_config_replaces_existing_value">Замінює поточне значення</string>
-    <string name="community_config_dependencies">Залежності</string>
-    <string name="community_config_dependencies_apply_check">Залежності буде перевірено під час застосування конфігурації.</string>
-    <string name="community_config_no_downloads">Зараз завантаження компонентів із маніфесту не потрібне.</string>
-    <string name="community_config_downloads_required">Ці компоненти буде завантажено автоматично:\n%1$s</string>
-    <string name="community_config_tags">Теги</string>
-    <string name="community_config_notes">Примітки</string>
-    <string name="community_config_apply">Застосувати конфігурацію</string>
-    <string name="community_config_container">Контейнер</string>
-    <string name="community_config_wine">Wine або Proton</string>
-    <string name="community_config_emulator">Емулятор</string>
-    <string name="community_config_wrapper">Обгортка DirectX</string>
-    <string name="community_config_box64_preset">Передналаштування Box64</string>
-    <string name="community_config_driver">Графічний драйвер</string>
     <string name="import_config">Імпортувати конфігурацію</string>
     <string name="export_config">Експортувати конфігурацію</string>
     <string name="library_app_type">Тип застосунку</string>
@@ -1604,14 +1518,9 @@
     <string name="option_open_container">Відкрити контейнер</string>
     <string name="option_edit_container">Редагувати контейнер</string>
     <string name="option_reset_to_defaults">Скинути контейнер</string>
-    <string name="option_get_support">Отримати підтримку</string>
-    <string name="option_submit_feedback">Надіслати відгук</string>
     <string name="option_reset_drm">Скинути DRM</string>
-    <string name="option_use_known_config">Використати відому конфігурацію</string>
-    <string name="option_browse_community_configs">Переглянути конфігурації спільноти</string>
 
     <!-- Recommendations -->
-    <string name="recommended_badge">Рекомендовано</string>
     <string name="recommended_about_heading">Про цю гру</string>
     <string name="recommended_review_count">На основі %1$s відгуків</string>
     <string name="library_store_media_page">%1$d з %2$d</string>
@@ -1705,14 +1614,12 @@
     <string name="game_launch_tip_7">Порада: Використовуйте драйвери Turnip, щоб грати в ігри DirectX 12. Підтримка DirectX 12 для пристроїв, які не підтримують Turnip, наразі обмежена.</string>
     <string name="game_launch_tip_8">Порада: Якщо керування не працює, увімкніть Steam Input та перевірте, що ваш застосунок не встановлено у приватний простір.</string>
     <string name="game_launch_tip_9">Порада: Щоб додати файли до гри, помістіть їх у папку Downloads вашого пристрою, натисніть \"%s\" — і вони з\'являться на D: drive.</string>
-    <string name="game_launch_tip_10">Порада: Імпортуйте конфігурацію з gamenative.app/compatibility для вашого GPU або сімейства GPU, якщо не вдається запустити гру.</string>
     <string name="game_launch_tip_11">Порада: Використовуйте HUD продуктивності в швидкому меню, коли хочете бачити статистику FPS у грі.</string>
     <string name="game_launch_tip_12">Порада: Якщо у вашій грі немає звуку, використовуйте Proton 10 для автоматичного видобування XAudio DLLs.</string>
     <string name="game_launch_tip_13">Порада: Ви можете ввімкнути або вимкнути екранний контролер за допомогою кнопки «Назад» на вашому пристрої.</string>
     <string name="game_launch_tip_14">Порада: Ви можете викликати клавіатуру за допомогою кнопки «Назад» на вашому пристрої.</string>
     <string name="game_launch_tip_15">Порада: Ви можете натиснути двома пальцями всередині контейнера для клацання правою кнопкою миші.</string>
     <string name="game_launch_tip_16">Порада: Якщо ви використовуєте екранний контролер, ви можете вимкнути мишу, щоб запобігти випадковим дотикам.</string>
-    <string name="game_launch_tip_17">Порада: Повідомляйте про проблеми в Discord, щоб ми могли їх виправити.</string>
     <string name="game_launch_tip_18">Порада: Використовуйте драйвер Turnip Gen8 V25/V30 або MrPurple T26, якщо у вас пристрій 8 Elite.</string>
     <string name="game_launch_tip_19">Порада: Зменшіть роздільну здатність і використовуйте FSR зі швидкого меню в грі для підвищення продуктивності.</string>
     <string name="game_launch_tip_20">Порада: Якщо весь застосунок вилітає після завантаження гри, вашому пристрою бракує RAM.</string>
@@ -1764,19 +1671,7 @@
     <string name="screen_effects_scaling_mode_natural_desc">Тепліший відтінок.</string>
     <string name="screen_effects_fsr_sharpness">Чіткість FSR</string>
     <string name="screen_effects_fsr_sharpness_value">%1$d/5</string>
-    <string name="stats_key_runs">Успішні запуски на вашому GPU</string>
-    <string name="stats_key_reviews">5-зіркові відгуки (ваш GPU / ваш пристрій)</string>
-    <string name="stats_key_fps">Очікуваний FPS</string>
-    <string name="stats_key_session">Найдовша сесія на вашому пристрої</string>
-    <string name="sort_fps">Очікуваний FPS</string>
-    <string name="sort_runs">Успішні запуски</string>
-    <string name="sort_reviews">5-зіркові відгуки (пристрій)</string>
-    <string name="sort_reviews_gpu">5-зіркові відгуки (GPU)</string>
     <string name="filter_expired">Прострочено</string>
-    <string name="filter_playable">Придатна (30+ FPS)</string>
-    <string name="filter_five_star_device">5-зіркові відгуки на пристрої</string>
-    <string name="filter_five_star_gpu">5-зіркові відгуки на GPU</string>
-    <string name="filter_proven_gpu">Перевірено на вашому GPU</string>
     <string name="vibration_intensity">Інтенсивність вібрації</string>
     <string name="option_import_files">Імпорт файлів</string>
     <string name="option_export_files">Експорт файлів</string>
@@ -2675,70 +2570,6 @@
     <string name="control_profile_failed">Не вдалося виконати операцію з профілем керування: %1$s</string>
     <string name="control_profile_delete_title">Видалити профіль керування?</string>
     <string name="control_profile_delete_message">Видалити «%1$s» з бібліотеки? Ігри, уже налаштовані з ним, збережуть своє керування.</string>
-    <string name="sort_compatibility">Сумісність</string>
-    <string name="community_compatibility_details">Подробиці</string>
-    <string name="community_compatibility_expanded">Розгорнуто</string>
-    <string name="community_compatibility_collapsed">Згорнуто</string>
-    <string name="community_compatibility_short_disclaimer">Результати спільноти не є гарантією.</string>
-    <string name="community_compatibility_unreliable_short">Нестабільні результати; можливість грати не підтверджена.</string>
-    <string name="community_compatibility_performance_caution">Повідомлена продуктивність може бути обмеженою.</string>
-    <string name="community_compatibility_checking_short">Перевірка…</string>
-    <string name="community_compatibility_unavailable_short">Недоступно</string>
-    <string name="community_compatibility_unavailable">Не вдалося завантажити сумісність</string>
-    <string name="community_compatibility_missing_tier">У відповіді немає даних про обладнання, потрібних для застосування результату до вашого пристрою.</string>
-    <string name="community_compatibility_works">Працює добре</string>
-    <string name="community_compatibility_should">Працює</string>
-    <string name="community_compatibility_may">Може працювати</string>
-    <string name="community_compatibility_mixed">Нестабільно</string>
-    <string name="community_compatibility_wont">Не працює</string>
-    <string name="community_compatibility_unknown">Не перевірено</string>
-    <string name="community_compatibility_checking">Перевірка сумісності…</string>
-    <plurals name="community_compatibility_device_evidence">
-        <item quantity="one">%1$d оцінена спільна конфігурація з цієї моделі пристрою</item>
-        <item quantity="few">%1$d оцінені спільні конфігурації з цієї моделі пристрою</item>
-        <item quantity="many">%1$d оцінених спільних конфігурацій з цієї моделі пристрою</item>
-        <item quantity="other">%1$d оціненої спільної конфігурації з цієї моделі пристрою</item>
-    </plurals>
-    <plurals name="community_compatibility_gpu_evidence">
-        <item quantity="one">%1$d оцінена спільна конфігурація з вашим GPU</item>
-        <item quantity="few">%1$d оцінені спільні конфігурації з вашим GPU</item>
-        <item quantity="many">%1$d оцінених спільних конфігурацій з вашим GPU</item>
-        <item quantity="other">%1$d оціненої спільної конфігурації з вашим GPU</item>
-    </plurals>
-    <string name="community_compatibility_no_reports">Не знайдено спільних конфігурацій для вашого обладнання</string>
-    <string name="community_compatibility_configs_unavailable">Не вдалося завантажити частину даних про сумісність. Показано доступні дані.</string>
-    <string name="community_compatibility_retry">Повторити</string>
-    <string name="community_compatibility_fps_median">Медіанна частота: %1$d FPS</string>
-    <string name="community_compatibility_fps_device">%1$s на вашій моделі пристрою.</string>
-    <string name="community_compatibility_fps_soc">%1$s із тим самим чипсетом.</string>
-    <string name="community_compatibility_fps_gpu">%1$s із вашим GPU.</string>
-    <string name="community_compatibility_fps_family">%1$s із сумісними GPU.</string>
-    <string name="community_compatibility_view_reports">Конфігурації</string>
-    <string name="community_config_install_before_apply">Установіть цю гру перед застосуванням конфігурації спільноти.</string>
-    <plurals name="community_compatibility_model_sessions">
-        <item quantity="one">На основі %1$d записаного сеансу на вашій моделі пристрою.</item>
-        <item quantity="few">На основі %1$d записаних сеансів на вашій моделі пристрою.</item>
-        <item quantity="many">На основі %1$d записаних сеансів на вашій моделі пристрою.</item>
-        <item quantity="other">На основі %1$d записаного сеансу на вашій моделі пристрою.</item>
-    </plurals>
-    <plurals name="community_compatibility_soc_sessions">
-        <item quantity="one">На основі %1$d записаного сеансу з тим самим чипсетом.</item>
-        <item quantity="few">На основі %1$d записаних сеансів з тим самим чипсетом.</item>
-        <item quantity="many">На основі %1$d записаних сеансів з тим самим чипсетом.</item>
-        <item quantity="other">На основі %1$d записаного сеансу з тим самим чипсетом.</item>
-    </plurals>
-    <plurals name="community_compatibility_gpu_sessions">
-        <item quantity="one">На основі %1$d записаного сеансу з вашим GPU.</item>
-        <item quantity="few">На основі %1$d записаних сеансів з вашим GPU.</item>
-        <item quantity="many">На основі %1$d записаних сеансів з вашим GPU.</item>
-        <item quantity="other">На основі %1$d записаного сеансу з вашим GPU.</item>
-    </plurals>
-    <plurals name="community_compatibility_family_sessions">
-        <item quantity="one">На основі %1$d записаного сеансу у вашій родині GPU.</item>
-        <item quantity="few">На основі %1$d записаних сеансів у вашій родині GPU.</item>
-        <item quantity="many">На основі %1$d записаних сеансів у вашій родині GPU.</item>
-        <item quantity="other">На основі %1$d записаного сеансу у вашій родині GPU.</item>
-    </plurals>
     <string name="save_upload_waiting">Очікування з\'єднання для вивантаження збереження</string>
     <string name="save_upload_uploading">Вивантаження збереження</string>
     <string name="save_upload_cancel">Скасувати вивантаження</string>

@@ -46,11 +46,6 @@ import androidx.compose.material.icons.filled.SortByAlpha
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.ViewCarousel
 import androidx.compose.material.icons.filled.ViewWeek
-import androidx.compose.material.icons.rounded.Speed
-import androidx.compose.material.icons.rounded.SportsEsports
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.Stars
-import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -81,7 +76,6 @@ import androidx.compose.ui.unit.dp
 import app.gamenative.PrefManager
 import app.gamenative.R
 import app.gamenative.data.SteamCollection
-import app.gamenative.ui.component.GameStatsKey
 import app.gamenative.ui.component.OptionListItem
 import app.gamenative.ui.component.focusOnNavigationKey
 import app.gamenative.ui.component.OptionRadioItem
@@ -222,10 +216,6 @@ fun LibraryOptionsPanel(
                                 .verticalScroll(rememberScrollState())
                                 .padding(vertical = 12.dp)
                         ) {
-                            GameStatsKey(modifier = Modifier.padding(horizontal = 8.dp))
-
-                            Spacer(modifier = Modifier.height(20.dp))
-
                             OptionSectionHeader(text = stringResource(R.string.options_sort_by))
                             Column(
                                 modifier = Modifier
@@ -290,12 +280,7 @@ fun LibraryOptionsPanel(
                                     if (appFilter in listOf(
                                             AppFilter.INSTALLED,
                                             AppFilter.SHARED,
-                                            AppFilter.COMPATIBLE,
                                             AppFilter.EXPIRED,
-                                            AppFilter.PLAYABLE,
-                                            AppFilter.FIVE_STAR,
-                                            AppFilter.FIVE_STAR_GPU,
-                                            AppFilter.PROVEN_GPU,
                                             AppFilter.VR,
                                         )
                                     ) {
@@ -595,9 +580,4 @@ private fun SortOption.icon(): ImageVector = when (this) {
     SortOption.RECENTLY_PLAYED -> Icons.Default.Schedule
     SortOption.SIZE_SMALLEST -> Icons.Default.Compress
     SortOption.SIZE_LARGEST -> Icons.Default.Storage
-    SortOption.FPS_HIGH -> Icons.Rounded.Speed
-    SortOption.RUNS_HIGH -> Icons.Rounded.SportsEsports
-    SortOption.REVIEWS_HIGH -> Icons.Rounded.Star
-    SortOption.REVIEWS_GPU_HIGH -> Icons.Rounded.Stars
-    SortOption.COMPATIBILITY -> Icons.Rounded.Verified
 }

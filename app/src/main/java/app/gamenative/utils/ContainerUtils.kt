@@ -1244,53 +1244,7 @@ object ContainerUtils {
             }
         }
 
-        // Check for cached best config (store-backed games only, only if no custom config provided)
-        var bestConfigMap: Map<String, Any?>? = null
-        var bestConfigMatch: BestConfigService.BestConfigMatch? = null
-
-        if (supportsKnownConfigAutoApply(gameSource) && customConfig == null && PrefManager.autoApplyKnownConfig) {
-            try {
-                val gameName = resolveGameName(appId)
-                if (gameName != "Unknown" && gameName.isNotBlank()) {
-                    val gpuName = GPUInformation.getRenderer(context)
-
-                    // Check cache first (synchronous, fast)
-                    // If not cached, make request on background thread (not UI thread)
-                    runBlocking(Dispatchers.IO) {
-                        try {
-                            val bestConfig = BestConfigService.fetchBestConfig(
-                                context = context,
-                                gameName = gameName,
-                                gpuName = gpuName,
-                                gameStore = gameSource.name,
-                            )
-                            if (bestConfig != null && bestConfig.matchType != "no_match") {
-                                Timber.i("Applying best config for $gameName (matchType: ${bestConfig.matchType})")
-                                val parsedConfig = BestConfigService.parseConfigToContainerData(
-                                    context,
-                                    bestConfig.bestConfig,
-                                    bestConfig.matchType,
-                                    true,
-                                    bestConfig.matchedStore.equals(gameSource.name, ignoreCase = true),
-                                    forceApply = true,
-                                    matchedGpu = bestConfig.matchedGpu,
-                                )
-                                if (parsedConfig != null && parsedConfig.isNotEmpty()) {
-                                    bestConfigMap = parsedConfig
-                                    bestConfigMatch = bestConfig.toMatch()
-                                }
-                            }
-                        } catch (e: Exception) {
-                            Timber.w(e, "Failed to get best config for container creation: ${e.message}")
-                        }
-                    }
-                }
-            } catch (e: Exception) {
-                Timber.w(e, "Error checking for best config: ${e.message}")
-            }
-        }
-
-        // Initialize container with default/custom config or best config
+        // Initialize container with default or custom config
         var containerData = if (customConfig != null) {
             // Use custom config, but ensure drives are set if not specified
             if (customConfig.drives == Container.DEFAULT_DRIVES) {
@@ -1377,13 +1331,6 @@ object ContainerUtils {
             )
         }
 
-        // Apply best config map to containerData if available (full validated config on first run when components exist)
-        containerData = if (bestConfigMap != null && bestConfigMap.isNotEmpty()) {
-            applyBestConfigMapToContainerData(containerData, bestConfigMap)
-        } else {
-            containerData
-        }
-
         if (BuildConfig.XR_BUILD && MainActivity.isMetaQuest()) {
             val kvs = KeyValueSet(containerData.graphicsDriverConfig)
             kvs.put("adrenotoolsTurnip", "0")
@@ -1412,7 +1359,7 @@ object ContainerUtils {
         // If custom config is provided, just apply it and return
         if (customConfig?.dxwrapper != null) {
             applyToContainer(context, container, containerData)
-            SessionReport.markConfigApplied(container, if (bestConfigMap.isNullOrEmpty()) "default" else "known", bestConfigMatch)
+            SessionReport.markConfigApplied(container, "default")
             return container
         }
 
@@ -1461,7 +1408,7 @@ object ContainerUtils {
 
         // Apply container data with the determined DX wrapper
         applyToContainer(context, container, containerData)
-        SessionReport.markConfigApplied(container, if (bestConfigMap.isNullOrEmpty()) "default" else "known", bestConfigMatch)
+        SessionReport.markConfigApplied(container, "default")
         return container
     }
 

@@ -212,7 +212,7 @@ object SessionReport {
     }
 
     private fun configSourceValue(raw: String?): String =
-        raw.orEmpty().ifEmpty { if (PrefManager.autoApplyKnownConfig) "none" else "disabled" }
+        raw.orEmpty().ifEmpty { "none" }
 
     /** config_source for game_launched; reads only this container's config file, "new_container" if none exists yet. */
     fun launchConfigSource(context: Context, appId: String): String = try {

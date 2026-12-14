@@ -641,12 +641,9 @@
 
 
     <!--Game Feedback Dialog -->
-    <string name="game_feedback_game_run">게임이 어떻게 실행되었나요?</string>
-    <string name="game_feedback_issues_question">발생한 문제를 선택하세요:</string>
 
 
     <!-- Profile & Menu -->
-    <string name="help_and_support">도움말 &amp; 지원</string>
     <string name="go_online">온라인으로 전환</string>
     <string name="go_offline">오프라인으로 전환</string>
     <string name="log_out">로그아웃</string>
@@ -910,7 +907,6 @@
     <string name="allowed_orientations">허용된 방향</string>
     <string name="select_wine_debug_channels">Wine 디버그 채널 선택</string>
     <string name="cpu_label">CPU%d</string>
-    <string name="describe_what_happened">무슨 일이 있었는지 설명해 주세요</string>
 
     <!-- Driver Manager -->
     <string name="driver_manager">드라이버 관리자</string>
@@ -1059,23 +1055,10 @@
     <string name="themes_update_to">%1$s(으)로 업데이트</string>
     <string name="themes_update">업데이트</string>
     <string name="themes_filter_all">전체</string>
-    <string name="themes_tab_community">커뮤니티</string>
-    <string name="themes_community_sort_popular">인기</string>
-    <string name="themes_community_sort_new">최신</string>
-    <string name="themes_community_empty">커뮤니티 테마를 찾을 수 없습니다</string>
-    <string name="themes_community_error">커뮤니티 테마를 불러올 수 없습니다: %1$s</string>
-    <string name="themes_community_version">버전 %1$d</string>
-    <string name="themes_community_error_invalid">테마가 승인되지 않았습니다: %1$s</string>
-    <string name="themes_community_error_text_rejected">해당 이름 또는 설명은 사용할 수 없습니다. 다른 표현을 사용해 보세요.</string>
-    <string name="themes_community_error_rate_limited">요청이 너무 많습니다. 나중에 다시 시도하세요.</string>
-    <string name="themes_community_error_not_found">이 테마는 더 이상 사용할 수 없습니다.</string>
-    <string name="themes_community_error_network">연결할 수 없습니다. 인터넷 연결을 확인하세요.</string>
-    <string name="themes_community_error_server">문제가 발생했습니다. 나중에 다시 시도하세요.</string>
     <string name="themes_new_theme">새 테마</string>
     <string name="themes_rename">이름 바꾸기</string>
     <string name="themes_share_name">이름</string>
     <string name="themes_share_name_hint">테마 이름을 입력하세요</string>
-    <string name="themes_share_blocked_too_large">이 테마는 너무 커서 공유할 수 없습니다.</string>
     <string name="themes_tab_sounds">사운드</string>
     <string name="themes_sounds_interface">인터페이스 사운드</string>
     <string name="themes_sounds_interface_subtitle">메뉴에서 이동하거나 버튼을 누를 때 사운드를 재생합니다</string>
@@ -1097,8 +1080,6 @@
     <string name="themes_sounds_store_error">사운드 팩을 불러올 수 없습니다: %1$s</string>
     <string name="themes_sounds_store_empty">사운드 팩을 찾을 수 없습니다</string>
     <string name="themes_sounds_delete_title">사운드 팩을 삭제할까요?</string>
-    <string name="themes_share_terms_changed">업로드 약관이 변경되었습니다. 공유하려면 약관을 읽고 다시 동의하세요.</string>
-    <string name="themes_share_forbidden">이 계정은 테마를 공유할 수 없습니다.</string>
     <plurals name="themes_downloads">
         <item quantity="other">다운로드 %d회</item>
     </plurals>
@@ -1263,9 +1244,7 @@
     <string name="library_not_installed">설치되지 않음</string>
     <string name="library_family_shared">가족 공유</string>
     <string name="library_shared_short">공유</string>
-    <string name="library_compatible">호환됨</string>
     <string name="library_compatibility_unknown">알 수 없음</string>
-    <string name="library_not_compatible">호환되지 않음</string>
 
     <!-- Best Config Compatibility Messages -->
     <string name="best_config_exact_gpu_match">알려진 설정이 사용자의 GPU에서 작동합니다</string>
@@ -1278,67 +1257,9 @@
     <string name="best_config_missing_components_title">구성이 적용되지 않음</string>
     <string name="best_config_missing_components_message">이 장치에서 다음 필수 구성 요소를 사용할 수 없습니다:\n\n%1$s\n\n누락된 구성 요소를 설치하고 다시 시도하세요.</string>
     <string name="best_config_known_config_invalid">알려진 설정이 유효하지 않음</string>
-    <string name="best_config_no_config_available">이 게임에 사용 가능한 최적 설정이 없습니다</string>
-    <string name="best_config_fetch_failed">설정을 가져오지 못했습니다. 네트워크 연결을 확인하세요.</string>
     <string name="best_config_apply_anyway">그래도 적용</string>
     <string name="best_config_applied_with_defaults">구성이 적용되었습니다. 누락된 구성 요소가 기본값으로 대체되었습니다</string>
     <string name="best_config_apply_failed">설정 적용 실패: %s</string>
-    <string name="community_config_title">커뮤니티 구성</string>
-    <string name="community_config_close">커뮤니티 구성 닫기</string>
-    <string name="community_config_refresh">커뮤니티 구성 새로 고침</string>
-    <string name="community_config_retry">다시 시도</string>
-    <string name="community_config_unknown_error">알 수 없는 오류</string>
-    <string name="community_config_unknown">알 수 없음</string>
-    <string name="community_config_load_failed">커뮤니티 구성을 불러올 수 없습니다: %1$s</string>
-    <string name="community_config_game_not_found">%1$s의 호환성 항목을 찾을 수 없습니다</string>
-    <string name="community_config_gpu_unknown">GPU를 사용할 수 없음</string>
-    <plurals name="community_config_result_count">
-        <item quantity="other">구성 %1$d개</item>
-    </plurals>
-    <string name="community_config_highest_rated">평점 높은 순</string>
-    <string name="community_config_newest">최신순</string>
-    <string name="community_config_same_device">동일한 기기</string>
-    <string name="community_config_this_gpu">동일한 GPU</string>
-    <string name="community_config_compatible_gpus">호환</string>
-    <string name="community_config_load_more">더 불러오기</string>
-    <string name="community_config_no_device_results">이 기기의 구성을 찾을 수 없습니다.</string>
-    <string name="community_config_no_gpu_results">이 GPU의 구성을 찾을 수 없습니다.</string>
-    <string name="community_config_no_compatible_results">호환 GPU용 구성을 찾을 수 없습니다.</string>
-    <string name="community_config_show_this_gpu">이 GPU 표시</string>
-    <string name="community_config_show_compatible_gpus">호환 GPU 표시</string>
-    <string name="community_config_rating_value">%1$d/5</string>
-    <string name="community_config_fps_value">%1$s FPS</string>
-    <string name="community_config_details_title">구성 세부 정보</string>
-    <string name="community_config_other_gpu_warning">이 결과는 다른 GPU를 사용합니다. GPU 전용 드라이버 및 래퍼 설정은 적용되지 않습니다.</string>
-    <string name="community_config_run_details">테스트 실행</string>
-    <string name="community_config_rating">평점</string>
-    <string name="community_config_average_fps">평균 FPS</string>
-    <string name="community_config_device">기기</string>
-    <string name="community_config_gpu">GPU</string>
-    <string name="community_config_android">Android</string>
-    <string name="community_config_soc">SoC</string>
-    <string name="community_config_submitted">제출일</string>
-    <string name="community_config_session_length">세션 시간</string>
-    <string name="community_config_game_store">게임 스토어</string>
-    <string name="community_config_custom_game">사용자 지정 게임</string>
-    <string name="community_config_settings">설정</string>
-    <string name="community_config_additional_launch_settings">추가 실행 설정</string>
-    <string name="community_config_apply_launch_arguments">실행 인수 적용</string>
-    <string name="community_config_apply_environment_variables">환경 변수 적용</string>
-    <string name="community_config_replaces_existing_value">현재 값을 대체합니다</string>
-    <string name="community_config_dependencies">종속 항목</string>
-    <string name="community_config_dependencies_apply_check">구성을 적용할 때 종속 항목을 확인합니다.</string>
-    <string name="community_config_no_downloads">현재 필요한 매니페스트 다운로드가 없습니다.</string>
-    <string name="community_config_downloads_required">다음 구성 요소가 자동으로 다운로드됩니다:\n%1$s</string>
-    <string name="community_config_tags">태그</string>
-    <string name="community_config_notes">메모</string>
-    <string name="community_config_apply">구성 적용</string>
-    <string name="community_config_container">컨테이너</string>
-    <string name="community_config_wine">Wine 또는 Proton</string>
-    <string name="community_config_emulator">에뮬레이터</string>
-    <string name="community_config_wrapper">DirectX 래퍼</string>
-    <string name="community_config_box64_preset">Box64 사전 설정</string>
-    <string name="community_config_driver">그래픽 드라이버</string>
     <string name="import_config">설정 가져오기</string>
     <string name="export_config">설정 내보내기</string>
     <string name="library_app_type">앱 유형</string>
@@ -1576,7 +1497,6 @@
     <string name="workshop_download_failed">다운로드 실패</string>
 
     <!-- Recommendations -->
-    <string name="recommended_badge">추천</string>
     <string name="recommended_about_heading">이 게임에 대하여</string>
     <string name="recommended_review_count">%1$s개의 리뷰 기반</string>
     <string name="library_store_media_page">%2$d개 중 %1$d</string>
@@ -1655,14 +1575,12 @@
     <string name="game_launch_tip_7">팁: DirectX 12 게임을 플레이하려면 Turnip 드라이버를 사용하세요. Turnip을 지원하지 않는 기기의 DirectX 12 지원은 현재 제한적입니다.</string>
     <string name="game_launch_tip_8">팁: 컨트롤이 작동하지 않으면 Steam Input을 활성화하고 앱이 비공개 공간에 설치되지 않았는지 확인하세요.</string>
     <string name="game_launch_tip_9">팁: 게임에 파일을 추가하려면 기기의 Downloads 폴더에 넣고 \"%s\"를 누르세요. 그러면 파일이 D: drive에 표시됩니다.</string>
-    <string name="game_launch_tip_10">팁: 게임이 작동하지 않으면 사용 중인 GPU 또는 GPU 계열에 맞는 구성을 gamenative.app/compatibility에서 가져오세요.</string>
     <string name="game_launch_tip_11">팁: 게임 내에서 FPS 통계를 보려면 빠른 메뉴의 성능 HUD를 사용하세요.</string>
     <string name="game_launch_tip_12">팁: 게임에 소리가 없으면 Proton 10을 사용하여 XAudio DLLs를 자동으로 추출하세요.</string>
     <string name="game_launch_tip_13">팁: 기기의 뒤로 가기 키로 화면 컨트롤러를 켜거나 끌 수 있습니다.</string>
     <string name="game_launch_tip_14">팁: 기기의 뒤로 가기 키로 키보드를 불러올 수 있습니다.</string>
     <string name="game_launch_tip_15">팁: 컨테이너 내부에서 두 손가락으로 탭하여 마우스 오른쪽 버튼을 클릭할 수 있습니다.</string>
     <string name="game_launch_tip_16">팁: 화면 컨트롤러를 사용하는 경우 마우스를 비활성화하여 실수로 터치하는 것을 방지할 수 있습니다.</string>
-    <string name="game_launch_tip_17">팁: Discord에 문제를 보고해 주시면 수정하겠습니다.</string>
     <string name="game_launch_tip_18">팁: 8 Elite 기기를 사용하는 경우 Turnip Gen8 V25/V30 또는 MrPurple T26 드라이버를 사용하세요.</string>
     <string name="game_launch_tip_19">팁: 게임 내 빠른 메뉴에서 해상도를 낮추고 FSR을 사용하여 성능을 높이세요.</string>
     <string name="game_launch_tip_20">팁: 게임을 로드한 후 앱 전체가 충돌하는 경우 기기의 RAM이 부족한 것입니다.</string>
@@ -1720,10 +1638,6 @@
     <string name="tools_wine_processes_empty">실행 중인 EXE가 감지되지 않았습니다.</string>
     <string name="performance_hud_battery_temperature">배터리 온도</string>
     <string name="renderer_present_modes">렌더러 프레젠트 모드</string>
-    <string name="settings_emulation_auto_apply_known_config_title">알려진 설정 자동 적용</string>
-    <string name="settings_emulation_auto_apply_known_config_subtitle">Steam 게임을 처음 실행할 때 권장 설정을 자동으로 적용합니다</string>
-    <string name="settings_emulation_fex_code_map_upload_title">FEX 코드 데이터 업로드</string>
-    <string name="settings_emulation_fex_code_map_upload_subtitle">게임 실행 파일에서 실행된 코드 블록 정보와 FEX가 이를 위해 변환한 코드를 보냅니다. 개인 데이터는 포함되지 않습니다. 게임 실행 중에 변경된 코드 페이지, 코드 영역에 진입한 방식, 그 코드의 어느 부분이 실행되었는지도 보냅니다. 보통 게임당 5MB 미만.</string>
     <string name="settings_emulation_fex_code_cache_use_title">FEX 코드 캐시 사용 (실험적)</string>
     <string name="settings_emulation_fex_code_cache_use_subtitle">실행 속도를 높이고 CPU 사용량을 줄일 수 있지만, 게임당 수백 MB를 사용할 수 있으며 게임 실행 시 추가 단계가 생깁니다</string>
     <string name="download_no_wifi">Wi-Fi 또는 LAN에 연결되어 있지 않습니다</string>
@@ -1740,11 +1654,7 @@
     <string name="option_open_container">컨테이너 열기</string>
     <string name="option_edit_container">컨테이너 편집</string>
     <string name="option_reset_to_defaults">컨테이너 초기화</string>
-    <string name="option_get_support">도움 받기</string>
-    <string name="option_submit_feedback">피드백 제출</string>
     <string name="option_reset_drm">DRM 초기화</string>
-    <string name="option_use_known_config">알려진 설정 사용</string>
-    <string name="option_browse_community_configs">커뮤니티 구성 찾아보기</string>
     <string name="option_verify_files">파일 무결성 확인</string>
     <string name="option_update">업데이트</string>
     <string name="option_move_to_external_storage">외부 저장소로 이동</string>
@@ -1757,19 +1667,7 @@
     <string name="option_test_graphics">그래픽 테스트</string>
     <string name="option_manage_dlc">DLC 관리</string>
     <string name="option_manage_workshop">워크숍 관리</string>
-    <string name="stats_key_runs">내 GPU에서 성공한 실행</string>
-    <string name="stats_key_reviews">별 5개 리뷰 (내 GPU / 내 기기)</string>
-    <string name="stats_key_fps">예상 FPS</string>
-    <string name="stats_key_session">내 기기에서의 최장 세션</string>
-    <string name="sort_fps">예상 FPS</string>
-    <string name="sort_runs">성공한 실행</string>
-    <string name="sort_reviews">별 5개 리뷰 (기기)</string>
-    <string name="sort_reviews_gpu">별 5개 리뷰 (GPU)</string>
     <string name="filter_expired">만료됨</string>
-    <string name="filter_playable">플레이 가능 (30+ FPS)</string>
-    <string name="filter_five_star_device">기기에서의 별 5개 리뷰</string>
-    <string name="filter_five_star_gpu">GPU에서의 별 5개 리뷰</string>
-    <string name="filter_proven_gpu">내 GPU에서 검증됨</string>
     <string name="vibration_intensity">진동 강도</string>
     <string name="option_import_files">파일 가져오기</string>
     <string name="option_export_files">파일 내보내기</string>
@@ -2659,52 +2557,6 @@
     <string name="control_profile_failed">컨트롤 프로필 작업 실패: %1$s</string>
     <string name="control_profile_delete_title">컨트롤 프로필을 삭제할까요?</string>
     <string name="control_profile_delete_message">라이브러리에서 “%1$s”을(를) 제거할까요? 이미 이 프로필로 설정된 게임의 컨트롤은 유지됩니다.</string>
-    <string name="sort_compatibility">호환성</string>
-    <string name="community_compatibility_details">자세히</string>
-    <string name="community_compatibility_expanded">펼쳐짐</string>
-    <string name="community_compatibility_collapsed">접힘</string>
-    <string name="community_compatibility_short_disclaimer">커뮤니티 결과가 동작을 보장하지는 않습니다.</string>
-    <string name="community_compatibility_unreliable_short">결과가 불안정하며, 정상적인 플레이는 확인되지 않았습니다.</string>
-    <string name="community_compatibility_performance_caution">보고된 성능이 제한적일 수 있습니다.</string>
-    <string name="community_compatibility_checking_short">확인 중…</string>
-    <string name="community_compatibility_unavailable_short">사용 불가</string>
-    <string name="community_compatibility_unavailable">호환성을 불러올 수 없습니다</string>
-    <string name="community_compatibility_missing_tier">응답에 결과를 사용 중인 기기에 적용하는 데 필요한 하드웨어 정보가 없습니다.</string>
-    <string name="community_compatibility_works">잘 실행됨</string>
-    <string name="community_compatibility_should">작동함</string>
-    <string name="community_compatibility_may">작동 가능성 있음</string>
-    <string name="community_compatibility_mixed">불안정</string>
-    <string name="community_compatibility_wont">작동 안 함</string>
-    <string name="community_compatibility_unknown">미확인</string>
-    <string name="community_compatibility_checking">호환성 확인 중…</string>
-    <plurals name="community_compatibility_device_evidence">
-        <item quantity="other">이 기기 모델의 평가된 공유 구성 %1$d개</item>
-    </plurals>
-    <plurals name="community_compatibility_gpu_evidence">
-        <item quantity="other">사용 중인 GPU의 평가된 공유 구성 %1$d개</item>
-    </plurals>
-    <string name="community_compatibility_no_reports">사용 중인 하드웨어에 맞는 공유 구성을 찾지 못했습니다</string>
-    <string name="community_compatibility_configs_unavailable">일부 호환성 데이터를 불러오지 못했습니다. 이용 가능한 정보를 표시합니다.</string>
-    <string name="community_compatibility_retry">다시 시도</string>
-    <string name="community_compatibility_fps_median">보고된 중앙값: %1$d FPS</string>
-    <string name="community_compatibility_fps_device">%1$s — 사용 중인 기기 모델.</string>
-    <string name="community_compatibility_fps_soc">%1$s — 동일한 칩셋.</string>
-    <string name="community_compatibility_fps_gpu">%1$s — 사용 중인 GPU.</string>
-    <string name="community_compatibility_fps_family">%1$s — 호환되는 GPU.</string>
-    <string name="community_compatibility_view_reports">구성 찾아보기</string>
-    <string name="community_config_install_before_apply">커뮤니티 구성을 적용하기 전에 이 게임을 설치하세요.</string>
-    <plurals name="community_compatibility_model_sessions">
-        <item quantity="other">사용 중인 기기 모델에서 기록된 세션 %1$d개를 기준으로 합니다.</item>
-    </plurals>
-    <plurals name="community_compatibility_soc_sessions">
-        <item quantity="other">동일한 칩셋에서 기록된 세션 %1$d개를 기준으로 합니다.</item>
-    </plurals>
-    <plurals name="community_compatibility_gpu_sessions">
-        <item quantity="other">사용 중인 GPU에서 기록된 세션 %1$d개를 기준으로 합니다.</item>
-    </plurals>
-    <plurals name="community_compatibility_family_sessions">
-        <item quantity="other">사용 중인 GPU 계열에서 기록된 세션 %1$d개를 기준으로 합니다.</item>
-    </plurals>
     <string name="save_upload_waiting">세이브를 업로드하기 위해 연결을 기다리는 중</string>
     <string name="save_upload_uploading">세이브 업로드 중</string>
     <string name="save_upload_cancel">업로드 취소</string>
