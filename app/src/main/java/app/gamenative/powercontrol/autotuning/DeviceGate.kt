@@ -8,18 +8,20 @@ import android.os.Build
  * from the driver and from the nodes it can reach.
  */
 object DeviceGate {
-    const val MODEL_RETROID_POCKET_6 = "retroid pocket 6"
-    const val MODEL_RETROID_POCKET_NOVA = "retroid pocket nova"
     const val MODEL_ODIN_3 = "odin3"
 
-    private val testedModels = arrayOf(
-        MODEL_RETROID_POCKET_6,
-        MODEL_RETROID_POCKET_NOVA,
-    )
+    /**
+     * No device is on the list yet: GameNative's hand-tuned defaults were for its phones and handhelds,
+     * not DualDeck's. Add the Retroid Pocket Duo and AYN Thor here (lowercase model names, as
+     * [normalizedModel] gives them) once power control has been tested on them.
+     */
+    private val testedModels = emptyArray<String>()
 
-    fun isDeviceSupported(model: String = Build.MODEL ?: ""): Boolean {
+    fun isDeviceSupported(model: String = Build.MODEL ?: ""): Boolean = isDeviceSupported(model, testedModels)
+
+    internal fun isDeviceSupported(model: String, tested: Array<String>): Boolean {
         val normalized = normalize(model)
-        return testedModels.any { normalized.contains(it) }
+        return normalized.isNotEmpty() && tested.any { normalized.contains(it) }
     }
 
     fun normalizedModel(model: String = Build.MODEL ?: ""): String {

@@ -783,9 +783,6 @@
     <!-- Settings: Performance Group -->
     <string name="settings_performance_title">Desempenho</string>
     <string name="settings_performance_power_control_title">Controle de desempenho</string>
-    <string name="settings_performance_power_control_subtitle">Ativa o controle de desempenho no jogo por padrão (ativado em dispositivos testados: AYN Odin 3, Retroid Pocket 6/Nova)</string>
-    <string name="settings_performance_shared_shader_cache_title">Enviar caches de shaders</string>
-    <string name="settings_performance_shared_shader_cache_subtitle">Compartilha com outros jogadores os shaders gravados enquanto você joga. Desativar também impede o download dos caches compartilhados que reduzem travamentos</string>
     <string name="shader_cache_preparing">Preparando shaders…</string>
     <string name="shader_cache_preparing_progress">Preparando shaders %1$d%%</string>
     <string name="fex_code_cache_building">Criando cache de código… (%1$d/%2$d)</string>

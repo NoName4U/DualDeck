@@ -567,7 +567,6 @@ class GOGService : Service() {
                 app.gamenative.service.cloud.CloseSyncTracker.keyOf(GameSource.GOG, libraryItem.gameId),
             )
             val gogManager = getInstance()?.gogManager ?: return Result.failure(Exception("Service not available"))
-            app.gamenative.shadercache.FossilizeManager.dropStagedPool(context, "gog", libraryItem.gameId.toString())
             return gogManager.deleteGame(context, libraryItem)
         }
 

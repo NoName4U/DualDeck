@@ -1,70 +1,34 @@
 package app.gamenative.shadercache
 
 import android.content.Context
-import app.gamenative.BuildConfig
 import app.gamenative.PluviaApp
 import app.gamenative.PrefManager
 import app.gamenative.R
-import app.gamenative.api.ApiResult
-import app.gamenative.api.ShaderCacheApi
-import app.gamenative.api.SignedTransfer
-import app.gamenative.data.DownloadInfo
-import app.gamenative.db.dao.AmazonGameDao
-import app.gamenative.db.dao.AppInfoDao
-import app.gamenative.db.dao.EpicGameDao
-import app.gamenative.db.dao.GOGGameDao
 import app.gamenative.events.AndroidEvent
 import app.gamenative.utils.LaunchSkip
-import app.gamenative.utils.Net
 import com.winlator.container.Container
-import com.winlator.container.ContainerManager
 import com.winlator.core.FileUtils
-import com.winlator.core.GPUInformation
 import com.winlator.core.KeyValueSet
 import com.winlator.core.envvars.EnvVars
 import com.winlator.xenvironment.ImageFs
 import com.winlator.xenvironment.components.BionicProgramLauncherComponent
 import java.io.File
 import java.io.IOException
-import java.security.MessageDigest
-import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.async
-import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
 import org.json.JSONObject
 import timber.log.Timber
 
 /**
- * Shared shader cache built on Valve's Fossilize.
+ * On-device shader cache built on Valve's Fossilize. Nothing leaves the device.
  *
- * A game has one pool per translation layer version (see [ShaderCacheKey]); a container uses the pools of the
- * versions it loads.
- * Install: as the last step of a game install the game's pools are downloaded into app storage; the first launch
- * moves them into the container.
- * App start: one request asks which pools of the installed games are newer; nothing is downloaded.
- * Launch: the capture layer is installed per container as an implicit layer and records every
- * pipeline the game creates into a fresh session database, skipping entries already in the
- * downloaded pools or uploaded by this container since ([UploadedEntries]). Exit: new session databases are uploaded
- * and deleted. Before the next launch:
- * the merged pools are brought up to date if they are newer (only the part a pool gained is downloaded) and
- * fossilize-replay compiles the pipelines this container has not had on its driver yet (see [ReplayedPipelines]),
- * so the driver's disk cache is warm. The pipelines a session recorded were compiled by the game and are not replayed.
+ * Launch: the capture layer is installed per container as an implicit layer and records every pipeline the game
+ * creates into a fresh session database, skipping entries already in the container's pool. Exit: the session is added
+ * to the pool ([LocalPool]) and deleted. Before the next launch fossilize-replay compiles the pipelines of the pool
+ * that this container has not had on its graphics driver yet (see [ReplayedPipelines]), so after a driver change or a
+ * wiped driver cache the game does not stutter while it builds them again. The pipelines a session recorded were
+ * compiled by the game itself on that driver and are not replayed.
  */
 object FossilizeManager {
     private const val TAG = "Fossilize"
@@ -82,18 +46,11 @@ object FossilizeManager {
     private const val RECORD_DIR = "record"
     private const val POOL_DIR = "pool"
     private const val REPLAYED_DIR = "replayed"
-    private const val UPLOADED_FILENAME = "uploaded.foz"
     private const val FILTER_FILENAME = "application_filter.json"
-    private const val LOCAL_POOL_FILENAME = "local.foz"
     private const val SESSION_KEY_FILENAME = "key.json"
 
-    private const val FOZ_HEADER_BYTES = 16L
     private const val MAX_RETAINED_BYTES = 200L * 1024 * 1024
-    private const val MAX_TRANSFER_BYTES = 256L * 1024 * 1024
-    private const val MAX_UPLOADED_BYTES = 100L * 1024 * 1024
-    private const val START_CHECK_DELAY_MS = 10_000L
-    private const val POOL_LOOKUP_TIMEOUT_MS = 6_000L
-    private const val POOL_DOWNLOAD_TIMEOUT_MS = 3 * 60 * 1000L
+    private const val MAX_POOL_BYTES = 256L * 1024 * 1024
     private const val REPLAY_WALL_CLOCK_MS = 10 * 60 * 1000L
     private const val REPLAY_STALL_SECONDS = 30
     private const val CANCEL_POLL_MS = 250L
@@ -102,25 +59,10 @@ object FossilizeManager {
     private val FILTERED_APPLICATIONS = listOf("gamescope", "Xwayland")
     private val FILTERED_ENGINES = listOf("mesa zink")
     private val PROGRESS_LINE = Regex("Overall (\\d+) / (\\d+)")
+    private val UNSAFE_FILE_CHARS = Regex("[^A-Za-z0-9._-]")
 
-    private val launchWorkScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val uploadMutex = Mutex()
-
-    // What the server last said about each pool this process asked about. A pool in checkedPools but not in
-    // remotePools does not exist.
-    private val remotePools = ConcurrentHashMap<ShaderPool, ShaderCacheApi.PoolVersion>()
-    private val checkedPools: MutableSet<ShaderPool> = ConcurrentHashMap.newKeySet()
-    private val startCheckRan = AtomicBoolean(false)
-    private val stagingJobs = ConcurrentHashMap<String, Job>()
-
-    // Counts the uninstalls of each game; an install-time download that started before one does not keep its pool.
-    private val stagedPoolDrops = ConcurrentHashMap<String, Int>()
-    private val stagingLock = Any()
+    private val poolLock = Any()
     private val replayedLock = Any()
-    private val uploadedLock = Any()
-
-    // Pools an install staged in this process; their game's installed state may be written after the step.
-    private val stagedThisProcess: MutableSet<ShaderPool> = ConcurrentHashMap.newKeySet()
 
     @Volatile
     private var activeSessionDir: File? = null
@@ -137,22 +79,16 @@ object FossilizeManager {
             container.containerVariant.equals(Container.BIONIC, ignoreCase = true) &&
             PrefManager.sharedShaderCache
 
-    /**
-     * Whether sessions of [container] are recorded and uploaded. Not for custom games: a pool is shared between the
-     * players of a store game, and a custom game has no such id (its pool is keyed by a hash of its exe). A custom game
-     * still downloads and replays a pool that exists for it.
-     */
-    private fun recordsSessions(container: Container?): Boolean =
-        container != null && isEnabled(container) && !ShaderCacheKey.isCustomGame(container)
-
     private fun cacheDir(container: Container) = File(container.rootDir, CACHE_RELATIVE_DIR)
     private fun recordDir(container: Container) = File(cacheDir(container), RECORD_DIR)
     private fun poolDir(container: Container) = File(cacheDir(container), POOL_DIR)
     private fun replayedDir(container: Container) = File(cacheDir(container), REPLAYED_DIR)
-    private fun uploadedFile(container: Container) = File(cacheDir(container), UPLOADED_FILENAME)
-    private fun poolFile(container: Container, pool: ShaderPool) = File(poolDir(container), "${pool.fileName}.foz")
-    private fun poolMetaFile(container: Container, pool: ShaderPool) = File(poolDir(container), "${pool.fileName}.json")
-    private fun localPoolFile(container: Container) = File(poolDir(container), LOCAL_POOL_FILENAME)
+
+    /** The pool of [key]'s layer versions: pipelines recorded with other DXVK or VKD3D versions are not asked for. */
+    private fun poolFile(container: Container, key: ShaderCacheKey): File {
+        val layers = listOfNotNull(key.dxvk, key.vkd3d).joinToString("_").ifEmpty { "none" }
+        return File(poolDir(container), "local-${layers.replace(UNSAFE_FILE_CHARS, "_")}.foz")
+    }
 
     @JvmStatic
     fun ensureRuntimeInstalled(context: Context, container: Container): Boolean {
@@ -215,11 +151,9 @@ object FossilizeManager {
     fun applyLaunchEnv(context: Context, container: Container?, envVars: EnvVars): Boolean {
         envVars.remove("FOSSILIZE")
         if (container == null) return false
-        if (!recordsSessions(container) || !ensureRuntimeInstalled(context, container)) {
+        if (!isEnabled(container) || !ensureRuntimeInstalled(context, container)) {
             disableLayer(container)
             envVars.put("DISABLE_FOSSILIZE", "1")
-            // Recordings from when custom games were uploaded.
-            if (ShaderCacheKey.isCustomGame(container)) runCatching { recordDir(container).deleteRecursively() }
             return false
         }
         return try {
@@ -231,10 +165,8 @@ object FossilizeManager {
             envVars.remove("DISABLE_FOSSILIZE")
             envVars.put("FOSSILIZE", "1")
             envVars.put("FOSSILIZE_DUMP_PATH", File(sessionDir, "fossilize").absolutePath)
-            // The layer records nothing that is in these: the pools, and what this container uploaded since.
-            val readOnly = key?.pools.orEmpty().map { poolFile(container, it) }.filter { it.isFile }
-                .ifEmpty { listOf(localPoolFile(container)).filter { it.isFile } } +
-                listOf(uploadedFile(container)).filter { it.isFile }
+            // The layer records nothing that is already in the pool.
+            val readOnly = listOfNotNull(key?.let { poolFile(container, it) }?.takeIf { it.isFile })
             if (readOnly.isNotEmpty()) envVars.put("FOSSILIZE_DUMP_PATH_READ_ONLY", readOnly.joinToString(":") { it.absolutePath })
             envVars.put("FOSSILIZE_APPLICATION_INFO_FILTER_PATH", writeApplicationFilter(container).absolutePath)
             val layerDir = File(container.rootDir, LAYER_RELATIVE_DIR).absolutePath
@@ -287,16 +219,9 @@ object FossilizeManager {
                 Timber.tag(TAG).i("No shader cache key for %s", container.id)
                 return
             }
-            val pools = refreshPools(context, container, key, shouldStop, skipped).filterKeys { poolFile(container, it).isFile }
-            runCatching {
-                synchronized(uploadedLock) { UploadedEntries.prune(uploadedFile(container), pools.keys.map { poolFile(container, it) }) }
-            }.onFailure { Timber.tag(TAG).w(it, "Could not trim %s", UPLOADED_FILENAME) }
-            val databases = pools.map { (pool, meta) ->
-                ReplayDatabase("${pool.game}/${pool.layer}|${meta.optLong("version")}", poolFile(container, pool), meta.optLong("entries"))
-            }.ifEmpty {
-                val local = localPoolFile(container).takeIf { it.isFile } ?: return
-                listOf(ReplayDatabase("local|${local.length()}-${local.lastModified()}", local, 0L))
-            }
+            dropStalePoolFiles(container, key)
+            val pool = synchronized(poolLock) { poolFile(container, key).takeIf { it.isFile } } ?: return
+            val databases = listOf(ReplayDatabase("local|${pool.length()}-${pool.lastModified()}", pool, 0L))
             val driver = driverIdentity(container)
             val pipelines = databases.flatMapTo(HashSet()) { ReplayedPipelines.pipelineNames(it.file) }
             val new = synchronized(replayedLock) {
@@ -316,437 +241,12 @@ object FossilizeManager {
         }
     }
 
-    /** Brings the container's pools up to date; returns the metadata of each pool it has. */
-    private fun refreshPools(
-        context: Context,
-        container: Container,
-        key: ShaderCacheKey,
-        shouldStop: () -> Boolean,
-        skipped: AtomicBoolean,
-    ): Map<ShaderPool, JSONObject> {
-        dropStalePoolFiles(container, key)
-        val local = key.pools.mapNotNull { pool ->
-            runCatching { JSONObject(poolMetaFile(container, pool).readText()) }.getOrNull()
-                ?.takeIf { poolFile(container, pool).isFile }?.let { pool to it }
-        }.toMap(HashMap())
-        val staging = stagingJobs[key.game]
-        // A registered step may not have started yet; join() starts it.
-        if (staging != null && !staging.isCompleted) {
-            // The game's install is still downloading its pools; a second download would race it.
-            PluviaApp.events.emit(AndroidEvent.SetBootingSplashText(context.getString(R.string.shader_cache_preparing)))
-            LaunchSkip.offer(skipped) { skipped.set(true) }
-            awaitWork(POOL_DOWNLOAD_TIMEOUT_MS, shouldStop, cancelOnStop = false) { staging.join() }
-            if (!staging.isCompleted) {
-                Timber.tag(TAG).i("Install-time pool download for %s still running; launching without it", key)
-                return local
-            }
-        }
-        val stagedDir = StagedPools.dir(context.filesDir)
-        StagedPools.dropGame(stagedDir, key.game, key.pools)
-        for (pool in key.pools) {
-            val adopted = StagedPools.adopt(
-                stagedDir,
-                pool,
-                poolDir(container),
-                poolFile(container, pool),
-                poolMetaFile(container, pool),
-                local[pool]?.optLong("version"),
-            ) ?: continue
-            local[pool] = adopted
-            localPoolFile(container).delete()
-            val version = adopted.optLong("version")
-            if (pool in checkedPools) {
-                remotePools.merge(pool, ShaderCacheApi.PoolVersion(version, adopted.optLong("size"), adopted.optLong("entries"))) { old, new ->
-                    if (new.version >= old.version) new else old
-                }
-            }
-            Timber.tag(TAG).i("Adopted staged pool v%d for %s", version, pool)
-        }
-        val unknown = key.pools.any { pool ->
-            if (pool !in checkedPools) return@any true
-            val known = remotePools[pool] ?: return@any false
-            (local[pool]?.optLong("version") ?: -1L) < known.version && known.size <= MAX_TRANSFER_BYTES
-        }
-        if (!unknown) return local
-        // Abandoned rather than cancelled: the lookup can include an account token refresh that has to finish.
-        val remote = awaitWork(POOL_LOOKUP_TIMEOUT_MS, shouldStop, cancelOnStop = false) { ShaderCacheApi.fetchPools(key) }
-        if (remote !is ApiResult.Success) {
-            Timber.tag(TAG).w("Pool lookup for %s gave no answer in time or failed (%s); using the local pools", key.game, remote)
-            return local
-        }
-        rememberPools(key, remote.data)
-        val wanted = key.pools.mapNotNull { pool ->
-            val served = remote.data[pool.layer] ?: return@mapNotNull null
-            if ((local[pool]?.optLong("version") ?: -1L) >= served.version) return@mapNotNull null
-            if (served.size > MAX_TRANSFER_BYTES) {
-                Timber.tag(TAG).w("Pool %s is %d bytes, over the %d byte limit", pool, served.size, MAX_TRANSFER_BYTES)
-                return@mapNotNull null
-            }
-            pool to served
-        }
-        if (wanted.isEmpty()) return local
-        PluviaApp.events.emit(AndroidEvent.SetBootingSplashText(context.getString(R.string.shader_cache_preparing)))
-        LaunchSkip.offer(skipped) { skipped.set(true) }
-        val deadline = System.currentTimeMillis() + POOL_DOWNLOAD_TIMEOUT_MS
-        for ((pool, served) in wanted) {
-            val remaining = deadline - System.currentTimeMillis()
-            if (remaining <= 0 || shouldStop()) break
-            downloadPool(container, pool, served, remaining, shouldStop)?.let {
-                local[pool] = it
-                localPoolFile(container).delete()
-            }
-        }
-        return local
-    }
-
-    private fun downloadPool(
-        container: Container,
-        pool: ShaderPool,
-        served: ShaderCacheApi.Pool,
-        timeoutMs: Long,
-        shouldStop: () -> Boolean,
-    ): JSONObject? {
-        val target = poolFile(container, pool)
-        val metaFile = poolMetaFile(container, pool)
-        val partial = File(target.parentFile, target.name + ".part")
-        val deadline = System.currentTimeMillis() + timeoutMs
-        if (extendPool(target, metaFile, partial, served, timeoutMs, shouldStop)) {
-            metaFile.delete()
-            if (!partial.renameTo(target)) {
-                partial.delete()
-                return null
-            }
-            val meta = StagedPools.meta(served.version, served.sha256, served.size, served.entries)
-            FileUtils.writeString(metaFile, meta.toString())
-            Timber.tag(TAG).i("Extended pool %s to v%d (%d entries)", pool, served.version, served.entries)
-            return meta
-        }
-        partial.delete()
-        val remaining = deadline - System.currentTimeMillis()
-        if (remaining <= 0 || shouldStop()) return null
-        // Cancelled and joined so the .part file is no longer written once this returns.
-        val result = awaitWork(remaining, shouldStop, cancelOnStop = true) {
-            SignedTransfer.downloadSigned(
-                served.url,
-                partial,
-                if (served.size > 0) served.size else MAX_TRANSFER_BYTES,
-                client = Net.launchDownload,
-            )
-        }
-        val hash = if (result is ApiResult.Success) result.data else null
-        if (hash == null || !hash.equals(served.sha256, ignoreCase = true)) {
-            partial.delete()
-            if (hash == null && shouldStop()) {
-                Timber.tag(TAG).i("Download of pool %s skipped or cancelled", pool)
-            } else {
-                Timber.tag(TAG).w("Download of pool %s failed (%s)", pool, if (hash == null) result else "sha256 mismatch")
-            }
-            return null
-        }
-        metaFile.delete()
-        if (!partial.renameTo(target)) {
-            partial.delete()
-            return null
-        }
-        val meta = StagedPools.meta(served.version, served.sha256, served.size, served.entries)
-        FileUtils.writeString(metaFile, meta.toString())
-        Timber.tag(TAG).i("Downloaded pool v%d for %s (%d entries)", served.version, pool, served.entries)
-        return meta
-    }
-
-    /**
-     * Builds the [served] version of a pool in [partial] from the local version and the bytes that follow it on the
-     * server: a pool version is the one before it with new entries appended. False when there is no usable local version
-     * or the result does not have the served sha256 (the pool was rebuilt); the caller then downloads all of it.
-     */
-    private fun extendPool(
-        target: File,
-        metaFile: File,
-        partial: File,
-        served: ShaderCacheApi.Pool,
-        timeoutMs: Long,
-        shouldStop: () -> Boolean,
-    ): Boolean {
-        val have = StagedPools.readMeta(metaFile)?.optLong("size", -1L) ?: return false
-        if (have <= FOZ_HEADER_BYTES || !target.isFile || target.length() != have || served.size <= have) return false
-        return try {
-            target.copyTo(partial, overwrite = true)
-            val tail = awaitWork(timeoutMs, shouldStop, cancelOnStop = true) {
-                SignedTransfer.downloadSignedTail(served.url, partial, have, served.size - have, client = Net.launchDownload)
-            }
-            val extended = tail is ApiResult.Success && partial.length() == served.size &&
-                sha256(partial).equals(served.sha256, ignoreCase = true)
-            if (!extended && !shouldStop()) Timber.tag(TAG).i("Could not extend %s (%s); downloading all of it", target.name, tail)
-            extended
-        } catch (t: Throwable) {
-            Timber.tag(TAG).w(t, "Could not extend %s", target.name)
-            false
-        }
-    }
-
-    /**
-     * Install step: downloads the pools of the game being installed, for the layer versions its container loads or a new
-     * container would load, into app storage, where its first launch picks them up. Shows on the install as a
-     * post-install step. Ends quietly on any failure; cancelling the install cancels it.
-     */
-    suspend fun downloadPoolDuringInstall(
-        context: Context,
-        downloadInfo: DownloadInfo,
-        containerId: String,
-        store: String,
-        gameId: String,
-        eventGameId: Int = downloadInfo.gameId,
-    ) {
-        if (!PrefManager.sharedShaderCache) return
-        val game = ShaderCacheKey.storeGame(store, gameId) ?: return
-        // Everything below is inside the try: no part of this step may fail the install.
-        try {
-            val generation = stagedPoolDrops[game] ?: 0
-            val appContext = context.applicationContext ?: context
-            downloadInfo.setPostInstallSyncing(true)
-            downloadInfo.updateStatusMessage(appContext.getString(R.string.shader_cache_preparing))
-            PluviaApp.events.emit(AndroidEvent.PostInstallSyncStatusChanged(eventGameId, true))
-            coroutineScope {
-                val step = async(start = CoroutineStart.LAZY) { stagePools(appContext, downloadInfo, containerId, game, generation) }
-                val running = stagingJobs.putIfAbsent(game, step)
-                if (running != null) {
-                    step.cancel()
-                    running.join()
-                    return@coroutineScope
-                }
-                try {
-                    step.await()
-                } finally {
-                    stagingJobs.remove(game, step)
-                }
-            }
-        } catch (e: CancellationException) {
-            // Only the install's own cancellation propagates; an uninstall cancelling the step just ends it.
-            currentCoroutineContext().ensureActive()
-        } catch (t: Throwable) {
-            Timber.tag(TAG).w(t, "Install-time pool download for %s failed", game)
-        } finally {
-            runCatching {
-                downloadInfo.setPostInstallSyncing(false)
-                downloadInfo.updateStatusMessage(null)
-                PluviaApp.events.emit(AndroidEvent.PostInstallSyncStatusChanged(eventGameId, false))
-            }.onFailure { Timber.tag(TAG).w(it, "Could not clear the install status for %s", game) }
-        }
-    }
-
-    private suspend fun stagePools(context: Context, downloadInfo: DownloadInfo, containerId: String, game: String, generation: Int) {
-        val dir = StagedPools.dir(context.filesDir)
-        val container = runCatching { ContainerManager(context).getContainerById(containerId) }.getOrNull()
-        val key = ShaderCacheKey.of(game, container)
-        if (key.pools.isEmpty()) return
-        stagedThisProcess.addAll(key.pools)
-        // Abandoned rather than cancelled on timeout, as at launch: the lookup can include a token refresh.
-        val lookup = launchWorkScope.async { ShaderCacheApi.fetchPools(key) }
-        val remote = withTimeoutOrNull(POOL_LOOKUP_TIMEOUT_MS) { lookup.await() }
-        if (remote !is ApiResult.Success) {
-            Timber.tag(TAG).i("Install-time pool lookup for %s failed (%s)", key, remote ?: "timed out")
-            return
-        }
-        rememberPools(key, remote.data)
-        val deadline = System.currentTimeMillis() + POOL_DOWNLOAD_TIMEOUT_MS
-        for (pool in key.pools) {
-            val served = remote.data[pool.layer] ?: run {
-                Timber.tag(TAG).i("No pool %s at install", pool)
-                null
-            } ?: continue
-            val local = container?.let { c ->
-                StagedPools.readMeta(poolMetaFile(c, pool))?.takeIf { poolFile(c, pool).isFile }?.optLong("version")
-            }
-            val have = maxOf(local ?: -1L, StagedPools.stagedVersion(dir, pool) ?: -1L)
-            if (have >= served.version) {
-                Timber.tag(TAG).i("Pool %s v%d is already on the device", pool, have)
-                continue
-            }
-            if (served.size > MAX_TRANSFER_BYTES) {
-                Timber.tag(TAG).w("Pool %s is %d bytes, over the %d byte limit", pool, served.size, MAX_TRANSFER_BYTES)
-                continue
-            }
-            val remaining = deadline - System.currentTimeMillis()
-            if (remaining <= 0) break
-            stagePool(context, downloadInfo, dir, pool, served, remaining, generation)
-        }
-    }
-
-    private suspend fun stagePool(
-        context: Context,
-        downloadInfo: DownloadInfo,
-        dir: File,
-        pool: ShaderPool,
-        served: ShaderCacheApi.Pool,
-        timeoutMs: Long,
-        generation: Int,
-    ) {
-        val target = StagedPools.poolFile(dir, pool)
-        val partial = File(dir, target.name + ".part")
-        var shown = -1
-        val result = withTimeoutOrNull(timeoutMs) {
-            SignedTransfer.downloadSigned(
-                served.url,
-                partial,
-                if (served.size > 0) served.size else MAX_TRANSFER_BYTES,
-                client = Net.launchDownload,
-            ) { progress ->
-                val percent = (progress * 100).toInt()
-                if (percent != shown) {
-                    shown = percent
-                    downloadInfo.updateStatusMessage(context.getString(R.string.shader_cache_preparing_progress, percent))
-                }
-            }
-        }
-        val hash = (result as? ApiResult.Success)?.data
-        if (hash == null || !hash.equals(served.sha256, ignoreCase = true)) {
-            partial.delete()
-            Timber.tag(TAG).w("Install-time download of pool %s failed (%s)", pool, if (hash == null) result ?: "timed out" else "sha256 mismatch")
-            return
-        }
-        synchronized(stagingLock) {
-            if ((stagedPoolDrops[pool.game] ?: 0) != generation) {
-                partial.delete()
-                Timber.tag(TAG).i("%s was uninstalled during its install-time pool download", pool.game)
-                return
-            }
-            StagedPools.metaFile(dir, pool).delete()
-            if (!partial.renameTo(target)) {
-                partial.delete()
-                return
-            }
-            FileUtils.writeString(StagedPools.metaFile(dir, pool), StagedPools.meta(served.version, served.sha256, target.length(), served.entries).toString())
-        }
-        Timber.tag(TAG).i("Staged pool v%d for %s (%d entries, %d bytes)", served.version, pool, served.entries, target.length())
-    }
-
-    /** Deletes the staged pools of an uninstalled game. Never throws. */
-    fun dropStagedPool(context: Context, store: String, gameId: String) {
-        val game = ShaderCacheKey.storeGame(store, gameId) ?: return
-        runCatching {
-            synchronized(stagingLock) {
-                stagedPoolDrops.merge(game, 1, Int::plus)
-                stagingJobs[game]?.cancel()
-                StagedPools.dropGame(StagedPools.dir(context.filesDir), game)
-            }
-        }.onFailure { Timber.tag(TAG).w(it, "Could not delete the staged pools of %s", game) }
-    }
-
-    private fun rememberPools(key: ShaderCacheKey, served: Map<String, ShaderCacheApi.Pool>) {
-        for (pool in key.pools) {
-            val found = served[pool.layer]
-            if (found == null) {
-                remotePools.remove(pool)
-            } else {
-                remotePools[pool] = ShaderCacheApi.PoolVersion(found.version, found.size, found.entries)
-            }
-            checkedPools.add(pool)
-        }
-    }
-
-    /** Removes pool files under any other name: other layer versions and earlier key formats. */
+    /** Removes the pools of other layer versions: a DXVK or VKD3D update makes the game ask for other pipelines. */
     private fun dropStalePoolFiles(container: Container, key: ShaderCacheKey) {
-        val keep = key.pools.flatMap { listOf(poolFile(container, it).name, poolMetaFile(container, it).name) } + LOCAL_POOL_FILENAME
-        poolDir(container).listFiles()?.forEach { if (it.isFile && it.name !in keep) it.delete() }
-    }
-
-    /**
-     * Asks the server once per process which pools the installed games have and at which version, so a launch whose
-     * local pools are current makes no request. Downloads nothing; never throws.
-     */
-    suspend fun checkPoolsAtStart(
-        context: Context,
-        appInfoDao: AppInfoDao,
-        gogGameDao: GOGGameDao,
-        epicGameDao: EpicGameDao,
-        amazonGameDao: AmazonGameDao,
-    ) {
-        if (!PrefManager.sharedShaderCache || !startCheckRan.compareAndSet(false, true)) return
-        try {
-            delay(START_CHECK_DELAY_MS)
-            val keys = installedGames(context, appInfoDao, gogGameDao, epicGameDao, amazonGameDao).filter { it.pools.isNotEmpty() }
-            runCatching {
-                StagedPools.dropAllExcept(StagedPools.dir(context.filesDir), keys.flatMap { it.pools } + stagedThisProcess)
-            }
-            for (chunk in keys.chunked(ShaderCacheApi.MAX_CHECK_GAMES)) {
-                val result = ShaderCacheApi.checkPools(chunk)
-                if (result !is ApiResult.Success) {
-                    Timber.tag(TAG).i("Pool check failed (%s)", result)
-                    return
-                }
-                for ((pool, version) in result.data) {
-                    remotePools.merge(pool, version) { old, new -> if (new.version >= old.version) new else old }
-                }
-                checkedPools.addAll(chunk.flatMap { it.pools })
-            }
-            Timber.tag(TAG).i(
-                "Checked %d games, %d pools available",
-                keys.size,
-                keys.sumOf { key -> key.pools.count { remotePools.containsKey(it) } },
-            )
-        } catch (e: CancellationException) {
-            throw e
-        } catch (t: Throwable) {
-            Timber.tag(TAG).w(t, "Pool check failed")
+        val keep = poolFile(container, key).name
+        synchronized(poolLock) {
+            poolDir(container).listFiles()?.forEach { if (it.isFile && it.name != keep) it.delete() }
         }
-    }
-
-    private suspend fun installedGames(
-        context: Context,
-        appInfoDao: AppInfoDao,
-        gogGameDao: GOGGameDao,
-        epicGameDao: EpicGameDao,
-        amazonGameDao: AmazonGameDao,
-    ): List<ShaderCacheKey> {
-        // Custom games are keyed by an exe hash, so only those with a shader cache container are asked about.
-        val containerKeys = runCatching { ContainerManager(context).containers }.getOrNull().orEmpty()
-            .filter { !ShaderCacheKey.isCustomGame(it) || isEnabled(it) }
-            .mapNotNull { container -> runCatching { ShaderCacheKey.of(container) }.getOrNull() }
-            .associateBy { it.game }
-        val keys = linkedMapOf<String, ShaderCacheKey>()
-        suspend fun add(store: String, ids: suspend () -> List<String>) {
-            val found = try {
-                ids()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Throwable) {
-                null
-            }
-            found?.forEach { id ->
-                val game = ShaderCacheKey.storeGame(store, id) ?: return@forEach
-                keys[game] = containerKeys[game] ?: ShaderCacheKey.of(game, null)
-            }
-        }
-        add("steam") { appInfoDao.getAll().filter { it.isDownloaded }.map { it.id.toString() } }
-        add("gog") { gogGameDao.getInstalledGames().map { it.id } }
-        add("epic") { epicGameDao.getInstalledGames().map { it.appName } }
-        add("amazon") { amazonGameDao.getInstalledGames().map { ShaderCacheKey.amazonGameId(it.productId) } }
-        containerKeys.values.filter { it.game.startsWith("custom:") }.forEach { keys[it.game] = it }
-        return keys.values.toList()
-    }
-
-    /**
-     * Runs [block] off the calling thread and waits for it for at most [timeoutMs], or until [shouldStop]. Null if the
-     * wait ended without a result or [block] failed; never throws. When the wait ends early, [block] is cancelled and
-     * joined if [cancelOnStop], and otherwise left to finish on its own with its result dropped.
-     */
-    private fun <T> awaitWork(timeoutMs: Long, shouldStop: () -> Boolean, cancelOnStop: Boolean, block: suspend () -> T): T? = try {
-        val work = launchWorkScope.async { block() }
-        runBlocking {
-            withTimeoutOrNull(timeoutMs) {
-                while (work.isActive && !shouldStop()) withTimeoutOrNull(CANCEL_POLL_MS) { work.join() }
-            }
-            when {
-                work.isActive -> {
-                    if (cancelOnStop) work.cancelAndJoin()
-                    null
-                }
-                else -> work.await()
-            }
-        }
-    } catch (t: Throwable) {
-        Timber.tag(TAG).w(t, "Shader cache network step failed")
-        null
     }
 
     private fun driverIdentity(container: Container): String =
@@ -897,39 +397,30 @@ object FossilizeManager {
     }
 
     /**
-     * Schedules the upload of the session databases recorded for [container] (see [ShaderCacheUploadWorker]); an
-     * uninstall waiting on [closeSyncKey] waits for a running upload. Never throws.
+     * Adds the sessions recorded for [container] to its pool in the background (see [ShaderCacheSaveWorker]); an
+     * uninstall waiting on [closeSyncKey] waits for it. Never throws.
      */
     @JvmStatic
-    fun uploadPendingAsync(context: Context, container: Container, closeSyncKey: String?) {
+    fun savePendingAsync(context: Context, container: Container, closeSyncKey: String?) {
         activeSessionDir = null
-        if (!recordsSessions(container)) return
-        runCatching { ShaderCacheUploadWorker.enqueue(context.applicationContext, container.id, closeSyncKey) }
-            .onFailure { Timber.tag(TAG).w(it, "Could not schedule the shader cache upload") }
+        if (!isEnabled(container)) return
+        runCatching { ShaderCacheSaveWorker.enqueue(context.applicationContext, container.id, closeSyncKey) }
+            .onFailure { Timber.tag(TAG).w(it, "Could not schedule saving the shader cache") }
     }
 
-    /** Uploads the recorded session databases of [container]. False when some are left for a later try. */
-    internal suspend fun uploadPending(context: Context, container: Container): Boolean {
-        if (!recordsSessions(container)) return true
-        return uploadMutex.withLock { uploadSessions(context, container) }
-    }
-
-    private suspend fun uploadSessions(context: Context, container: Container): Boolean {
-        var complete = true
+    /** Adds the recorded sessions of [container] to its pool and deletes them. */
+    internal fun savePending(container: Container) {
         val root = recordDir(container)
         val active = activeSessionDir
         val sessions = root.listFiles()?.filter { it.isDirectory && it != active }?.sortedBy { it.name }.orEmpty()
-        val uploaded = mutableMapOf<ShaderCacheKey, Pair<Int, Long>>()
-        upload@ for (session in sessions) {
+        for (session in sessions) {
             val files = session.walkTopDown().filter { it.isFile && it.name.endsWith(".foz") }.sortedBy { it.lastModified() }.toList()
-            if (files.isEmpty()) continue
             val recorded = readSession(session)
-            if (recorded == null) {
-                Timber.tag(TAG).i("Dropping %s: no shader cache key was recorded with it", session.name)
+            if (files.isEmpty() || recorded == null) {
+                if (recorded == null && files.isNotEmpty()) Timber.tag(TAG).i("Dropping %s: no shader cache key was recorded with it", session.name)
                 session.deleteRecursively()
                 continue
             }
-            val key = recorded.key
             if (recorded.driver.isNotEmpty()) {
                 // The game compiled these itself, on the driver the session ran with.
                 runCatching {
@@ -941,67 +432,19 @@ object FossilizeManager {
                 val (dxvk, vkd3d) = RecordedLayers.read(files)
                 ShaderCacheKey.recordObserved(container, recorded.wrapper, dxvk, vkd3d)
             }.onFailure { Timber.tag(TAG).w(it, "Could not read the layer versions of %s", session.name) }
-            for (file in files) {
-                val size = file.length()
-                if (size <= FOZ_HEADER_BYTES || size > MAX_TRANSFER_BYTES) {
-                    if (size > MAX_TRANSFER_BYTES) Timber.tag(TAG).w("Dropping %s: %d bytes is over the upload limit", file.name, size)
-                    file.delete()
-                    continue
-                }
-                val sha256 = sha256(file)
-                val meta = ShaderCacheApi.UploadMeta(
-                    sha256 = sha256,
-                    size = size,
-                    appVersion = BuildConfig.VERSION_NAME,
-                    gpu = runCatching { GPUInformation.getRenderer(context) }.getOrDefault(""),
-                    driver = driverIdentity(container),
-                    displayServer = container.displayServer.orEmpty(),
-                )
-                when (val slot = ShaderCacheApi.beginUpload(key, meta)) {
-                    is ApiResult.Success -> {
-                        val put = SignedTransfer.uploadToSignedUrl(slot.data.putUrl, file, size, sha256)
-                        if (put !is ApiResult.Success) {
-                            complete = false
-                            break@upload
-                        }
-                        if (ShaderCacheApi.finishUpload(slot.data.key) !is ApiResult.Success) {
-                            complete = false
-                            break@upload
-                        }
-                        runCatching {
-                            synchronized(uploadedLock) { UploadedEntries.add(uploadedFile(container), file, MAX_UPLOADED_BYTES) }
-                        }.onFailure { Timber.tag(TAG).w(it, "Could not keep the entries of %s", file.name) }
-                        file.delete()
-                        val (count, bytes) = uploaded[key] ?: (0 to 0L)
-                        uploaded[key] = (count + 1) to (bytes + size)
-                    }
-                    is ApiResult.HttpError -> {
-                        if (slot.code == 413) {
-                            Timber.tag(TAG).w("Server refused %s (%d bytes) as too large", file.name, size)
-                            file.delete()
-                            continue
-                        }
-                        if (slot.code == 403) {
-                            Timber.tag(TAG).w("Server did not accept this install's integrity data; dropping %s", file.name)
-                            file.delete()
-                            continue
-                        }
-                        complete = false
-                        break@upload
-                    }
-                    is ApiResult.NetworkError -> {
-                        complete = false
-                        break@upload
-                    }
-                }
+            // Filed under the layer versions the game will next ask for.
+            val key = ShaderCacheKey.of(container) ?: recorded.key
+            val result = runCatching {
+                synchronized(poolLock) { LocalPool.append(poolFile(container, key), files, MAX_POOL_BYTES) }
+            }.onFailure { Timber.tag(TAG).w(it, "Could not add %s to the shader pool", session.name) }.getOrNull()
+            if (result != null) {
+                Timber.tag(TAG).i("Saved %d new shader entries from %s for %s", result.added, session.name, key)
+                if (result.leftOut > 0) Timber.tag(TAG).i("Pool for %s is full; left out %d entries", key, result.leftOut)
+                session.deleteRecursively()
             }
         }
         pruneEmptyDirs(root)
         enforceRetentionCap(root)
-        for ((key, totals) in uploaded) {
-            Timber.tag(TAG).i("Uploaded %d shader databases (%d bytes) for %s", totals.first, totals.second, key)
-        }
-        return complete
     }
 
     private fun sessionJson(key: ShaderCacheKey, container: Container): JSONObject = JSONObject()
@@ -1023,22 +466,6 @@ object FossilizeManager {
             driver = json.optString("driver"),
         )
     }.getOrNull()
-
-    private fun keyProperties(key: ShaderCacheKey): Map<String, Any> =
-        mapOf("game" to key.game, "dxvk" to key.dxvk.orEmpty(), "vkd3d" to key.vkd3d.orEmpty())
-
-    private fun sha256(file: File): String {
-        val digest = MessageDigest.getInstance("SHA-256")
-        file.inputStream().use { input ->
-            val buffer = ByteArray(64 * 1024)
-            while (true) {
-                val read = input.read(buffer)
-                if (read < 0) break
-                digest.update(buffer, 0, read)
-            }
-        }
-        return digest.digest().joinToString("") { "%02x".format(it) }
-    }
 
     private fun pruneEmptyDirs(root: File) {
         val active = activeSessionDir

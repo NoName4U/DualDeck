@@ -667,7 +667,7 @@ class MainViewModel @Inject constructor(
                 val steamHostFailure = app.gamenative.ui.screen.xserver.SteamHostStatusWatch.takeFailure()
                 runCatching {
                     withContext(Dispatchers.IO) { ContainerUtils.getContainer(context, appId) }
-                }.getOrNull()?.let { FossilizeManager.uploadPendingAsync(context, it, closeSyncKey) }
+                }.getOrNull()?.let { FossilizeManager.savePendingAsync(context, it, closeSyncKey) }
                 handleExitCloudSync(context, appId)
                 closeSync.complete()
 

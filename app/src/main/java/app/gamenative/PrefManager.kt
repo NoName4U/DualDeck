@@ -21,7 +21,6 @@ import app.gamenative.data.SteamApp
 import app.gamenative.data.filterForCountry
 import app.gamenative.display.GamescopeSettings
 import app.gamenative.neuralscale.NeuralscaleSettings
-import app.gamenative.powercontrol.autotuning.DeviceGate
 import app.gamenative.enums.AppTheme
 import app.gamenative.ui.enums.AppFilter
 import app.gamenative.ui.enums.HomeDestination
@@ -1962,7 +1961,7 @@ object PrefManager {
     }
     private val POWER_CONTROL_DEFAULT_ENABLED = booleanPreferencesKey("power_control_default_enabled")
     var powerControlDefaultEnabled: Boolean
-        get() = getPref(POWER_CONTROL_DEFAULT_ENABLED, DeviceGate.isDeviceSupported())
+        get() = getPref(POWER_CONTROL_DEFAULT_ENABLED, false)
         set(value) { setPref(POWER_CONTROL_DEFAULT_ENABLED, value) }
 
     // Setting that Toggles internal banner for Launcher that bypasses Connectivity notifications.
