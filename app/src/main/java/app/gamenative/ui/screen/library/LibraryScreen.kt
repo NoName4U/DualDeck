@@ -120,6 +120,7 @@ import app.gamenative.service.SteamService
 import app.gamenative.ui.component.dialog.state.GameManagerDialogState
 import app.gamenative.ui.screen.library.appscreen.SteamAppScreen
 import app.gamenative.dualscreen.DualScreenHero
+import app.gamenative.dualscreen.DualSearchTop
 import app.gamenative.dualscreen.DualLibraryOptions
 import app.gamenative.dualscreen.DualScreenLibrary
 import app.gamenative.dualscreen.DualScreenLibraryHost
@@ -442,13 +443,17 @@ private fun LibraryScreenContent(
     // Keep a stable reference to the selected item so detail view doesn't disappear during list refresh/pagination.
     var selectedLibraryItem by remember { mutableStateOf<LibraryItem?>(null) }
 
+    val dualScreenShown by DualScreenLibrary.secondScreenShown.collectAsState()
+    val dualClassicView by DualScreenLibrary.classicView.collectAsState()
+    val dualStyled = dualScreenShown && !dualClassicView
     // DualDeck: share the library with the second screen and take its open/play requests.
     DualScreenLibraryHost(
         items = state.appInfoList,
         totalCount = state.totalAppsInFilter,
         canLoadMore = state.currentPaginationPage < state.lastPaginationPage,
         selectedAppId = selectedAppId,
-        busy = state.isOptionsPanelOpen || isSystemMenuOpen || state.isSearching,
+        // A two-screen search keeps the bottom grid on the controller once the typing is done.
+        busy = state.isOptionsPanelOpen || isSystemMenuOpen || (state.isSearching && !dualStyled),
         onOpen = { item ->
             if (item == null) {
                 selectedAppId = null
@@ -463,7 +468,9 @@ private fun LibraryScreenContent(
         onLoadMore = { onPageChange(1) },
         onSettings = { onNavigateRoute(PluviaScreen.Settings.route) },
         onDownloads = onDownloadsClick,
-        onSearch = { onIsSearching(true) },
+        onSearch = {
+            if (state.isSearching) DualScreenLibrary.searchFocusRequests.tryEmit(Unit) else onIsSearching(true)
+        },
         onFilters = { onOptionsPanelToggle(true) },
         onSystemMenu = { isSystemMenuOpen = true },
         tabLabel = stringResource(state.currentTab.labelResId),
@@ -471,11 +478,14 @@ private fun LibraryScreenContent(
         onNextTab = onNextTab,
         installedOnly = state.appInfoSortType.contains(AppFilter.INSTALLED),
         onToggleInstalled = { onFilterChanged(AppFilter.INSTALLED) },
+        searching = state.isSearching,
+        onCloseSearch = {
+            onIsSearching(false)
+            onSearchQuery("")
+        },
     )
-    val dualScreenShown by DualScreenLibrary.secondScreenShown.collectAsState()
-    val dualClassicView by DualScreenLibrary.classicView.collectAsState()
     // 3DS-style: the top screen shows the highlighted game while the bottom screen shows the grid.
-    val dualHome = dualScreenShown && !dualClassicView && !state.isSearching
+    val dualHome = dualStyled
     val favorites by FavoritesManager.favorites.collectAsStateWithLifecycle()
     val favoritesLoaded by FavoritesManager.loaded.collectAsStateWithLifecycle()
     val filterFabExpanded by remember(currentPaneType, listState, carouselListState) {
@@ -1315,7 +1325,9 @@ private fun LibraryScreenContent(
                         source = "hero",
                     )
                 }
-                if (dualHome) {
+                if (dualHome && state.isSearching) {
+                    DualSearchTop(query = state.searchQuery, onQuery = onSearchQuery, modifier = Modifier.fillMaxSize())
+                } else if (dualHome) {
                     DualScreenHero(Modifier.fillMaxSize())
                 } else {
                 // When on Steam/GOG/Epic/Amazon tab and not logged in, or LOCAL tab with no custom games, show splash
@@ -1462,7 +1474,7 @@ private fun LibraryScreenContent(
                 }
 
                 // Top overlay: Tab bar OR Search bar
-                if (state.isSearching) {
+                if (state.isSearching && !dualHome) {
                     // Search overlay replaces tab bar when searching
                     // TODO: Gamepad focus is a bit wonky whenever we show the search bar
                     LibrarySearchBar(

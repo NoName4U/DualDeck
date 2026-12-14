@@ -195,6 +195,15 @@ object DualScreenLibrary {
     /** True while something on the top screen takes the controller: options, system menu, search. */
     val libraryBusy = MutableStateFlow(false)
 
+    /** True while the library is filtered by a search. */
+    val searching = MutableStateFlow(false)
+
+    /** True while the search box has the keyboard; the controller then types instead of browsing. */
+    val searchTyping = MutableStateFlow(false)
+
+    /** Asks the search box to take the keyboard again. */
+    val searchFocusRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
     /** Requests from the bottom screen: open this game's page, or null to go back to the library. */
     val openRequests = MutableSharedFlow<LibraryItem?>(extraBufferCapacity = 8)
 
@@ -298,6 +307,7 @@ internal class DualScreenActions(
     val onPreviousTab: () -> Unit = {},
     val onNextTab: () -> Unit = {},
     val onToggleInstalled: () -> Unit = {},
+    val onCloseSearch: () -> Unit = {},
 )
 
 /** Shows [DualScreenLibraryPane] on the first presentation display that isn't the activity's own. */
@@ -459,6 +469,8 @@ fun DualScreenLibraryHost(
     onNextTab: () -> Unit,
     installedOnly: Boolean = false,
     onToggleInstalled: () -> Unit = {},
+    searching: Boolean = false,
+    onCloseSearch: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val imageLoader = LocalCoilImageLoader.current
@@ -466,7 +478,7 @@ fun DualScreenLibraryHost(
     val currentActions by rememberUpdatedState(
         DualScreenActions(
             onPlay, onLoadMore, onSettings, onDownloads, onSearch, onFilters, onSystemMenu, onPreviousTab, onNextTab,
-            onToggleInstalled,
+            onToggleInstalled, onCloseSearch,
         ),
     )
 
@@ -479,6 +491,7 @@ fun DualScreenLibraryHost(
         DualScreenLibrary.libraryBusy.value = busy
         DualScreenLibrary.tabLabel.value = tabLabel
         DualScreenLibrary.installedOnly.value = installedOnly
+        DualScreenLibrary.searching.value = searching
         DualScreenLibrary.actions = currentActions
         // A new tab, filter or sort starts at the first game; more pages keep the highlight.
         val games = DualScreenLibrary.games()
@@ -541,7 +554,8 @@ fun DualScreenPresenter(enabled: Boolean) {
 
 /** Controller input for the 3DS-style library. Returns true for keys it used. */
 private fun handleKey(event: KeyEvent): Boolean {
-    if (!DualScreenLibrary.isHomeActive()) return false
+    if (!DualScreenLibrary.isHomeActive() || DualScreenLibrary.searchTyping.value) return false
+    val searching = DualScreenLibrary.searching.value
     val down = event.action == KeyEvent.ACTION_DOWN
     val first = down && event.repeatCount == 0
     val actions = DualScreenLibrary.actions
@@ -557,10 +571,13 @@ private fun handleKey(event: KeyEvent): Boolean {
         KeyEvent.KEYCODE_ENTER,
         -> if (first) DualScreenLibrary.focusedGame()?.let { DualScreenLibrary.openRequests.tryEmit(it) }
         KeyEvent.KEYCODE_BUTTON_SELECT -> if (first) actions.onFilters()
-        KeyEvent.KEYCODE_BUTTON_START,
-        KeyEvent.KEYCODE_BUTTON_B,
-        -> if (first) actions.onSystemMenu()
-        KeyEvent.KEYCODE_BUTTON_Y -> if (first) actions.onSearch()
+        KeyEvent.KEYCODE_BUTTON_START -> if (first) actions.onSystemMenu()
+        KeyEvent.KEYCODE_BUTTON_B -> if (first) {
+            if (searching) actions.onCloseSearch() else actions.onSystemMenu()
+        }
+        KeyEvent.KEYCODE_BUTTON_Y -> if (first) {
+            if (searching) DualScreenLibrary.searchFocusRequests.tryEmit(Unit) else actions.onSearch()
+        }
         KeyEvent.KEYCODE_BUTTON_X -> if (first) actions.onToggleInstalled()
         else -> return false
     }

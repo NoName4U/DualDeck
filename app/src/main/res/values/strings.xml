@@ -3801,4 +3801,13 @@
         <item quantity="one">%d game</item>
         <item quantity="other">%d games</item>
     </plurals>
+    <string name="dualdeck_search_placeholder">Type a game\'s name</string>
+    <string name="dualdeck_search_empty">Type to find a game in %1$s.</string>
+    <string name="dualdeck_search_no_match">No games match “%1$s”.</string>
+    <string name="dualdeck_search_keys_typing">▼ Browse results   Ⓑ Close</string>
+    <string name="dualdeck_search_keys_browse">Ⓐ Open   Ⓨ Type   Ⓑ Close</string>
+    <plurals name="dualdeck_search_found">
+        <item quantity="one">%d found</item>
+        <item quantity="other">%d found</item>
+    </plurals>
 </resources>
