@@ -5,7 +5,6 @@ import android.os.Build
 import app.gamenative.BuildConfig
 import app.gamenative.PrefManager
 import app.gamenative.api.ApiResult
-import app.gamenative.api.CodeMapApi
 import app.gamenative.data.GameSource
 import com.winlator.container.Container
 import com.winlator.contents.ContentsManager
@@ -114,14 +113,14 @@ object FexCodeMaps {
         return packSupportsCodeCaches(ContentsManager.getInstallDir(context, profile))
     }
 
-    /** Whether this launch should have FEX write code maps: the user has the upload on and the pack supports it. */
+    /** Whether this launch should have FEX write code maps: the user has code caches on and the pack supports them. */
     @JvmStatic
     fun captureEnabled(context: Context, container: Container): Boolean =
-        PrefManager.fexCodeMapUploadEnabled && supportsCodeMaps(context, container)
+        PrefManager.fexCodeCacheUseEnabled && supportsCodeMaps(context, container)
 
     @JvmStatic
     fun captureEnabled(context: Context, contentsManager: ContentsManager, container: Container): Boolean =
-        PrefManager.fexCodeMapUploadEnabled && supportsCodeMaps(context, contentsManager, container)
+        PrefManager.fexCodeCacheUseEnabled && supportsCodeMaps(context, contentsManager, container)
 
     fun codeMapDir(container: Container): File = File(container.rootDir, CODEMAP_DIR)
 
@@ -375,158 +374,14 @@ object FexCodeMaps {
     }
 
     /**
-     * Uploads every map FEX wrote for this container and deletes the ones the server took.
-     * Runs after the game has exited and the environment is down, on an IO thread.
+     * Deletes the maps FEX wrote for this container once the session is over. [FexCodeCaches.afterSession] has
+     * already kept its own copies for the on-device compile, so nothing else needs them.
      */
-    fun uploadAfterSession(context: Context, container: Container, containerId: String, sessionLengthSec: Int?) {
-        if (!captureEnabled(context, container)) return
+    fun discardAfterSession(container: Container) {
         val dir = codeMapDir(container)
-        val files = dir.listFiles { f -> f.isFile && f.name.endsWith(".bin") }
-            ?.sortedByDescending { it.lastModified() }
-            ?: return
-        attachRecorderFiles(dir, files)
-        if (files.isEmpty()) return
-
-        // A custom game's maps only feed its own code caches, which have their copies by now.
-        if (ContainerUtils.extractGameSourceFromContainerId(containerId) == GameSource.CUSTOM_GAME) {
-            files.forEach { it.delete() }
-            return
-        }
-
-        // Keep the newest few; a backlog from failed uploads must not grow without bound.
-        files.drop(MAX_FILES_PER_SESSION).forEach {
-            Timber.tag(TAG).w("Dropping old code map ${it.name}: more than $MAX_FILES_PER_SESSION pending")
-            it.delete()
-        }
-
-        val sent = readSentBlocks(container)
-        val sentPairs = readSentPairs(container)
-        val sentExtensions = readSentExtensions(container)
-        val sentExecuted = readSentExecutedBlocks(container)
-        val meta = sessionMeta(context, container, containerId, sessionLengthSec)
-        val sessions = sessionsDir(container)
-        val fileHashes = FexFileHashes(fileHashesFile(container))
-        // Cleared for the rest of the batch on a refusal; the saved preference is written asynchronously.
-        var pairsAllowed = indirectBranchesEnabled()
-        var extensionsAllowed = extensionsEnabled()
-        var extensionsRefused = false
-        for (file in files.take(MAX_FILES_PER_SESSION)) {
-            // The user may turn the feature off while a batch runs; stop before the next request.
-            if (!PrefManager.fexCodeMapUploadEnabled) return
-            var delta: File? = null
-            var gz: File? = null
-            var merged: File? = null
-            try {
-                merged = File.createTempFile("codemap-", ".merged", context.cacheDir)
-                val source = withRecorderRecords(file, merged)
-                val info = readInfo(source)
-                if (info == null) {
-                    Timber.tag(TAG).w("Dropping unreadable code map ${file.name} (${file.length()} B)")
-                    file.delete()
-                    continue
-                }
-                // Only blocks this device has never sent go up; FEX re-records cached code as nothing, so
-                // with a cache in place a session's map is already just the misses.
-                delta = File.createTempFile("codemap-", ".delta", context.cacheDir)
-                var newBlocks = writeDelta(source, delta, sent, sentPairs, pairsAllowed, extensionsAllowed, sentExtensions, sentExecuted)
-                var deltaInfo = readInfo(delta)
-                if (newBlocks == 0 && (deltaInfo?.indirectBranches ?: 0) == 0 && (deltaInfo?.extensions ?: 0) == 0) {
-                    Timber.tag(TAG).i(
-                        "Code map ${file.name}: ${info.entries} entries, ${info.indirectBranches} indirect branches, " +
-                            "${info.extensions} extension records, none new",
-                    )
-                    file.delete()
-                    continue
-                }
-                if (deltaInfo == null) {
-                    Timber.tag(TAG).w("Code map ${file.name}: delta unreadable")
-                    file.delete()
-                    continue
-                }
-                gz = File.createTempFile("codemap-", ".gz", context.cacheDir)
-                var sha256 = gzipAndHash(delta, gz)
-                if (gz.length() > MAX_UPLOAD_BYTES && deltaInfo.executedBlockRecords > 0) {
-                    // Too large with the blocks that ran: send the rest of the map without them.
-                    Timber.tag(TAG).w("Code map ${file.name}: ${gz.length()} B with ${deltaInfo.executedBlocks} executed blocks; sending it without them")
-                    newBlocks = writeDelta(source, delta, sent, sentPairs, pairsAllowed, extensionsAllowed and EXECUTED_BLOCKS_BIT.inv(), sentExtensions)
-                    deltaInfo = readInfo(delta)
-                    if (deltaInfo == null) {
-                        file.delete()
-                        continue
-                    }
-                    sha256 = gzipAndHash(delta, gz)
-                }
-                val fileMeta = JSONObject(meta.toString()).apply {
-                    put("mainExe", deltaInfo.mainExe)
-                    put("mainFileId", deltaInfo.mainFileId)
-                    put("bitness", deltaInfo.bitness)
-                    put("entries", deltaInfo.entries)
-                    put("libraries", deltaInfo.libraries)
-                    put("indirectBranches", deltaInfo.indirectBranches)
-                    put("size", delta.length())
-                    put("sha256", sha256)
-                    putSessionOptions(this, sessionOptionsFor(sessions, file))
-                    val hashes = runCatching {
-                        libraryHashes(delta.readBytes(), { FexCodePages.hostFile(container.rootDir, container.drives, it) }, fileHashes)
-                    }.onFailure { Timber.tag(TAG).w(it, "Could not hash the libraries of ${file.name}") }.getOrNull()
-                    fileHashes.save()
-                    if (hashes != null && hashes.length() > 0) put("libraryHashes", hashes)
-                }
-                when (val result = CodeMapApi.upload(fileMeta, gz)) {
-                    is ApiResult.Success -> {
-                        Timber.tag(TAG).i(
-                            "Uploaded code map ${file.name}: $newBlocks new of ${info.entries} entries, " +
-                                "${deltaInfo.indirectBranches} new of ${info.indirectBranches} indirect branches, " +
-                                "${deltaInfo.extensions} new of ${info.extensions} extension records, " +
-                                "${deltaInfo.executedBlocks} new of ${info.executedBlocks} executed blocks -> ${result.data.key}",
-                        )
-                        file.delete()
-                        appendSentBlocks(container, delta, sent)
-                        appendSentPairs(container, delta, sentPairs)
-                        appendSentExtensions(container, delta, sentExtensions)
-                        appendSentExecutedBlocks(container, delta, sentExecuted)
-                        if (result.data.indirectBranches != null && !PrefManager.fexCodeMapIndirectAccepted) {
-                            PrefManager.fexCodeMapIndirectAccepted = true
-                        }
-                        // The batch's maps were written with the earlier setting, so a reply only narrows what it keeps.
-                        result.data.extensions?.let { accepted ->
-                            if (!extensionsRefused && accepted != PrefManager.fexCodeMapExtensions) PrefManager.fexCodeMapExtensions = accepted
-                            extensionsAllowed = extensionsAllowed and accepted
-                        }
-                        storeCaptureOptions(result.data.captureOptions)
-                        if (result.data.resetCapture && runCountsEnabled()) clearFirstRunCountLaunch(container)
-                    }
-                    is ApiResult.HttpError -> {
-                        Timber.tag(TAG).w("Code map ${file.name} rejected: HTTP ${result.code} ${result.message}")
-                        if (result.code == 400 && deltaInfo.extensions > 0) {
-                            // Kept: the next pass sends it without the extension records.
-                            extensionsAllowed = 0
-                            extensionsRefused = true
-                            PrefManager.fexCodeMapExtensions = 0
-                        } else if (result.code == 400 && deltaInfo.indirectBranches > 0) {
-                            // Kept: the next pass sends its blocks without the pairs.
-                            pairsAllowed = false
-                            PrefManager.fexCodeMapIndirectAccepted = false
-                        } else if (result.code == 400 || result.code == 413) {
-                            // A map the server validated and refused will be refused again; anything else may be transient.
-                            file.delete()
-                        }
-                    }
-                    is ApiResult.NetworkError -> {
-                        Timber.tag(TAG).w("Code map ${file.name} not uploaded: ${result.exception.message}")
-                        // Unreachable server: the rest would only wait out the same timeout. A bad
-                        // response for this one map is not a reason to skip the others.
-                        if (result.exception is IOException) return
-                    }
-                }
-            } catch (e: Exception) {
-                Timber.tag(TAG).w(e, "Code map ${file.name} failed")
-            } finally {
-                gz?.delete()
-                delta?.delete()
-                merged?.delete()
-            }
-        }
+        val files = dir.listFiles { f -> f.isFile && f.name.endsWith(".bin") } ?: return
+        attachRecorderFiles(dir, files.toList())
+        files.forEach { it.delete() }
     }
 
     /** Content hashes of the files code maps name, by host path, size and modification time (see [FexFileHashes]). */

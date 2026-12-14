@@ -283,7 +283,7 @@ private fun YouTubeHero(
                         }
                     }
                     loadDataWithBaseURL(
-                        "https://www.gamenative.app",
+                        "https://github.com/NoName4U/DualDeck",
                         youTubeEmbedHtml(videoId, muted),
                         "text/html",
                         "utf-8",

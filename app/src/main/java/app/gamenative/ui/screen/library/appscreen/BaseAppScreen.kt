@@ -963,30 +963,6 @@ abstract class BaseAppScreen {
         )
     }
 
-    @Composable
-    private fun getSubmitFeedbackOption(context: Context, libraryItem: LibraryItem): AppMenuOption {
-        return AppMenuOption(
-            optionType = AppOptionMenuType.SubmitFeedback,
-            onClick = {
-                PluviaApp.events.emit(AndroidEvent.ShowGameFeedback(libraryItem.appId))
-            },
-        )
-    }
-
-    @Composable
-    private fun getGetSupportOption(context: Context): AppMenuOption {
-        return AppMenuOption(
-            optionType = AppOptionMenuType.GetSupport,
-            onClick = {
-                val browserIntent = Intent(
-                    Intent.ACTION_VIEW,
-                    ("https://discord.gg/2hKv4VfZfE").toUri(),
-                )
-                context.startActivity(browserIntent)
-            },
-        )
-    }
-
     protected open fun onRunContainerClick(
         context: Context,
         libraryItem: LibraryItem,
@@ -1380,8 +1356,6 @@ abstract class BaseAppScreen {
         if (!libraryItem.isRecommended) {
             menuOptions.add(getFavoriteOption(libraryItem))
         }
-        menuOptions.add(getSubmitFeedbackOption(context, libraryItem))
-        menuOptions.add(getGetSupportOption(context))
 
         // Add any source-specific options
         menuOptions.addAll(getSourceSpecificMenuOptions(context, libraryItem, onEditContainer, onBack, onClickPlay, isInstalled))

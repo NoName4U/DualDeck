@@ -133,7 +133,7 @@ object FexCodeCaches {
             uncachedLauncher = null
             val container = launcher.container ?: return
             if (!FexCodeMaps.supportsCodeMaps(context, contentsManager, container)) return
-            if (PrefManager.fexCodeMapUploadEnabled) {
+            if (PrefManager.fexCodeCacheUseEnabled) {
                 FexCodeMaps.writeSessionConfig(container, launcher.fexCorePreset, buildOf(context, container, launcher).second)
             }
             // A prerequisite installer can run with other FEX settings; only the game's own start may judge the caches.
@@ -146,7 +146,7 @@ object FexCodeCaches {
                 deleteCachesWhileOff(container, state)
             }
             if (changed) writeState(container, state)
-            if (PrefManager.fexCodeMapUploadEnabled) {
+            if (PrefManager.fexCodeCacheUseEnabled) {
                 captureLauncher = launcher
                 // Once per container, marked as the launch starts whatever happens in the session.
                 if (FexCodeMaps.runCountsEnabled() && FexCodeMaps.markFirstRunCountLaunch(container) && PrefManager.fexCodeCacheUseEnabled) {
