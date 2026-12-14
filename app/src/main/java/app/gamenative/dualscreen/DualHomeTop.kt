@@ -48,6 +48,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
 import app.gamenative.R
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.Image
 import app.gamenative.data.GameCompatibilityStatus
 import app.gamenative.data.GameSource
 import app.gamenative.data.LibraryItem
@@ -84,13 +86,17 @@ private fun HeroContent(modifier: Modifier) {
             )
             Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                 if (game == null) {
-                    Text(
-                        stringResource(R.string.dualdeck_library_empty),
-                        color = palette.muted,
-                        fontSize = (u.value * 20).sp,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center,
-                    )
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        FloatingLogo(u)
+                        Spacer(Modifier.height(u * 26))
+                        Text(
+                            stringResource(R.string.dualdeck_library_empty),
+                            color = palette.muted,
+                            fontSize = (u.value * 20).sp,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
                 } else {
                     Column(
                         Modifier.clickable { DualScreenLibrary.openRequests.tryEmit(game) },
@@ -128,6 +134,43 @@ private fun HeroContent(modifier: Modifier) {
         // L/R: switch stores, as on the mockup.
         ShoulderTag("L  ‹", u, Modifier.align(Alignment.BottomStart)) { DualScreenLibrary.actions.onPreviousTab() }
         ShoulderTag("›  R", u, Modifier.align(Alignment.BottomEnd)) { DualScreenLibrary.actions.onNextTab() }
+    }
+}
+
+/** With no game to show: the DualDeck logo floating like a cover, over the same floor glow. */
+@Composable
+private fun FloatingLogo(u: Dp) {
+    val float by rememberInfiniteTransition(label = "logoFloat").animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(2600, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "logoFloatValue",
+    )
+    Box(contentAlignment = Alignment.TopCenter) {
+        Box(
+            Modifier
+                .padding(top = u * 196)
+                .width(u * 300)
+                .height(u * 30)
+                .graphicsLayer { scaleX = 1f - 0.08f * float; alpha = 1f - 0.3f * float }
+                .drawBehind {
+                    drawOval(
+                        Brush.radialGradient(
+                            listOf(DualAccents.AccentGlow.copy(alpha = 0.22f), Color.Transparent),
+                            center = Offset(size.width / 2, size.height / 2),
+                            radius = size.width / 2,
+                        ),
+                        size = Size(size.width, size.height),
+                    )
+                },
+        )
+        Image(
+            painter = painterResource(R.drawable.dualdeck_splash_icon),
+            contentDescription = null,
+            modifier = Modifier
+                .graphicsLayer { translationY = -(u * 8).toPx() * float }
+                .size(u * 190),
+        )
     }
 }
 
