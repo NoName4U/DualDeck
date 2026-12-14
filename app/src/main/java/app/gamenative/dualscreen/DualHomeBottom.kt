@@ -1,5 +1,7 @@
 package app.gamenative.dualscreen
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -551,6 +553,7 @@ private fun ThemePopup(onClose: () -> Unit) {
                 .width(440.dp)
                 .chiclet(palette, RoundedCornerShape(24.dp))
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
+                .verticalScroll(rememberScrollState())
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -585,6 +588,13 @@ private fun ThemePopup(onClose: () -> Unit) {
             PopupRow(stringResource(R.string.dualdeck_tile_size)) {
                 Segmented(DualGridSize.entries.map { it.label }, selected = gridSize.ordinal) {
                     DualScreenLibrary.setGridSize(context, DualGridSize.entries[it])
+                }
+            }
+            DottedDivider()
+            PopupRow(stringResource(R.string.dualdeck_zen_mode)) {
+                GlossyButton(stringResource(R.string.dualdeck_zen_start), Modifier.fillMaxWidth().height(42.dp)) {
+                    onClose()
+                    DualZen.start()
                 }
             }
             Spacer(Modifier.height(2.dp))

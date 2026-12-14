@@ -2775,6 +2775,9 @@
     <string name="dualdeck_options_buttons">Ⓑ Close</string>
     <string name="dualdeck_tile_size">Tile size</string>
     <string name="dualdeck_music">Music</string>
+    <string name="dualdeck_zen_mode">Zen Mode</string>
+    <string name="dualdeck_zen_start">Screens off</string>
+    <string name="dualdeck_zen_hint">Zen Mode\nTap a screen or press any button to wake</string>
     <string name="dualdeck_sounds">Sounds</string>
     <string name="dualdeck_installed_short">Installed</string>
     <string name="dualdeck_all_games">All games</string>

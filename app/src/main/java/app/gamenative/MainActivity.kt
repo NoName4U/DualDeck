@@ -365,6 +365,8 @@ class MainActivity : ComponentActivity() {
                     if (showIntro) {
                         DualDeckIntro(onFinished = { showIntro = false })
                     }
+                    app.gamenative.dualscreen.DualZen.WindowEffect(window)
+                    app.gamenative.dualscreen.DualZen.Overlay(showHint = true)
                 }
             }
         }
@@ -661,6 +663,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
+        // Zen Mode only lasts while the app is on screen.
+        app.gamenative.dualscreen.DualZen.wake()
         orientationSensorListener?.disable()
         orientationSensorListener = null
         // enable auto-stop behavior if backgrounded
@@ -726,6 +730,7 @@ class MainActivity : ComponentActivity() {
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         // Log.d("MainActivity$index", "dispatchKeyEvent(${event.keyCode}):\n$event")
         LastInput.onKey(event)
+        if (app.gamenative.dualscreen.DualZen.onKey(event)) return true
 
         var eventDispatched = PluviaApp.events.emit(AndroidEvent.KeyEvent(event)) { keyEvent ->
             keyEvent.any { it }

@@ -388,7 +388,11 @@ private class LibraryPresentation(
                     MaterialTheme(colorScheme = darkColorScheme(primary = DualColors.Accent)) {
                         CompositionLocalProvider(LocalCoilImageLoader provides imageLoader) {
                             DualThemeProvider {
-                                DualScreenPane(onBack = { activity.onBackPressedDispatcher.onBackPressed() })
+                                Box(Modifier.fillMaxSize()) {
+                                    DualScreenPane(onBack = { activity.onBackPressedDispatcher.onBackPressed() })
+                                    DualZen.WindowEffect(window)
+                                    DualZen.Overlay(showHint = false)
+                                }
                             }
                         }
                     }

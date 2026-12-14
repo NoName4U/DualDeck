@@ -21,6 +21,7 @@ library.
 ## What's different from GameNative
 
 - A dual-screen home and library, with an OLED black or a cream light theme
+- Zen Mode: turn both screens off and keep the home music playing
 - Updates come from this repository's releases, checked from inside the app
 - No ads, analytics, accounts or memberships
 - Shader caches are built and kept on the device
