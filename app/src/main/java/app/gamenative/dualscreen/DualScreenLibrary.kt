@@ -395,6 +395,12 @@ private class LibraryPresentation(
 private fun DualScreenPane(onBack: () -> Unit) {
     val libraryVisible by DualScreenLibrary.libraryVisible.collectAsState()
     val custom by DualBottom.content.collectAsState()
+    val showing = when {
+        custom != null -> "page controls"
+        libraryVisible -> "library"
+        else -> "away"
+    }
+    LaunchedEffect(showing) { DualStallWatch.bottom(showing) }
     when {
         custom != null -> custom!!()
         libraryVisible -> DualScreenLibraryPane()
@@ -494,6 +500,7 @@ fun DualScreenLibraryHost(
     }
 
     DisposableEffect(Unit) {
+        DualStallWatch.top("library")
         DualScreenLibrary.libraryVisible.value = true
         val onKey: (AndroidEvent.KeyEvent) -> Boolean = { handleKey(it.event) }
         PluviaApp.events.on<AndroidEvent.KeyEvent, Boolean>(onKey)
@@ -518,6 +525,7 @@ fun DualScreenPresenter(enabled: Boolean) {
     DisposableEffect(context, imageLoader, enabled) {
         DualScreenLibrary.loadPrefs(context)
         DualSounds.init(context)
+        DualStallWatch.start()
         val activity = context.findComponentActivity()
         val controller = if (enabled && activity != null && imageLoader != null) {
             DualScreenLibraryController(activity, imageLoader).also { it.start() }
