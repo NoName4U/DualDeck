@@ -12,11 +12,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.BlurredEdgeTreatment
-import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.platform.LocalContext
+import coil.request.ImageRequest
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -67,14 +70,18 @@ internal fun LogoImage(url: String, game: LibraryItem, size: Dp, modifier: Modif
     }
     Box(modifier, contentAlignment = Alignment.Center) {
         if (look == LogoLook.DARK) {
-            CoilImage(
-                imageModel = { url },
-                imageOptions = ImageOptions(
-                    contentScale = ContentScale.Fit,
-                    colorFilter = ColorFilter.tint(Color.White),
-                    alpha = 0.85f,
-                ),
-                modifier = Modifier.fillMaxSize().blur(6.dp, BlurredEdgeTreatment.Unbounded),
+            // A soft light patch behind a dark logo, so it reads on the dark tile. Drawn, not
+            // blurred: a live blur on every tile made the screens slow to redraw.
+            Spacer(
+                Modifier.fillMaxSize().drawBehind {
+                    drawRect(
+                        Brush.radialGradient(
+                            listOf(Color.White.copy(alpha = 0.55f), Color.Transparent),
+                            center = center,
+                            radius = maxOf(this.size.width, this.size.height) * 0.55f,
+                        ),
+                    )
+                },
             )
         }
         CoilImage(
@@ -145,3 +152,24 @@ internal fun rememberLogo(game: LibraryItem): String {
     }
     return cached.orEmpty()
 }
+
+/**
+ * A game's art, soft-focused: drawn from a tiny copy stretched to fit, which looks blurred but
+ * costs nothing to redraw (a live blur on every tile made both screens slow).
+ */
+@Composable
+internal fun SoftArt(url: String, modifier: Modifier) {
+    val context = LocalContext.current
+    CoilImage(
+        imageRequest = {
+            ImageRequest.Builder(context)
+                .data(url)
+                .size(SOFT_ART_PX)
+                .build()
+        },
+        imageOptions = ImageOptions(contentScale = ContentScale.Crop),
+        modifier = modifier,
+    )
+}
+
+private const val SOFT_ART_PX = 20

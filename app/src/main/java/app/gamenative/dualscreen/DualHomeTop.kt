@@ -185,11 +185,7 @@ private fun WideArt(game: LibraryItem) {
     val fallback = @Composable {
         val art = game.heroImageUrl.ifEmpty { game.capsuleImageUrl }
         if (art.isNotEmpty()) {
-            CoilImage(
-                imageModel = { art },
-                imageOptions = ImageOptions(contentScale = ContentScale.Crop),
-                modifier = Modifier.fillMaxSize().blur(16.dp),
-            )
+            SoftArt(art, Modifier.fillMaxSize())
         }
         val logo = rememberLogo(game)
         Box(Modifier.fillMaxSize().padding(28.dp), contentAlignment = Alignment.Center) {

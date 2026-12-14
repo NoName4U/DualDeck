@@ -388,11 +388,7 @@ private fun ChicletTile(
                 contentAlignment = Alignment.Center,
             ) {
                 if (backdrop.isNotEmpty()) {
-                    CoilImage(
-                        imageModel = { backdrop },
-                        imageOptions = ImageOptions(contentScale = ContentScale.Crop),
-                        modifier = Modifier.fillMaxSize().graphicsLayer { scaleX = 1.3f; scaleY = 1.3f }.blur(14.dp),
-                    )
+                    SoftArt(backdrop, Modifier.fillMaxSize())
                     Spacer(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.3f)))
                 }
                 if (logo.isNotEmpty()) {
