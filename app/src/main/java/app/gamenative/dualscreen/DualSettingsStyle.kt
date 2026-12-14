@@ -163,22 +163,24 @@ fun DualSettingsRow(
     var focused by remember { mutableStateOf(false) }
     NavigateSoundOnFocusGain(focused)
     val ring = rememberBlink()
-    val shape = RoundedCornerShape(50)
+    // A fixed radius of half the minimum height: a one-line row is a full pill, and a taller row (a long
+    // description) keeps the same rounded ends instead of curving into its text.
+    val shape = RoundedCornerShape(RowMinHeight / 2)
     Box(
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 8.dp, vertical = 3.dp)
-            .then(if (focused) Modifier.border(3.dp, ring, RoundedCornerShape(50)) else Modifier)
+            .then(if (focused) Modifier.border(3.dp, ring, RoundedCornerShape(RowMinHeight / 2 + 4.dp)) else Modifier)
             .padding(4.dp),
     ) {
         Row(
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = 58.dp)
+                .heightIn(min = RowMinHeight)
                 .chiclet(palette, shape)
                 .onFocusChanged { focused = it.hasFocus }
                 .then(modifier)
-                .padding(horizontal = 24.dp, vertical = 8.dp)
+                .padding(horizontal = 24.dp, vertical = 10.dp)
                 .alpha(if (enabled) 1f else 0.45f),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -222,6 +224,8 @@ fun DualSettingsRow(
         }
     }
 }
+
+private val RowMinHeight = 58.dp
 
 /** The 3DS-style OFF | ON switch of a setting row. It shows the state; the row toggles it. */
 @Composable

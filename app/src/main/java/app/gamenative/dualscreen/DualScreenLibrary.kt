@@ -432,7 +432,7 @@ private fun AwayPane(onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically),
         ) {
             Image(
-                painter = painterResource(R.drawable.dualdeck_splash_icon),
+                painter = dualLogoPainter(),
                 contentDescription = null,
                 modifier = Modifier.size(120.dp),
             )

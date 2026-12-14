@@ -455,3 +455,10 @@ internal fun Modifier.clickableNoRipple(onClick: () -> Unit): Modifier = clickab
 
 internal fun Color.lighten(f: Float) = androidx.compose.ui.graphics.lerp(this, Color.White, f)
 internal fun Color.darken(f: Float) = androidx.compose.ui.graphics.lerp(this, Color.Black, f)
+
+/** The DualDeck logo drawn for the current palette: white and violet on black, charcoal and violet on cream. */
+@androidx.compose.runtime.Composable
+internal fun dualLogoPainter(): androidx.compose.ui.graphics.painter.Painter =
+    androidx.compose.ui.res.painterResource(
+        if (LocalDualPalette.current.isDark) app.gamenative.R.drawable.dualdeck_splash_icon else app.gamenative.R.drawable.dualdeck_logo_light,
+    )

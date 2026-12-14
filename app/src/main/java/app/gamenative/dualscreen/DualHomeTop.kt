@@ -169,7 +169,7 @@ private fun FloatingLogo(u: Dp) {
                 },
         )
         Image(
-            painter = painterResource(R.drawable.dualdeck_splash_icon),
+            painter = dualLogoPainter(),
             contentDescription = null,
             modifier = Modifier
                 .graphicsLayer { translationY = -(u * 8).toPx() * float }
