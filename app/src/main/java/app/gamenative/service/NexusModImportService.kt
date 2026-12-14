@@ -554,11 +554,7 @@ class NexusModImportService : Service() {
             intent,
             android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val smallIconRes = if (PrefManager.useAltNotificationIcon) {
-            R.drawable.ic_notification_alt
-        } else {
-            R.drawable.ic_notification
-        }
+        val smallIconRes = R.drawable.ic_notification
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle(getString(R.string.app_name))
             .setContentText(content)

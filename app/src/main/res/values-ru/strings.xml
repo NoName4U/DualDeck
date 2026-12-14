@@ -1263,8 +1263,6 @@ Ubuntu RootFs - releases.ubuntu.com/focal</string>
     <string name="settings_subtitle">Настройте ваш опыт</string>
     <string name="settings_text">Настройки</string>
     <string name="settings_interface_settingslistdropdownsearchable_searchlabel">искать</string>
-    <string name="settings_theme_alternate">Альтернативная</string>
-    <string name="settings_theme_default">По умолчанию</string>
     <string name="settings_title">Настройки</string>
     <string name="shape">Форма</string>
     <string name="shape_restricted">%1$s ограничен формой %2$s</string>

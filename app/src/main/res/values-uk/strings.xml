@@ -1421,8 +1421,6 @@
     <string name="driver_network_error">Помилка мережі: %1$s</string>
 
     <!-- Settings Interface -->
-    <string name="settings_theme_default">Стандартний</string>
-    <string name="settings_theme_alternate">Альтернативний</string>
     <string name="settings_download_slow">Повільна</string>
     <string name="settings_download_medium">Середня</string>
     <string name="settings_download_fast">Швидка</string>

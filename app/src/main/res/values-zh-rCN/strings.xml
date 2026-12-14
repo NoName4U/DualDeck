@@ -1401,8 +1401,6 @@
     <string name="driver_network_error">网络错误：%1$s</string>
 
     <!-- 设置界面 -->
-    <string name="settings_theme_default">默认</string>
-    <string name="settings_theme_alternate">替代</string>
     <string name="settings_download_slow">缓慢</string>
     <string name="settings_download_medium">中等</string>
     <string name="settings_download_fast">快速</string>

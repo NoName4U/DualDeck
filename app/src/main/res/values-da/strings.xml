@@ -1267,8 +1267,6 @@
     <string name="driver_network_error">Netværksfejl: %1$s</string>
 
     <!-- TODO: Manual review - Settings Interface -->
-    <string name="settings_theme_default">Standard</string>
-    <string name="settings_theme_alternate">Alternativ</string>
     <string name="settings_download_slow">Langsom</string>
     <string name="settings_download_medium">Mellem</string>
     <string name="settings_download_fast">Hurtig</string>

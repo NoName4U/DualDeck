@@ -1498,8 +1498,6 @@
     <string name="driver_error_loading">Sürücü bildirim listesi yüklenirken hata: %1$s</string>
     <string name="driver_timeout">Bağlantı zaman aşımına uğradı. Lütfen ağınızı kontrol edip tekrar deneyin.</string>
     <string name="driver_network_error">Ağ hatası: %1$s</string>
-    <string name="settings_theme_default">Varsayılan</string>
-    <string name="settings_theme_alternate">Alternatif</string>
     <string name="settings_download_slow">Yavaş</string>
     <string name="settings_download_medium">Orta</string>
     <string name="settings_download_fast">Hızlı</string>

@@ -175,7 +175,7 @@ class SaveUploadService : Service() {
             .setContentTitle(name)
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
-            .setSmallIcon(if (PrefManager.useAltNotificationIcon) R.drawable.ic_notification_alt else R.drawable.ic_notification)
+            .setSmallIcon(R.drawable.ic_notification)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setOnlyAlertOnce(true)
             .setOngoing(true)

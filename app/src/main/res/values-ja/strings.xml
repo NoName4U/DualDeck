@@ -1671,8 +1671,6 @@
     <string name="driver_network_error">ネットワークエラー: %1$s</string>
 
     <!-- Settings Interface -->
-    <string name="settings_theme_default">デフォルト</string>
-    <string name="settings_theme_alternate">代替</string>
     <string name="settings_download_slow">遅い</string>
     <string name="settings_download_medium">標準</string>
     <string name="settings_download_fast">速い</string>

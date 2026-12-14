@@ -1781,8 +1781,6 @@
     <string name="driver_network_error">Network error: %1$s</string>
 
     <!-- Settings Interface -->
-    <string name="settings_theme_default">Default</string>
-    <string name="settings_theme_alternate">Alternate</string>
     <string name="settings_download_slow">Slow</string>
     <string name="settings_download_medium">Medium</string>
     <string name="settings_download_fast">Fast</string>
@@ -2962,6 +2960,8 @@
         <item quantity="one">%d found</item>
         <item quantity="other">%d found</item>
     </plurals>
+    <string name="dualdeck_icon_dark">Dark</string>
+    <string name="dualdeck_icon_light">Light</string>
     <string name="dualdeck_update_title">DualDeck updates</string>
     <string name="dualdeck_update_build">Build %1$d</string>
     <string name="dualdeck_update_local_build">Local build</string>

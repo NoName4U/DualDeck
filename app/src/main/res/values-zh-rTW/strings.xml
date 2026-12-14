@@ -1403,8 +1403,6 @@
     <string name="driver_network_error">網路錯誤: %1$s</string>
 
     <!-- Settings Interface -->
-    <string name="settings_theme_default">預設</string>
-    <string name="settings_theme_alternate">替代</string>
     <string name="settings_download_slow">緩慢</string>
     <string name="settings_download_medium">中等</string>
     <string name="settings_download_fast">快速</string>

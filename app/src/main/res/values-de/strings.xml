@@ -1356,8 +1356,6 @@
     <string name="driver_timeout">Zeitüberschreitung. Prüfe Netzwerk und versuche es erneut.</string>
     <string name="driver_network_error">Netzwerkfehler: %1$s</string>
     <!-- Settings Interface -->
-    <string name="settings_theme_default">Standard</string>
-    <string name="settings_theme_alternate">Alternativ</string>
     <string name="settings_download_slow">Langsam</string>
     <string name="settings_download_medium">Mittel</string>
     <string name="settings_download_fast">Schnell</string>

@@ -1267,8 +1267,6 @@
     <string name="driver_network_error">Erro de rede: %1$s</string>
 
     <!-- TODO: Revisão manual - Interface de configurações -->
-    <string name="settings_theme_default">Padrão</string>
-    <string name="settings_theme_alternate">Alternativo</string>
     <string name="settings_download_slow">Lento</string>
     <string name="settings_download_medium">Médio</string>
     <string name="settings_download_fast">Rápido</string>

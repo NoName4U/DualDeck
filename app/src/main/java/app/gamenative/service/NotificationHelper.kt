@@ -201,11 +201,7 @@ class NotificationHelper @Inject constructor(@ApplicationContext appContext: Con
             PendingIntent.FLAG_IMMUTABLE,
         )
 
-        val smallIconRes = if (PrefManager.useAltNotificationIcon) {
-            R.drawable.ic_notification_alt
-        } else {
-            R.drawable.ic_notification
-        }
+        val smallIconRes = R.drawable.ic_notification
 
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)
             .setContentTitle(title)

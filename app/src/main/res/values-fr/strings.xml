@@ -1436,8 +1436,6 @@
     <string name="driver_network_error">Erreur réseau : %1$s</string>
 
     <!-- Settings Interface -->
-    <string name="settings_theme_default">Par défaut</string>
-    <string name="settings_theme_alternate">Alternatif</string>
     <string name="settings_download_slow">Lent</string>
     <string name="settings_download_medium">Moyen</string>
     <string name="settings_download_fast">Rapide</string>

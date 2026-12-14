@@ -1429,8 +1429,6 @@
     <string name="driver_network_error">Error de red: %1$s.</string>
 
     <!-- Settings Interface -->
-    <string name="settings_theme_default">Por defecto</string>
-    <string name="settings_theme_alternate">Alternativo</string>
     <string name="settings_download_slow">Lenta</string>
     <string name="settings_download_medium">Media</string>
     <string name="settings_download_fast">Rápida</string>

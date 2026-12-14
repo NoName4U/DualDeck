@@ -510,7 +510,7 @@ fun SettingsGroupInterface(
             Spacer(modifier = Modifier.size(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 IconVariantCard(
-                    label = stringResource(R.string.settings_theme_default),
+                    label = stringResource(R.string.dualdeck_icon_dark),
                     launcherIconRes = R.mipmap.ic_launcher,
                     notificationIconRes = R.drawable.ic_notification,
                     selected = selectedVariant == 0,
@@ -522,9 +522,9 @@ fun SettingsGroupInterface(
                     },
                 )
                 IconVariantCard(
-                    label = stringResource(R.string.settings_theme_alternate),
-                    launcherIconRes = R.mipmap.ic_launcher_alt,
-                    notificationIconRes = R.drawable.ic_notification_alt,
+                    label = stringResource(R.string.dualdeck_icon_light),
+                    launcherIconRes = R.mipmap.ic_launcher_light,
+                    notificationIconRes = R.drawable.ic_notification,
                     selected = selectedVariant == 1,
                     onClick = {
                         selectedVariant = 1

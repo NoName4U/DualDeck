@@ -1433,8 +1433,6 @@
     <string name="driver_network_error">Błąd sieci: %1$s</string>
 
     <!-- Settings Interface -->
-    <string name="settings_theme_default">Domyślny</string>
-    <string name="settings_theme_alternate">Alternatywny</string>
     <string name="settings_download_slow">Wolne</string>
     <string name="settings_download_medium">Średnie</string>
     <string name="settings_download_fast">Szybkie</string>
