@@ -2084,7 +2084,6 @@
     <string name="library_store_media_next">Sonraki medya</string>
     <string name="library_store_about_expand">Bu oyun hakkında bölümünü genişlet</string>
     <string name="library_store_about_collapse">Bu oyun hakkında bölümünü daralt</string>
-    <string name="featured_badge">Sponsorlu</string>
     <string name="review_overwhelmingly_positive">Ezici çoğunlukla olumlu</string>
     <string name="review_very_positive">Çok olumlu</string>
     <string name="review_mostly_positive">Çoğunlukla olumlu</string>
@@ -2117,8 +2116,6 @@
     <string name="steam_invite_joined">Oyununuzda</string>
     <string name="steam_invite_online">Çevrimiçi</string>
     <string name="steam_invite_offline">Çevrimdışı</string>
-    <string name="rec_teaser_title">Cihazınıza uygun oyunlar keşfedin</string>
-    <string name="rec_teaser_subtitle">Bakmak için dokunun</string>
     <string name="settings_interface_show_hidden_games_title">Gizli oyunları varsayılan olarak göster</string>
     <string name="settings_interface_show_hidden_games_subtitle">Bunu kapatmadıkça gizli Steam ve GOG oyunları görünür kalır. Gizli Steam koleksiyonunu seçmek gizli Steam oyunlarını her zaman gösterir.</string>
     <string name="hltb_main_story">Ana hikâye</string>

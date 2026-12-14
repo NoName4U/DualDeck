@@ -138,12 +138,6 @@ android {
 
     flavorDimensions += "androidApi"
     productFlavors {
-        create("legacy") {
-            dimension = "androidApi"
-            targetSdk = 28
-            ndk.abiFilters += listOf("arm64-v8a", "armeabi-v7a")
-            buildConfigField("boolean", "MODERN_ANDROID", "false")
-        }
         create("modern") {
             dimension = "androidApi"
             minSdk = 29
@@ -226,12 +220,6 @@ android {
 
     // Configure Assets to be used in different variants
     sourceSets {
-        getByName("legacy") {
-            java.srcDir("src/nonXr/java")
-            assets {
-                srcDirs("src/legacy/assets", "src/main/assets")
-            }
-        }
         getByName("modern") {
             java.srcDir("src/nonXr/java")
             assets {
@@ -396,8 +384,5 @@ dependencies {
 
 
     implementation("com.auth0.android:jwtdecode:2.0.2")
-
-    // Samsung Performance SDK
-    implementation(files("src/main/lib/perfsdk-v1.0.0.jar"))
 
 }

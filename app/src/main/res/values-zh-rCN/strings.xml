@@ -2191,11 +2191,8 @@
     <string name="toast_no_buttons_to_copy_appearance">没有其他可复制外观的控件</string>
     <string name="toast_copied_button_appearance">已复制控件外观</string>
     <string name="toast_applied_button_appearance">已将外观应用到所有控件</string>
-    <string name="rec_teaser_title">发现适合你设备的游戏</string>
-    <string name="rec_teaser_subtitle">点按查看</string>
 
     <!-- Sponsorship (featured slot) -->
-    <string name="featured_badge">赞助</string>
     <!-- Steam achievements -->
     <string name="achievements">成就</string>
     <string name="achievements_all_title">所有成就</string>

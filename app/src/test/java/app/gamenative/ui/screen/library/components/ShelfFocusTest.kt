@@ -1,37 +1,9 @@
 package app.gamenative.ui.screen.library.components
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ShelfFocusTest {
-    private fun leads(vararg recommended: Boolean) = shelfLeadsWithRecommendation(recommended.size) { recommended[it] }
-
-    @Test
-    fun leadsOnlyWithOneRecommendationBeforeAGame() {
-        assertTrue(leads(true, false, false))
-        assertFalse(leads(false, false))
-        assertFalse(leads(true))
-        assertFalse(leads(true, true, false))
-        assertFalse(leads())
-    }
-
-    @Test
-    fun opensOnTheGameAfterALeadingRecommendation() {
-        assertEquals(1, shelfHomeIndex(true))
-        assertEquals(0, shelfHomeIndex(false))
-    }
-
-    @Test
-    fun keepsTheRowAtItsStartForTheGameAfterTheRecommendation() {
-        assertEquals(0, shelfScrollAnchor(0, true))
-        assertEquals(0, shelfScrollAnchor(1, true))
-        assertEquals(2, shelfScrollAnchor(2, true))
-        assertEquals(1, shelfScrollAnchor(1, false))
-        assertEquals(5, shelfScrollAnchor(5, false))
-    }
-
     private fun pose(index: Int, tiltAfter: Float? = null, turnAfter: Float? = null, flat: Boolean = false) =
         shelfCoverPose(index, focusIndex = 2, tilt = -5f, tiltAfter = tiltAfter, turn = 10f, turnAfter = turnAfter, focusedFlat = flat)
 

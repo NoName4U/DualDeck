@@ -2177,11 +2177,8 @@
     <string name="toast_no_buttons_to_copy_appearance">Brak innych elementów do skopiowania wyglądu</string>
     <string name="toast_copied_button_appearance">Skopiowano wygląd elementu</string>
     <string name="toast_applied_button_appearance">Zastosowano wygląd do wszystkich elementów</string>
-    <string name="rec_teaser_title">Odkryj gry dla swojego urządzenia</string>
-    <string name="rec_teaser_subtitle">Dotknij, aby zobaczyć</string>
 
     <!-- Sponsorship (featured slot) -->
-    <string name="featured_badge">Sponsorowane</string>
     <!-- Steam achievements -->
     <string name="achievements">Osiągnięcia</string>
     <string name="achievements_all_title">Wszystkie osiągnięcia</string>

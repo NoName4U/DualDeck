@@ -2115,11 +2115,8 @@
     <string name="toast_no_buttons_to_copy_appearance">Keine anderen Steuerungen zum Kopieren der Darstellung verfügbar</string>
     <string name="toast_copied_button_appearance">Steuerungsdarstellung kopiert</string>
     <string name="toast_applied_button_appearance">Darstellung auf alle Steuerungen angewendet</string>
-    <string name="rec_teaser_title">Entdecke Spiele für dein Gerät</string>
-    <string name="rec_teaser_subtitle">Zum Ansehen tippen</string>
 
     <!-- Sponsorship (featured slot) -->
-    <string name="featured_badge">Gesponsert</string>
     <!-- Steam achievements -->
     <string name="achievements">Erfolge</string>
     <string name="achievements_all_title">Alle Erfolge</string>

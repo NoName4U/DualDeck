@@ -1,13 +1,13 @@
 package app.gamenative.ui.screen.library.components
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
@@ -33,11 +33,10 @@ internal class FavoriteCardIndicator(
 @Composable
 internal fun rememberFavoriteCardIndicator(
     appId: String,
-    isRecommended: Boolean,
 ): FavoriteCardIndicator {
     val favorites by FavoritesManager.favorites.collectAsStateWithLifecycle()
     val favoritesLoaded by FavoritesManager.loaded.collectAsStateWithLifecycle()
-    val isFavorite = !isRecommended && appId in favorites
+    val isFavorite = appId in favorites
     val glowAlpha = remember { Animatable(1f) }
     var wasReady by remember { mutableStateOf(false) }
     var previousIsFavorite by remember { mutableStateOf(isFavorite) }

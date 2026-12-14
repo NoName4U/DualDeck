@@ -5,7 +5,6 @@ import android.content.Context
 import android.os.Build
 import androidx.compose.ui.graphics.Color
 import app.gamenative.BuildConfig
-import app.gamenative.MainActivity
 import app.gamenative.PrefManager
 import app.gamenative.R
 import com.winlator.box86_64.Box86_64PresetManager
@@ -222,22 +221,6 @@ object BestConfigService {
             kvs.put("version", ContainerUtils.WRAPPER_ADRENO_A12)
             filteredJson.put("graphicsDriverConfig", kvs.toString())
             filteredJson.put("graphicsDriverVersion", ContainerUtils.WRAPPER_ADRENO_A12)
-        }
-
-        if (BuildConfig.XR_BUILD && MainActivity.isMetaQuest()) {
-            val kvs = KeyValueSet(filteredJson.optString("graphicsDriverConfig", ""))
-            val isTurnip = filteredJson.optString("graphicsDriverVersion", "").contains("turnip", ignoreCase = true) ||
-                kvs.get("version").contains("turnip", ignoreCase = true)
-            if (isTurnip) {
-                kvs.put("adrenotoolsTurnip", "0")
-                filteredJson.put("graphicsDriverConfig", kvs.toString())
-            }
-        }
-
-        if (BuildConfig.XR_BUILD) {
-            filteredJson.put("launchRealSteam", true)
-            filteredJson.put("launchBionicSteam", false)
-            filteredJson.put("steamType", Container.STEAM_TYPE_HEADLESS)
         }
 
         return filteredJson

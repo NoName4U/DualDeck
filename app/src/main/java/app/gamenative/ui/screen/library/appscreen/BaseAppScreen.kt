@@ -1060,9 +1060,7 @@ abstract class BaseAppScreen {
         }
 
         // Always available options
-        if (!libraryItem.isRecommended) {
-            menuOptions.add(getFavoriteOption(libraryItem))
-        }
+        menuOptions.add(getFavoriteOption(libraryItem))
 
         // Add any source-specific options
         menuOptions.addAll(getSourceSpecificMenuOptions(context, libraryItem, onEditContainer, onBack, onClickPlay, isInstalled))

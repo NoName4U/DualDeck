@@ -1,5 +1,7 @@
 package app.gamenative.ui.screen.library.components
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import android.view.KeyEvent
 import android.os.Build
 import androidx.compose.ui.graphics.BlendMode
@@ -25,10 +27,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -51,13 +51,11 @@ import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.State
@@ -362,13 +360,11 @@ internal fun LibraryCarouselPane(
     } else {
         null
     }
-    // A recommendation leading the shelf stays in view at its left while the game after it has focus.
-    val shelfLeadsWithRec = shelf && shelfLeadsWithRecommendation(state.appInfoList.size) { state.appInfoList[it].isRecommended }
     val currentFocusTargetIndex by rememberUpdatedState(focusTargetListIndex)
-    // The shelf's wide tile is the first game of the library, after a recommendation shown ahead of it, and is wide
-    // only while it is the focused game: 1 = wide, 0 = a cover like the rest.
+    // The shelf's wide tile is the first game of the library, and is wide only while it is the focused game:
+    // 1 = wide, 0 = a cover like the rest.
     val shelfWideIndex = if (shelf && PluviaTheme.shelfWideFirst) {
-        state.appInfoList.indexOfFirst { !it.isRecommended }
+        0.takeIf { state.appInfoList.isNotEmpty() } ?: -1
     } else {
         -1
     }
@@ -457,10 +453,10 @@ internal fun LibraryCarouselPane(
         }
     }
 
-    // Focus that lands without a D-pad move (the shelf opening, a return from a game page, a recommendation arriving
-    // ahead of the list) brings its cover to the middle as well, once any scroll asked for alongside it is done.
+    // Focus that lands without a D-pad move (the shelf opening, a return from a game page) brings its cover to the
+    // middle as well, once any scroll asked for alongside it is done.
     if (shelf) {
-        LaunchedEffect(focusTargetListIndex, state.appInfoList.isNotEmpty(), shelfLeadsWithRec) {
+        LaunchedEffect(focusTargetListIndex, state.appInfoList.isNotEmpty()) {
             val target = focusTargetListIndex ?: return@LaunchedEffect
             if (state.appInfoList.isEmpty() || shelfNavigationTarget.intValue == target) return@LaunchedEffect
             withFrameNanos { }
@@ -568,7 +564,6 @@ internal fun LibraryCarouselPane(
                         listState = listState,
                         layout = shelfLayout,
                         currentIndex = centeredIndexState,
-                        leadsWithRecommendation = shelfLeadsWithRec,
                         wideIndex = shelfWideIndex,
                         wideProgress = shelfWideProgress,
                         settledAppId = settledBackdropItem?.appId,
@@ -599,7 +594,7 @@ internal fun LibraryCarouselPane(
                             count = state.appInfoList.size,
                             key = { listIndex ->
                                 val item = state.appInfoList[listIndex]
-                                if (item.recSource == "hero") "HERO_SLOT" else item.appId
+                                item.appId
                             },
                         ) { listIndex ->
                             val item = state.appInfoList[listIndex]
@@ -952,7 +947,6 @@ private fun LibraryShelf(
     listState: LazyListState,
     layout: ShelfLayout,
     currentIndex: State<Int>,
-    leadsWithRecommendation: Boolean,
     wideIndex: Int,
     wideProgress: State<Float>?,
     settledAppId: String?,
@@ -1007,11 +1001,6 @@ private fun LibraryShelf(
             ): Int = shelfCenterSnapPosition(layoutSize, itemSize, beforeContentPadding)
         }
     }
-    // A recommendation that lands ahead of the focused game (or a shelf shown again on it) brings the row back to
-    // its start, where the list's scroll would otherwise keep the game at the left edge and hide the recommendation.
-    LaunchedEffect(leadsWithRecommendation) {
-        if (leadsWithRecommendation && focusTargetListIndex == 1) listState.scrollToItem(0)
-    }
     Box(modifier = Modifier.fillMaxSize()) {
         // the covers sit at rowTop inside the row's own padding and the card's padding around each cover
         val rowInset = SHELF_ROW_VERTICAL_PADDING + SHELF_CARD_VERTICAL_PADDING
@@ -1038,7 +1027,7 @@ private fun LibraryShelf(
                         count = state.appInfoList.size,
                         key = { listIndex ->
                             val item = state.appInfoList[listIndex]
-                            if (item.recSource == "hero") "HERO_SLOT" else item.appId
+                            item.appId
                         },
                     ) { listIndex ->
                         val item = state.appInfoList[listIndex]
@@ -1247,18 +1236,13 @@ private fun ShelfLabel(
     val textColor = MaterialTheme.colorScheme.onBackground
     val titleColor = PluviaTheme.headingColor(textColor)
     val shadow = Shadow(color = Color.Black.copy(alpha = 0.6f), offset = Offset(0f, 2f), blurRadius = 8f)
-    val title = when {
-        item == null -> ""
-        item.isRecTeaser -> stringResource(R.string.rec_teaser_title)
-        else -> item.name
-    }
+    val title = item?.name.orEmpty()
     val playtimes = ShelfPlaytime.byAppId.value
     val owned = if (item?.gameSource == GameSource.STEAM) playtimes?.get(item.gameId) else null
     val noPlaytime = stringResource(R.string.library_no_playtime)
-    // As Steam's home: the play time, else "No playtime yet", for every game, non-Steam and recommended ones too.
+    // As Steam's home: the play time, else "No playtime yet", for every game, non-Steam ones too.
     val status = when {
-        item == null || item.isRecTeaser -> null
-        item.isRecommended -> listOfNotNull(noPlaytime, item.recPrice?.takeIf { item.recStoreCard }).joinToString("  ·  ")
+        item == null -> null
         owned != null && owned.playtimeTwoWeeks > 0 ->
             stringResource(R.string.playtime_last_two_weeks, SteamUtils.formatPlayTime(owned.playtimeTwoWeeks))
         owned != null && owned.playtimeForever > 0 ->

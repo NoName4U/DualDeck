@@ -213,8 +213,7 @@ object DualScreenLibrary {
     fun isHomeActive(): Boolean =
         secondScreenShown.value && libraryVisible.value && !classicView.value && openedAppId.value == null && !libraryBusy.value
 
-    fun games(list: List<LibraryItem> = items.value): List<LibraryItem> =
-        list.filterNot { it.isRecTeaser || it.isRecLoading || it.recStoreCard }
+    fun games(list: List<LibraryItem> = items.value): List<LibraryItem> = list
 
     fun focusedGame(): LibraryItem? = games().getOrNull(focusedIndex.value)
 

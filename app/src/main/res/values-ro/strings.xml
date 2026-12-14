@@ -2139,11 +2139,8 @@
     <string name="toast_no_buttons_to_copy_appearance">Nu există alte controale de la care să copiezi aspectul</string>
     <string name="toast_copied_button_appearance">Aspectul controlului a fost copiat</string>
     <string name="toast_applied_button_appearance">Aspectul a fost aplicat tuturor controalelor</string>
-    <string name="rec_teaser_title">Descoperă jocuri pentru dispozitivul tău</string>
-    <string name="rec_teaser_subtitle">Atinge pentru a arunca o privire</string>
 
     <!-- Sponsorship (featured slot) -->
-    <string name="featured_badge">Sponsorizat</string>
     <!-- Steam achievements -->
 	<string name="achievements">Realizări</string>
 	<string name="achievements_all_title">Toate realizările</string>

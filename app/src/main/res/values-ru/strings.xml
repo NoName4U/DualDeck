@@ -2132,11 +2132,8 @@ Ubuntu RootFs - releases.ubuntu.com/focal</string>
     <string name="toast_no_buttons_to_copy_appearance">Нет других элементов для копирования внешнего вида</string>
     <string name="toast_copied_button_appearance">Внешний вид элемента скопирован</string>
     <string name="toast_applied_button_appearance">Внешний вид применен ко всем элементам</string>
-    <string name="rec_teaser_title">Откройте игры для вашего устройства</string>
-    <string name="rec_teaser_subtitle">Нажмите, чтобы посмотреть</string>
 
     <!-- Sponsorship (featured slot) -->
-    <string name="featured_badge">Спонсировано</string>
     <!-- Steam achievements -->
     <string name="achievements">Достижения</string>
     <string name="achievements_all_title">Все достижения</string>

@@ -62,14 +62,7 @@
 }
 -keepnames class app.gamenative.display.GameNativeDrm
 
--keep class horizon.** { *; }
--keep class com.meta.horizon.** { *; }
--dontwarn horizon.**
--dontwarn com.meta.horizon.**
 
-# Samsung Performance SDK (bundled stub jar, referenced by powercontrol Samsung driver)
--keep class com.samsung.sdk.sperf.** { *; }
--dontwarn com.samsung.sdk.sperf.**
 
 # leveldb (html5 save sync) picks its snappy implementation by class name in Snappy's static init and
 # instantiates it with newInstance(); nothing else references XerialSnappy. IQ80Snappy is not kept:

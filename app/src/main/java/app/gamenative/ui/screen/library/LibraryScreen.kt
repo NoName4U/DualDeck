@@ -1,5 +1,7 @@
 package app.gamenative.ui.screen.library
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import app.gamenative.service.store.StoreAdapters
 import app.gamenative.service.store.StoreGames
 import android.content.Context
@@ -24,9 +26,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.displayCutout
-import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -37,7 +37,6 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -53,7 +52,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -61,10 +59,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -132,9 +128,6 @@ import app.gamenative.ui.screen.library.components.LibraryOptionsPanel
 import app.gamenative.ui.screen.library.components.LibrarySearchBar
 import app.gamenative.ui.screen.library.components.LibrarySourceNotLoggedInSplash
 import app.gamenative.ui.screen.library.components.LibraryTabBar
-import app.gamenative.ui.screen.library.components.shelfHomeIndex
-import app.gamenative.ui.screen.library.components.shelfLeadsWithRecommendation
-import app.gamenative.ui.screen.library.components.shelfScrollAnchor
 import app.gamenative.ui.screen.library.components.toggleFavorite
 import app.gamenative.ui.screen.auth.AmazonOAuthActivity
 import app.gamenative.ui.screen.auth.EpicOAuthActivity
@@ -387,10 +380,6 @@ private fun LibraryScreenContent(
     }
     // The Shelf keeps a sort of its own, recently played until one is picked there.
     val shelfShown = currentPaneType == PaneType.ROW
-    val recTeaserVisible = state.appInfoList.firstOrNull()?.isRecTeaser == true
-    LaunchedEffect(recTeaserVisible) {
-    }
-
     // Initialize layout if undecided
     LaunchedEffect(Unit) {
         if (savedPaneType == PaneType.UNDECIDED) {
@@ -514,17 +503,13 @@ private fun LibraryScreenContent(
         }
     }
 
-    fun shelfLeadsWithRec(): Boolean =
-        shelfShown &&
-            shelfLeadsWithRecommendation(state.appInfoList.size) { state.appInfoList[it].isRecommended }
-
     fun currentCarouselFocusTargetIndex(): Int {
         val lastIndex = getContentLastIndex()
         if (lastIndex < 0) return 0
 
-        // The Shelf opens on the most recently played game, after a recommendation leading the list.
+        // The Shelf opens on the most recently played game.
         val index = if (carouselFocusTargetListIndex == CAROUSEL_HOME_INDEX) {
-            shelfHomeIndex(shelfLeadsWithRec())
+            0
         } else {
             carouselFocusTargetListIndex
         }
@@ -666,7 +651,7 @@ private fun LibraryScreenContent(
         } else {
             gridFocusTargetListIndex
         }
-        return state.appInfoList.getOrNull(focusedIndex)?.takeUnless { it.isRecommended }
+        return state.appInfoList.getOrNull(focusedIndex)
     }
 
     fun toggleFocusedFavorite(): Boolean {
@@ -877,7 +862,7 @@ private fun LibraryScreenContent(
                 val targetIndex = currentCarouselFocusTargetIndex()
                 if (carouselListState.layoutInfo.visibleItemsInfo.none { it.index == targetIndex }) {
                     carouselListState.scrollToItem(
-                        if (shelfShown) shelfScrollAnchor(targetIndex, shelfLeadsWithRec()) else targetIndex,
+                        targetIndex,
                     )
                 }
                 // let the requester move onto the target card first

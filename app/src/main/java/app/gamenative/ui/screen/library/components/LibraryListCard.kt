@@ -1,7 +1,8 @@
 package app.gamenative.ui.screen.library.components
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import android.content.Context
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -17,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Face4
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -26,12 +26,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -76,22 +74,15 @@ internal fun ListViewCard(
         if (isItemFocused) onFocus()
     }
 
-    val favoriteIndicator = rememberFavoriteCardIndicator(
-        appId = appInfo.appId,
-        isRecommended = appInfo.isRecommended,
+    val favoriteIndicator = rememberFavoriteCardIndicator(appId = appInfo.appId)
+    val favoriteActionLabel = stringResource(
+        if (favoriteIndicator.isFavorite) {
+            R.string.favorite_remove_named
+        } else {
+            R.string.favorite_add_named
+        },
+        appInfo.name,
     )
-    val favoriteActionLabel = if (!appInfo.isRecommended) {
-        stringResource(
-            if (favoriteIndicator.isFavorite) {
-                R.string.favorite_remove_named
-            } else {
-                R.string.favorite_add_named
-            },
-            appInfo.name,
-        )
-    } else {
-        null
-    }
     val favoriteState = if (favoriteIndicator.isFavorite) stringResource(R.string.favorite_added) else null
     val favoriteSemantics = if (favoriteActionLabel != null) {
         Modifier.semantics(mergeDescendants = true) {
@@ -140,13 +131,7 @@ internal fun ListViewCard(
                 },
             ),
         ),
-        border = when {
-            appInfo.isRecommended -> BorderStroke(
-                1.dp,
-                MaterialTheme.colorScheme.primary.copy(alpha = 0.4f),
-            )
-            else -> null
-        },
+        border = null,
     ) {
         Row(
             modifier = Modifier
@@ -173,20 +158,11 @@ internal fun ListViewCard(
                     .background(MaterialTheme.colorScheme.surfaceVariant),
                 contentAlignment = Alignment.Center,
             ) {
-                if (appInfo.isRecTeaser) {
-                    Icon(
-                        imageVector = Icons.Rounded.AutoAwesome,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(24.dp),
-                    )
-                } else {
-                    ListItemImage(
-                        modifier = Modifier.fillMaxSize(),
-                        imageModifier = Modifier.clip(PluviaTheme.iconShape(10.dp)),
-                        image = { iconUrl },
-                    )
-                }
+                ListItemImage(
+                    modifier = Modifier.fillMaxSize(),
+                    imageModifier = Modifier.clip(PluviaTheme.iconShape(10.dp)),
+                    image = { iconUrl },
+                )
             }
 
             // Game info
@@ -195,11 +171,7 @@ internal fun ListViewCard(
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(
-                    text = if (appInfo.isRecTeaser) {
-                        stringResource(R.string.rec_teaser_title)
-                    } else {
-                        appInfo.name
-                    },
+                    text = appInfo.name,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = PluviaTheme.onCardColor(MaterialTheme.colorScheme.onSurface),
@@ -208,7 +180,7 @@ internal fun ListViewCard(
                 )
 
                 // Status row with compact badges
-                if (!appInfo.isRecTeaser) Row(
+                Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -312,7 +284,6 @@ private fun InstallStatusBadge(
  * Gets the icon URL for a game in list view.
  */
 private fun getListIconUrl(context: Context, appInfo: LibraryItem): String {
-    if (appInfo.isRecommended) return appInfo.iconHash
     return if (appInfo.gameSource == GameSource.CUSTOM_GAME) {
         val path = CustomGameScanner.findIconFileForCustomGame(context, appInfo.appId)
         if (!path.isNullOrEmpty()) {

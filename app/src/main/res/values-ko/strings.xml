@@ -2171,11 +2171,8 @@
     <string name="toast_no_buttons_to_copy_appearance">모양을 복사할 다른 컨트롤이 없습니다</string>
     <string name="toast_copied_button_appearance">컨트롤 모양을 복사했습니다</string>
     <string name="toast_applied_button_appearance">모든 컨트롤에 모양을 적용했습니다</string>
-    <string name="rec_teaser_title">내 기기에 맞는 게임 찾기</string>
-    <string name="rec_teaser_subtitle">탭하여 살펴보기</string>
 
     <!-- Sponsorship (featured slot) -->
-    <string name="featured_badge">스폰서</string>
     <!-- Steam achievements -->
     <string name="achievements">업적</string>
     <string name="achievements_all_title">모든 업적</string>

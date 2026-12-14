@@ -2175,11 +2175,8 @@
     <string name="toast_no_buttons_to_copy_appearance">Немає інших елементів для копіювання вигляду</string>
     <string name="toast_copied_button_appearance">Вигляд елемента скопійовано</string>
     <string name="toast_applied_button_appearance">Вигляд застосовано до всіх елементів</string>
-    <string name="rec_teaser_title">Відкрийте ігри для вашого пристрою</string>
-    <string name="rec_teaser_subtitle">Торкніться, щоб переглянути</string>
 
     <!-- Sponsorship (featured slot) -->
-    <string name="featured_badge">Спонсовано</string>
     <!-- Steam achievements -->
     <string name="achievements">Досягнення</string>
     <string name="achievements_all_title">Всі досягнення</string>

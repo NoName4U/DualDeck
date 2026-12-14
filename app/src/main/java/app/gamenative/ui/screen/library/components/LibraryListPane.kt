@@ -265,7 +265,7 @@ internal fun LibraryListPane(
                                 count = state.appInfoList.size,
                                 key = { listIndex ->
                                     val item = state.appInfoList[listIndex]
-                                    if (item.recSource == "hero") "HERO_SLOT" else item.appId
+                                    item.appId
                                 },
                             ) { listIndex ->
                                 val item = state.appInfoList[listIndex]

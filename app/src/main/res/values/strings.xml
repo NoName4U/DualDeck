@@ -2391,7 +2391,6 @@
     <string name="library_store_about_collapse">Collapse About This Game</string>
 
     <!-- FeaturedItem (server-driven promoted slot) -->
-    <string name="featured_badge">Sponsored</string>
     <string name="review_overwhelmingly_positive">Overwhelmingly Positive</string>
     <string name="review_very_positive">Very Positive</string>
     <string name="review_mostly_positive">Mostly Positive</string>
@@ -2426,8 +2425,6 @@
     <string name="steam_invite_joined">In your game</string>
     <string name="steam_invite_online">Online</string>
     <string name="steam_invite_offline">Offline</string>
-    <string name="rec_teaser_title">Discover games for your device</string>
-    <string name="rec_teaser_subtitle">Tap to take a look</string>
     <string name="settings_interface_show_hidden_games_title">Show hidden games by default</string>
     <string name="settings_interface_show_hidden_games_subtitle">Hidden Steam and GOG games stay visible unless you turn this off. Selecting the Hidden Steam collection always shows hidden Steam games.</string>
 

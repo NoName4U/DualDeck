@@ -2182,11 +2182,8 @@
     <string name="toast_no_buttons_to_copy_appearance">沒有其他可複製外觀的控制項</string>
     <string name="toast_copied_button_appearance">已複製控制項外觀</string>
     <string name="toast_applied_button_appearance">已將外觀套用到所有控制項</string>
-    <string name="rec_teaser_title">探索適合你裝置的遊戲</string>
-    <string name="rec_teaser_subtitle">點按查看</string>
 
     <!-- Sponsorship (featured slot) -->
-    <string name="featured_badge">贊助</string>
     <!-- Steam achievements -->
     <string name="achievements">成就</string>
     <string name="achievements_all_title">所有成就</string>

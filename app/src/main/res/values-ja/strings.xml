@@ -2278,7 +2278,6 @@
     <string name="library_store_about_collapse">「このゲームについて」を折りたたむ</string>
 
     <!-- FeaturedItem (server-driven promoted slot) -->
-    <string name="featured_badge">スポンサー</string>
     <string name="review_overwhelmingly_positive">圧倒的に好評</string>
     <string name="review_very_positive">非常に好評</string>
     <string name="review_mostly_positive">やや好評</string>
@@ -2313,8 +2312,6 @@
     <string name="steam_invite_joined">あなたのゲームに参加中</string>
     <string name="steam_invite_online">オンライン</string>
     <string name="steam_invite_offline">オフライン</string>
-    <string name="rec_teaser_title">あなたのデバイスに合うゲームを発見</string>
-    <string name="rec_teaser_subtitle">タップしてチェック</string>
     <string name="settings_interface_show_hidden_games_title">非表示のゲームを既定で表示</string>
     <string name="settings_interface_show_hidden_games_subtitle">オフにしない限り、非表示の Steam と GOG のゲームが表示されます。「非表示の Steam」コレクションを選ぶと、非表示の Steam ゲームが常に表示されます。</string>
 

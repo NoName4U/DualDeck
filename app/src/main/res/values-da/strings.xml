@@ -2055,11 +2055,8 @@
     <string name="toast_no_buttons_to_copy_appearance">Ingen andre kontroller at kopiere udseende fra</string>
     <string name="toast_copied_button_appearance">Kontroludseende kopieret</string>
     <string name="toast_applied_button_appearance">Udseende anvendt på alle kontroller</string>
-    <string name="rec_teaser_title">Opdag spil til din enhed</string>
-    <string name="rec_teaser_subtitle">Tryk for at kigge</string>
 
     <!-- Sponsorship (featured slot) -->
-    <string name="featured_badge">Sponsoreret</string>
     <!-- Steam achievements -->
     <string name="achievements">Præstationer</string>
     <string name="achievements_all_title">Alle præstationer</string>

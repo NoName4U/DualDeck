@@ -2188,11 +2188,8 @@
     <string name="toast_no_buttons_to_copy_appearance">Aucun autre contrôle disponible pour copier apparence</string>
     <string name="toast_copied_button_appearance">Apparence du contrôle copiée</string>
     <string name="toast_applied_button_appearance">Apparence appliquée à tous les contrôles</string>
-    <string name="rec_teaser_title">Découvrez des jeux pour votre appareil</string>
-    <string name="rec_teaser_subtitle">Appuyez pour jeter un œil</string>
 
     <!-- Sponsorship (featured slot) -->
-    <string name="featured_badge">Sponsorisé</string>
     <!-- Steam achievements -->
     <string name="achievements">Succès</string>
     <string name="achievements_all_title">Tous les succès</string>

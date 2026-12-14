@@ -42,19 +42,6 @@ data class LibraryItem(
     val gameSource: GameSource = GameSource.STEAM,
     val sizeBytes: Long = 0L,
     val isInstalled: Boolean = false,
-    val isRecommended: Boolean = false,
-    val recommendedGameId: String = "",
-    val recRating: Int? = null,
-    val recDiscount: String? = null,
-    val recPrice: String? = null,
-    val recBasePrice: String? = null,
-    val recSeedCount: Int = 0,
-    val recSeedIconUrl: String? = null,
-    val recStoreCard: Boolean = false,
-    val recSource: String = "",
-    val isFeatured: Boolean = false,
-    val isRecTeaser: Boolean = false,
-    val isRecLoading: Boolean = false,
 ) {
     val clientIconUrl: String
         get() = when (gameSource) {
