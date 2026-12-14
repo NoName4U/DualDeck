@@ -59,6 +59,7 @@ import app.gamenative.ui.enums.LibraryTab.Companion.previous
 import app.gamenative.ui.enums.SortOption
 import app.gamenative.ui.util.SnackbarManager
 import app.gamenative.utils.CustomGameImporter
+import app.gamenative.utils.SearchRank
 import app.gamenative.utils.CustomGameScanner
 import app.gamenative.utils.DeviceGameStatsCache
 import app.gamenative.utils.GpuGameStatsCache
@@ -839,6 +840,13 @@ class LibraryViewModel @Inject constructor(
             // Fetch download directory apps once on IO thread and cache as a HashSet for O(1) lookups
             val downloadDirectoryApps = DownloadService.getDownloadDirectoryApps() + SteamService.getImportedAppDirs()
             val downloadDirectorySet = downloadDirectoryApps.toHashSet()
+            // In the installed-only view, a search still looks through the whole library: installed
+            // games are ranked first among equally good matches, but a name that matches an
+            // uninstalled game clearly better still comes out on top.
+            val searching = currentState.searchQuery.isNotBlank()
+            val installedOnlyView = currentState.currentTab.installedOnly ||
+                currentState.appInfoSortType.contains(AppFilter.INSTALLED)
+            val hideUninstalled = installedOnlyView && !searching
 
             fun passesCompatibleFilter(gameName: String): Boolean {
                 if (!currentState.appInfoSortType.contains(AppFilter.COMPATIBLE)) {
@@ -890,9 +898,7 @@ class LibraryViewModel @Inject constructor(
                     }
                 }
                 .filter { item ->
-                    val installedOnly = currentState.currentTab.installedOnly ||
-                        currentState.appInfoSortType.contains(AppFilter.INSTALLED)
-                    if (installedOnly) {
+                    if (hideUninstalled) {
                         downloadDirectorySet.contains(SteamService.getAppDirName(item))
                     } else {
                         true
@@ -1046,9 +1052,7 @@ class LibraryViewModel @Inject constructor(
                     }
                 }
                 .filter { game ->
-                    val installedOnly = currentState.currentTab.installedOnly ||
-                        currentState.appInfoSortType.contains(AppFilter.INSTALLED)
-                    if (installedOnly) {
+                    if (hideUninstalled) {
                         game.isInstalled
                     } else {
                         true
@@ -1098,9 +1102,7 @@ class LibraryViewModel @Inject constructor(
                     }
                 }
                 .filter { game ->
-                    val installedOnly = currentState.currentTab.installedOnly ||
-                        currentState.appInfoSortType.contains(AppFilter.INSTALLED)
-                    if (installedOnly) {
+                    if (hideUninstalled) {
                         game.isInstalled
                     } else {
                         true
@@ -1141,9 +1143,7 @@ class LibraryViewModel @Inject constructor(
                     }
                 }
                 .filter { game ->
-                    val installedOnly = currentState.currentTab.installedOnly ||
-                        currentState.appInfoSortType.contains(AppFilter.INSTALLED)
-                    if (installedOnly) {
+                    if (hideUninstalled) {
                         game.isInstalled
                     } else {
                         true
@@ -1176,12 +1176,11 @@ class LibraryViewModel @Inject constructor(
                     )
                 }
 
-            val storeInstalledOnly = currentState.currentTab.installedOnly || currentState.appInfoSortType.contains(AppFilter.INSTALLED)
             val storeEntries = storeGameList
                 .asSequence()
                 .filter { StoreGames.isSignedIn(context, it.gameSource()) }
                 .filter { currentState.searchQuery.isEmpty() || matches(it.title, currentState.searchQuery) }
-                .filter { !storeInstalledOnly || it.isInstalled }
+                .filter { !hideUninstalled || it.isInstalled }
                 .filter { passesCompatibleFilter(it.title) }
                 .filter { passesStatsFilters(currentState, it.gameSource(), it.title) }
                 .map { game ->
@@ -1337,7 +1336,19 @@ class LibraryViewModel @Inject constructor(
                 } else {
                     entries
                 }
-            }.sortedWith(sortComparator).mapIndexed { idx, entry ->
+            }.sortedWith(
+                if (searching) {
+                    SearchRank.comparator(
+                        query = currentState.searchQuery,
+                        name = { it.item.name },
+                        isInstalled = { it.isInstalled },
+                        installedFirst = installedOnlyView,
+                        then = sortComparator,
+                    )
+                } else {
+                    sortComparator
+                },
+            ).mapIndexed { idx, entry ->
                 entry.item.copy(index = idx, isInstalled = entry.isInstalled)
             }
 
@@ -1422,7 +1433,9 @@ class LibraryViewModel @Inject constructor(
      * and then again using a normalized form with diacritics removed.
      */
     private fun matches(gameName: String, searchQuery:String): Boolean {
-        return gameName.contains(searchQuery, ignoreCase = true) || gameName.unaccent().contains(searchQuery, ignoreCase = true)
+        return gameName.contains(searchQuery, ignoreCase = true) ||
+            gameName.unaccent().contains(searchQuery, ignoreCase = true) ||
+            SearchRank.score(gameName, searchQuery) > SearchRank.NONE
     }
 
     /**
