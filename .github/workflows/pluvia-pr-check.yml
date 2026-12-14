@@ -20,7 +20,7 @@ jobs:
     name: build (${{ matrix.variant }})
 
     steps:
-      - name: Checking out DualDeck
+      - name: Check out DualDeck
         uses: actions/checkout@v4
       - name: Check out leveldb + snappy submodules
         run: git submodule update --init --recursive iq80-leveldb/upstream snappy-java/upstream
