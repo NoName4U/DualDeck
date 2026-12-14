@@ -189,6 +189,9 @@ object DualScreenLibrary {
     /** True while the library screen is on the top screen. */
     val libraryVisible = MutableStateFlow(false)
 
+    /** Set while the options are open on the bottom screen, for the top screen to show. */
+    val optionsTop = MutableStateFlow<DualOptionsTopInfo?>(null)
+
     /** True while something on the top screen takes the controller: options, system menu, search. */
     val libraryBusy = MutableStateFlow(false)
 

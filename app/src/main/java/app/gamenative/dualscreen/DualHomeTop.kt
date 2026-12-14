@@ -84,8 +84,12 @@ private fun HeroContent(modifier: Modifier) {
                 if (installedOnly) "$tabLabel · ${stringResource(R.string.dualdeck_installed_short)}" else tabLabel,
                 u,
             )
+            val options by DualScreenLibrary.optionsTop.collectAsState()
             Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                if (game == null) {
+                val openOptions = options
+                if (openOptions != null) {
+                    DualOptionsTop(openOptions, games, u)
+                } else if (game == null) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         FloatingLogo(u)
                         Spacer(Modifier.height(u * 26))

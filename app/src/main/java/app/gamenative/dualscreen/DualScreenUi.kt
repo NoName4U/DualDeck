@@ -40,6 +40,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -167,6 +168,26 @@ fun DualOptionsHost(
             else -> return@DualKeyHandler false
         }
         true
+    }
+
+    // The top screen shows the current setup and the games it gives.
+    val focused = all.getOrNull(focus.intValue)
+    val info = DualOptionsTopInfo(
+        title = title,
+        summary = summary,
+        rows = sections.map { section ->
+            DualOptionsTopInfo.Row(
+                title = section.title,
+                picked = section.options.filter { it.selected }.map { it.label },
+                focused = focused != null && section.options.any { it === focused },
+            )
+        },
+        focusedLabel = focused?.label.orEmpty(),
+        focusedSelected = focused?.selected == true,
+    )
+    SideEffect { DualScreenLibrary.optionsTop.value = info }
+    DisposableEffect(Unit) {
+        onDispose { DualScreenLibrary.optionsTop.value = null }
     }
 
     BottomScreenContent {

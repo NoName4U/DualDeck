@@ -3781,6 +3781,12 @@
     <string name="dualdeck_top_classic">Library</string>
     <string name="dualdeck_ok">OK</string>
     <string name="dualdeck_close">Close</string>
+    <string name="dualdeck_options_any">Any</string>
+    <string name="dualdeck_options_preview">Games these give</string>
+    <string name="dualdeck_options_no_match">No games match these choices.</string>
+    <string name="dualdeck_options_hint_on">Ⓐ turns on %1$s</string>
+    <string name="dualdeck_options_hint_off">Ⓐ turns off %1$s</string>
+    <string name="dualdeck_options_buttons">Ⓑ Close</string>
     <string name="dualdeck_tile_size">Tile size</string>
     <string name="dualdeck_music">Music</string>
     <string name="dualdeck_sounds">Sounds</string>
