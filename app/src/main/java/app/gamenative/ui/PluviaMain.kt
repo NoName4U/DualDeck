@@ -1215,34 +1215,8 @@ fun PluviaMain(
         DialogType.APP_UPDATE -> {
             onConfirmClick = {
                 setMessageDialogState(MessageDialogState(false))
-                val updateInfo = viewModel.updateInfo.value
-                if (updateInfo != null) {
-                    scope.launch {
-                        viewModel.setLoadingDialogVisible(true)
-                        viewModel.setLoadingDialogMessage("Downloading update...")
-                        viewModel.setLoadingDialogProgress(0f)
-
-                        val success = UpdateInstaller.downloadAndInstall(
-                            context = context,
-                            downloadUrl = updateInfo.downloadUrl,
-                            versionName = updateInfo.versionName,
-                            onProgress = { progress ->
-                                viewModel.setLoadingDialogProgress(progress)
-                            },
-                        )
-
-                        viewModel.setLoadingDialogVisible(false)
-                        if (!success) {
-                            msgDialogState = MessageDialogState(
-                                visible = true,
-                                type = DialogType.SYNC_FAIL,
-                                title = context.getString(R.string.main_update_failed_title),
-                                message = context.getString(R.string.main_update_failed_message),
-                                dismissBtnText = context.getString(R.string.ok),
-                            )
-                        }
-                    }
-                }
+                // Downloads in the background on DualDeck's update screen, which can be hidden.
+                viewModel.updateInfo.value?.let { UpdateInstaller.start(context, it) }
             }
             onDismissClick = {
                 setMessageDialogState(MessageDialogState(false))
@@ -1748,6 +1722,8 @@ fun PluviaMain(
 
             AchievementOverlay()
             GameInviteOverlay()
+            // DualDeck's update screen, over everything; hidden, it leaves a small progress pill.
+            app.gamenative.dualscreen.DualUpdateOverlay()
         }
     }
 }

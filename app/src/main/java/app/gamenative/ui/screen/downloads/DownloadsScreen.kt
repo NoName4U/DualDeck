@@ -244,12 +244,26 @@ fun HomeDownloadsScreen(
                     .displayCutoutPadding()
                     .focusOnNavigationKey(sectionFocus),
             ) {
-                app.gamenative.dualscreen.DualInsetPanel(
+                // While something downloads, its tile fills up beside the list.
+                val showcase = if (selectedSection == DownloadsSection.Downloads) {
+                    app.gamenative.dualscreen.showcaseDownload(state.downloads.values)
+                } else {
+                    null
+                }
+                Row(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(horizontal = 18.dp, vertical = 14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
-                    sectionContent()
+                    if (showcase != null) {
+                        app.gamenative.dualscreen.DualInsetPanel(modifier = Modifier.weight(0.42f).fillMaxHeight()) {
+                            app.gamenative.dualscreen.DualDownloadsShowcase(showcase, Modifier.fillMaxSize())
+                        }
+                    }
+                    app.gamenative.dualscreen.DualInsetPanel(modifier = Modifier.weight(0.58f).fillMaxHeight()) {
+                        sectionContent()
+                    }
                 }
             }
         } else {

@@ -215,7 +215,8 @@ object DualScreenLibrary {
 
     /** True when the library is up with no page or menu over it, so the controller moves the highlight. */
     fun isHomeActive(): Boolean =
-        secondScreenShown.value && libraryVisible.value && openedAppId.value == null && !libraryBusy.value
+        secondScreenShown.value && libraryVisible.value && openedAppId.value == null && !libraryBusy.value &&
+            !(app.gamenative.utils.UpdateInstaller.shown.value && app.gamenative.utils.UpdateInstaller.isBusy())
 
     fun games(list: List<LibraryItem> = items.value): List<LibraryItem> = list
 

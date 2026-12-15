@@ -1,7 +1,6 @@
 package app.gamenative.ui.screen.settings
 
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -63,7 +62,6 @@ private fun UpdateRow() {
     var status by remember { mutableStateOf<String?>(null) }
     var checking by remember { mutableStateOf(false) }
     var found by remember { mutableStateOf<UpdateInfo?>(null) }
-    var progress by remember { mutableStateOf<Float?>(null) }
 
     val build = if (BuildConfig.DUALDECK_BUILD > 0) {
         stringResource(R.string.dualdeck_update_build, BuildConfig.DUALDECK_BUILD)
@@ -75,7 +73,7 @@ private fun UpdateRow() {
         title = { Text(text = stringResource(R.string.dualdeck_update_title)) },
         subtitle = { Text(text = status ?: "$build · ${stringResource(R.string.dualdeck_update_tap)}") },
         onClick = {
-            if (checking || progress != null) return@SettingsMenuLink
+            if (checking) return@SettingsMenuLink
             checking = true
             status = context.getString(R.string.dualdeck_update_checking)
             scope.launch {
@@ -93,40 +91,28 @@ private fun UpdateRow() {
     val update = found
     if (update != null) {
         AlertDialog(
-            onDismissRequest = { if (progress == null) found = null },
+            onDismissRequest = { found = null },
             title = { Text(stringResource(R.string.main_update_available_title)) },
             text = {
-                val p = progress
-                if (p != null) {
-                    LinearProgressIndicator(progress = { p })
-                } else {
-                    Text(
-                        stringResource(
-                            R.string.main_update_available_message,
-                            update.versionName,
-                            update.releaseNotes?.let { "\n\n$it" } ?: "",
-                        ),
-                    )
-                }
+                Text(
+                    stringResource(
+                        R.string.main_update_available_message,
+                        update.versionName,
+                        update.releaseNotes?.let { "\n\n$it" } ?: "",
+                    ),
+                )
             },
             confirmButton = {
                 TextButton(
-                    enabled = progress == null,
                     onClick = {
-                        progress = 0f
-                        scope.launch {
-                            val ok = UpdateInstaller.downloadAndInstall(context, update.downloadUrl, update.versionName) {
-                                progress = it
-                            }
-                            progress = null
-                            found = null
-                            if (!ok) status = context.getString(R.string.main_update_failed_message)
-                        }
+                        // Runs in the background on DualDeck's update screen, which can be hidden.
+                        found = null
+                        UpdateInstaller.start(context, update)
                     },
                 ) { Text(stringResource(R.string.main_update_button)) }
             },
             dismissButton = {
-                TextButton(enabled = progress == null, onClick = { found = null }) {
+                TextButton(onClick = { found = null }) {
                     Text(stringResource(R.string.main_later_button))
                 }
             },
