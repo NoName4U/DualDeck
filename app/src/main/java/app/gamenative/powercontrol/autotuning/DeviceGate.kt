@@ -8,8 +8,6 @@ import android.os.Build
  * from the driver and from the nodes it can reach.
  */
 object DeviceGate {
-    const val MODEL_ODIN_3 = "odin3"
-
     /**
      * No device is on the list yet: GameNative's hand-tuned defaults were for its phones and handhelds,
      * not DualDeck's. Add the Retroid Pocket Duo and AYN Thor here (lowercase model names, as

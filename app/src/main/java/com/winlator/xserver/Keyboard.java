@@ -1,6 +1,5 @@
 package com.winlator.xserver;
 
-import android.util.Log;
 import android.view.InputDevice;
 import android.view.KeyEvent;
 
@@ -123,10 +122,6 @@ public class Keyboard {
 
     public void addOnKeyboardListener(OnKeyboardListener onKeyboardListener) {
         onKeyboardListeners.add(onKeyboardListener);
-    }
-
-    public void removeOnKeyboardListener(OnKeyboardListener onKeyboardListener) {
-        onKeyboardListeners.remove(onKeyboardListener);
     }
 
     private void triggerOnKeyPress(byte keycode, int keysym) {

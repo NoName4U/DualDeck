@@ -634,7 +634,6 @@ Ubuntu RootFs - releases.ubuntu.com/focal</string>
     <string name="library_verify_files_title">Проверить файлы</string>
     <string name="library_wifi_only_enabled">Установка только через Wi-Fi/LAN включена</string>
     <string name="location">Местоположение</string>
-    <string name="log_out">Выход</string>
     <string name="login_app_name">DualDeck</string>
     <string name="login_or_sign_in_with">Или войдите через:</string>
     <string name="login_password_hide">Скрыть пароль</string>

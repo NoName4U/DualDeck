@@ -49,7 +49,6 @@ object FexCodeMaps {
     internal const val EXTENSION_ENTRY_FLAGS = 2
     internal const val EXTENSION_CODE_WRITE = 3
     internal const val EXTENSION_VERSION = 1
-    private const val EXTENSION_RUN_COUNTS = 4
 
     // Kind 8: managed method records, {assembly id u64, method token u32, count u32}.
     internal const val EXTENSION_MANAGED_METHODS = 8
@@ -62,8 +61,6 @@ object FexCodeMaps {
     internal const val KNOWN_EXTENSIONS =
         EXECUTED_BLOCKS_BIT or (1 shl (EXTENSION_ENTRY_FLAGS - 1)) or (1 shl (EXTENSION_CODE_WRITE - 1))
 
-    // FILETIME (100 ns since 1601) of the Unix epoch; map names end in the process start as a FILETIME.
-    private const val FILETIME_UNIX_EPOCH = 116444736000000000L
 
     /**
      * A FEXCore pack that can write usable maps and load caches ships its offline compiler next to the

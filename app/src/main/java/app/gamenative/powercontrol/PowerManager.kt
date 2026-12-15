@@ -59,7 +59,6 @@ object PowerManager {
     private const val GAME_PIN_RETRY_DELAY_MS = 1000L
     private const val MIN_GAME_CLUSTER_CORES = 4
     private const val LOW_CAPACITY_RATIO = 0.6
-    private const val DRIVER_WAIT_MS = 10_000L
 
     private val json = Json {
         encodeDefaults = true

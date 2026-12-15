@@ -1,8 +1,5 @@
 package com.winlator.inputcontrols;
 
-import android.graphics.Color;
-import android.graphics.drawable.ColorDrawable;
-import android.graphics.drawable.StateListDrawable;
 import android.view.InputDevice;
 import android.view.MotionEvent;
 
@@ -360,17 +357,5 @@ public class TouchMouse {
         result[0] = x - lastX;
         result[1] = y - lastY;
         return result;
-    }
-
-    private StateListDrawable createTransparentBg() {
-        StateListDrawable stateListDrawable = new StateListDrawable();
-
-        ColorDrawable focusedDrawable = new ColorDrawable(Color.TRANSPARENT);
-        ColorDrawable defaultDrawable = new ColorDrawable(Color.TRANSPARENT);
-
-        stateListDrawable.addState(new int[]{android.R.attr.state_focused}, focusedDrawable);
-        stateListDrawable.addState(new int[]{}, defaultDrawable);
-
-        return stateListDrawable;
     }
 }

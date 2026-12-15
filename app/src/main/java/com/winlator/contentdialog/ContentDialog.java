@@ -2,24 +2,19 @@ package com.winlator.contentdialog;
 
 import android.app.Dialog;
 import android.content.Context;
-import android.util.SparseBooleanArray;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ListView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 
 import app.gamenative.R;
-import com.winlator.core.AppUtils;
 import com.winlator.core.Callback;
 
-import java.util.ArrayList;
 
 public class ContentDialog extends Dialog {
     private Runnable onConfirmCallback;
@@ -167,46 +162,6 @@ public class ContentDialog extends Dialog {
             if (!text.isEmpty()) callback.call(text);
         });
 
-        dialog.show();
-    }
-
-    public static void showMultipleChoiceList(Context context, int titleResId, final String[] items, Callback<ArrayList<Integer>> callback) {
-        ContentDialog dialog = new ContentDialog(context);
-
-        final ListView listView = dialog.findViewById(R.id.ListView);
-        listView.getLayoutParams().width = AppUtils.getPreferredDialogWidth(context);
-        listView.setChoiceMode(ListView.CHOICE_MODE_MULTIPLE);
-        listView.setAdapter(new ArrayAdapter<>(context, android.R.layout.simple_list_item_multiple_choice, items));
-        listView.setVisibility(View.VISIBLE);
-
-        dialog.setTitle(titleResId);
-        dialog.setOnConfirmCallback(() -> {
-            ArrayList<Integer> result = new ArrayList<>();
-            SparseBooleanArray checkedItemPositions = listView.getCheckedItemPositions();
-            for (int i = 0; i < checkedItemPositions.size(); i++) {
-                if (checkedItemPositions.valueAt(i)) result.add(checkedItemPositions.keyAt(i));
-            }
-            callback.call(result);
-        });
-
-        dialog.show();
-    }
-
-    public static void showSingleChoiceList(Context context, int titleResId, final String[] items, Callback<Integer> callback) {
-        ContentDialog dialog = new ContentDialog(context);
-        dialog.getContentView().findViewById(R.id.BTConfirm).setVisibility(View.GONE);
-
-        final ListView listView = dialog.findViewById(R.id.ListView);
-        listView.getLayoutParams().width = AppUtils.getPreferredDialogWidth(context);
-        listView.setChoiceMode(ListView.CHOICE_MODE_NONE);
-        listView.setAdapter(new ArrayAdapter<>(context, android.R.layout.simple_list_item_single_choice, items));
-        listView.setVisibility(View.VISIBLE);
-        listView.setOnItemClickListener((parent, view, position, id) -> {
-            callback.call(position);
-            dialog.dismiss();
-        });
-
-        dialog.setTitle(titleResId);
         dialog.show();
     }
 }

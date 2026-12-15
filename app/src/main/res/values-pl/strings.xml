@@ -629,9 +629,6 @@
 
 
     <!-- Profile & Menu -->
-    <string name="go_online">Przejdź online</string>
-    <string name="go_offline">Przejdź offline</string>
-    <string name="log_out">Wyloguj</string>
     <string name="close">Zamknij</string>
 
     <!-- System menu platform actions -->

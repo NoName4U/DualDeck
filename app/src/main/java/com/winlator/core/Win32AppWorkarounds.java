@@ -4,7 +4,6 @@ import app.gamenative.powercontrol.ContainerAffinity;
 import app.gamenative.powercontrol.PowerManager;
 import com.winlator.core.envvars.EnvVars;
 import com.winlator.winhandler.WinHandler;
-import com.winlator.xserver.ScreenInfo;
 import com.winlator.xserver.Window;
 import com.winlator.xserver.XServer;
 import java.util.Locale;
@@ -68,32 +67,6 @@ public class Win32AppWorkarounds {
     public void setTaskAffinityMasks(int taskAffinityMask, int taskAffinityMaskWoW64) {
         this.taskAffinityMask = (short) taskAffinityMask;
         this.taskAffinityMaskWoW64 = (short) taskAffinityMaskWoW64;
-    }
-
-    private void applyWorkaround(Workaround workaround) {
-        // Note: Most workarounds that require activity-level changes (env vars, screen size, etc.)
-        // are now handled at the container/environment setup level in XServerScreen.kt
-        // This class now focuses primarily on window-level workarounds
-        if (workaround instanceof WindowWorkaround) {
-            // Window workarounds can still be applied here
-            // They will be applied in applyWindowWorkarounds when the window is created
-        }
-        // Other workaround types (EnvVars, ScreenSize, DXWrapper, etc.) are now handled
-        // during environment setup phase rather than at window creation time
-    }
-
-    public void applyStartupWorkarounds(String className) {
-        Workaround workaround = getWorkaroundFor(className);
-        if (workaround == null) {
-            return;
-        }
-        if (workaround instanceof MultiWorkaround) {
-            for (Workaround workaround2 : ((MultiWorkaround) workaround).list) {
-                applyWorkaround(workaround2);
-            }
-            return;
-        }
-        applyWorkaround(workaround);
     }
 
     private void setProcessAffinity(Window window) {

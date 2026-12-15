@@ -50,7 +50,6 @@ object HomeRowGeometry {
         "basicgamecarousel_CarouselGameLabel" to Part.LABEL,
     )
 
-    private val PART_BY_NAME: Map<String, Part> = PART_CLASSES.mapKeys { it.key.substringAfter('_') }
 
     /** A resting declaration of the theme, `var()` resolved. */
     data class Decl(val value: String, val important: Boolean)

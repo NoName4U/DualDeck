@@ -1,8 +1,6 @@
 package com.winlator.inputcontrols;
 
 import android.content.Context;
-import android.content.SharedPreferences;
-import android.util.Log;
 import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
@@ -13,7 +11,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.winlator.PrefManager;
-import com.winlator.math.Mathf;
 import com.winlator.winhandler.WinHandler;
 
 import org.json.JSONArray;
@@ -92,7 +89,6 @@ public class ExternalController {
     private byte triggerType = TRIGGER_IS_AXIS;
     private final ArrayList<ExternalControllerBinding> controllerBindings = new ArrayList<>();
     public final GamepadState state = new GamepadState();
-    private boolean processTriggerButtonOnMotionEvent = true;
     private float rawThumbLX;
     private float rawThumbLY;
     private float rawThumbRX;
@@ -183,10 +179,6 @@ public class ExternalController {
             }
         }
         return null;
-    }
-
-    public ExternalControllerBinding getControllerBindingAt(int index) {
-        return this.controllerBindings.get(index);
     }
 
     public void addControllerBinding(ExternalControllerBinding controllerBinding) {

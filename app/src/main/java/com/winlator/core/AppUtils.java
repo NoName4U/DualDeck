@@ -5,9 +5,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
-import android.content.res.Configuration;
 import android.content.res.Resources;
-import android.graphics.Rect;
 import android.os.Build;
 import android.os.Looper;
 import android.text.Html;
@@ -37,18 +35,6 @@ public abstract class AppUtils {
 
     public static void keepScreenOn(Activity activity) {
         activity.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-    }
-
-    public static String getArchName() {
-        for (String arch : Build.SUPPORTED_ABIS) {
-            switch (arch) {
-                case "arm64-v8a": return "arm64";
-                case "armeabi-v7a": return "armhf";
-                case "x86_64": return "x86_64";
-                case "x86": return "x86";
-            }
-        }
-        return "armhf";
     }
 
     // public static void restartActivity(AppCompatActivity activity) {
@@ -139,12 +125,6 @@ public abstract class AppUtils {
 
     public static int getScreenHeight() {
         return Resources.getSystem().getDisplayMetrics().heightPixels;
-    }
-
-    public static int getPreferredDialogWidth(Context context) {
-        int orientation = context.getResources().getConfiguration().orientation;
-        float scale = orientation == Configuration.ORIENTATION_PORTRAIT ? 0.8f : 0.5f;
-        return (int)UnitUtils.dpToPx(UnitUtils.pxToDp(AppUtils.getScreenWidth()) * scale);
     }
     //
     // public static Toast showToast(Context context, int textResId) {
@@ -248,55 +228,10 @@ public abstract class AppUtils {
         }
     }
 
-    public static void observeSoftKeyboardVisibility(View rootView, Callback<Boolean> callback) {
-        final boolean[] visible = {false};
-        rootView.getViewTreeObserver().addOnGlobalLayoutListener(() -> {
-            Rect rect = new Rect();
-            rootView.getWindowVisibleDisplayFrame(rect);
-            int screenHeight = rootView.getRootView().getHeight();
-            int keypadHeight = screenHeight - rect.bottom;
-
-            if (keypadHeight > screenHeight * 0.15f) {
-                if (!visible[0]) {
-                    visible[0] = true;
-                    callback.call(true);
-                }
-            }
-            else {
-                if (visible[0]) {
-                    visible[0] = false;
-                    callback.call(false);
-                }
-            }
-        });
-    }
-
     public static boolean setSpinnerSelectionFromValue(Spinner spinner, String value) {
         spinner.setSelection(0, false);
         for (int i = 0; i < spinner.getCount(); i++) {
             if (spinner.getItemAtPosition(i).toString().equalsIgnoreCase(value)) {
-                spinner.setSelection(i, false);
-                return true;
-            }
-        }
-        return false;
-    }
-
-    public static boolean setSpinnerSelectionFromIdentifier(Spinner spinner, String identifier) {
-        spinner.setSelection(0, false);
-        for (int i = 0; i < spinner.getCount(); i++) {
-            if (StringUtils.parseIdentifier(spinner.getItemAtPosition(i)).equals(identifier)) {
-                spinner.setSelection(i, false);
-                return true;
-            }
-        }
-        return false;
-    }
-
-    public static boolean setSpinnerSelectionFromNumber(Spinner spinner, String number) {
-        spinner.setSelection(0, false);
-        for (int i = 0; i < spinner.getCount(); i++) {
-            if (StringUtils.parseNumber(spinner.getItemAtPosition(i)).equals(number)) {
                 spinner.setSelection(i, false);
                 return true;
             }

@@ -57,10 +57,6 @@ public class EffectComposer {
         renderer.xServerView.requestRender();
     }
 
-    public synchronized void clearEffects() {
-        setEffects(new ArrayList<Effect>());
-    }
-
     public synchronized void render() {
         int outputWidth = renderer.getSurfaceWidth();
         int outputHeight = renderer.getSurfaceHeight();

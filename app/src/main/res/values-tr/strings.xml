@@ -686,9 +686,6 @@
     <string name="connection_reconnecting">Steam’e yeniden bağlanılıyor…</string>
     <string name="connection_disconnected">Steam bağlantısı kesildi</string>
     <string name="connection_retry">Yeniden dene</string>
-    <string name="go_online">Çevrimiçi ol</string>
-    <string name="go_offline">Çevrimdışı ol</string>
-    <string name="log_out">Çıkış yap</string>
     <string name="close">Kapat</string>
     <string name="steam_sign_in">Steam’de oturum aç</string>
     <string name="steam_go_online">Çevrimiçi ol (Steam)</string>

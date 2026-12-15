@@ -418,15 +418,6 @@ public class Window extends XResource {
         }
     }
 
-    public String serializeProperties() {
-        String result = "";
-        for (int i = 0; i < properties.size(); i++) {
-            Property property = properties.valueAt(i);
-            result += property.nameAsString()+"="+property+"\n";
-        }
-        return result;
-    }
-
     public boolean isRenderable() {
         return this.attributes.isMapped() && this.width > 1 && this.height > 1;
     }

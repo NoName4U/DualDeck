@@ -1825,14 +1825,7 @@ class PServerDriver(private val context: Context? = null) : PerformanceDriver() 
     /**
      * Device Temperature
      */
-    fun deviceTempC(cpuTempC: Int?, gpuTempC: Int?) : Int? {
-        // On Odin 3, cpuTempC is not precise, can only use gpuTemp for the device temperature
-        return if (DeviceGate.normalizedModel().contains(DeviceGate.MODEL_ODIN_3)) {
-            gpuTempC
-        } else {
-            listOfNotNull(cpuTempC, gpuTempC).maxOrNull()
-        }
-    }
+    fun deviceTempC(cpuTempC: Int?, gpuTempC: Int?) : Int? = listOfNotNull(cpuTempC, gpuTempC).maxOrNull()
 
     // ========================================
     // Helper Methods

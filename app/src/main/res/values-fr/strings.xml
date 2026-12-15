@@ -634,9 +634,6 @@
 
 
     <!-- Profile & Menu -->
-    <string name="go_online">Se connecter</string>
-    <string name="go_offline">Se déconnecter</string>
-    <string name="log_out">Déconnexion</string>
     <string name="close">Fermer</string>
 
     <!-- System menu platform actions -->

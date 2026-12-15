@@ -482,9 +482,6 @@
     <string name="connection_retry">Tentar novamente</string>
 
     <!-- Profile & Menu -->
-    <string name="go_online">Ir online</string>
-    <string name="go_offline">Ir offline</string>
-    <string name="log_out">Sair</string>
     <string name="close">Fechar</string>
 
     <!-- System menu platform actions -->

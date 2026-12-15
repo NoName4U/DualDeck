@@ -56,8 +56,6 @@ class GOGManager @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
 
-    // Thread-safe cache for download sizes
-    private val downloadSizeCache = ConcurrentHashMap<String, String>()
     private val REFRESH_BATCH_SIZE = 10
 
     // Cache for remote config API responses (clientId -> save locations)

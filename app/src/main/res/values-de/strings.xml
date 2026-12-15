@@ -596,9 +596,6 @@
     <string name="connection_retry">Erneut versuchen</string>
     <!--Game Feedback Dialog -->
     <!-- Profile & Menu -->
-    <string name="go_online">Online gehen</string>
-    <string name="go_offline">Offline gehen</string>
-    <string name="log_out">Abmelden</string>
     <string name="close">Schließen</string>
 
     <!-- System menu platform actions -->

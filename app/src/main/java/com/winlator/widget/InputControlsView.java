@@ -13,8 +13,6 @@ import android.graphics.Point;
 import android.graphics.PointF;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
-import android.os.VibrationEffect;
-import android.os.Vibrator;
 import android.os.SystemClock;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
@@ -26,7 +24,6 @@ import android.util.Log;
 import android.util.SparseArray;
 import android.util.SparseBooleanArray;
 
-import androidx.compose.ui.input.pointer.PointerIcon;
 import androidx.core.graphics.ColorUtils;
 
 import app.gamenative.R;
@@ -901,12 +898,6 @@ public class InputControlsView extends View {
 
     private int alphaForOpacity(float opacity, int maxAlpha) {
         return Mathf.clamp((int)(opacity * maxAlpha), 0, 255);
-    }
-
-    private boolean isFireButton(ControlElement element) {
-        if (element.getType() != ControlElement.Type.BUTTON) return false;
-        Binding binding = element.getBindingAt(0);
-        return binding == Binding.MOUSE_LEFT_BUTTON || binding == Binding.MOUSE_RIGHT_BUTTON;
     }
 
     private Binding[] getJoystickBindings(String movementType) {

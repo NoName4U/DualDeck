@@ -718,18 +718,6 @@ public class VulkanRenderer implements WindowManager.OnWindowModificationListene
 
     public boolean isCursorVisible() { return cursorVisible; }
 
-    /**
-     * Updates only the visible cursor position in the renderer.
-     * This is useful for relative mouse mode where movement is forwarded to Wine
-     * without necessarily changing the XServer pointer state.
-     */
-    public void updateVisualCursorPosition(int x, int y) {
-        synchronized (lock) {
-            if (nativeHandle == 0) return;
-            nativeSetPointerPos(nativeHandle, (short) x, (short) y);
-        }
-    }
-
     public void setNativeMode(boolean mode) {
         if (this.nativeMode == mode) return;
         this.nativeMode = mode;
@@ -811,14 +799,6 @@ public class VulkanRenderer implements WindowManager.OnWindowModificationListene
         this.nativeLibDir = nativeLibDir;
         android.util.Log.d("Winlator_Renderer",
             "setDriverInfo: path=" + driverPath + " lib=" + libraryName);
-    }
-
-    public void setVerboseLog(boolean v) {
-        synchronized (lock) { if (nativeHandle != 0) nativeSetVerboseLog(nativeHandle, v); }
-    }
-
-    public void dumpRendererInfo() {
-        synchronized (lock) { if (nativeHandle != 0) nativeDumpRendererInfo(nativeHandle); }
     }
 
     public void setFilterMode(int mode) {
@@ -904,15 +884,6 @@ public class VulkanRenderer implements WindowManager.OnWindowModificationListene
                 if (effectsRequireCompositor) tearDownScanout();
                 else establishScanout();
             }
-        }
-    }
-
-    public boolean isFrameGenerationSupported() {
-        synchronized (lock) {
-            if (nativeHandle != 0) {
-                return nativeIsFrameGenerationSupported(nativeHandle);
-            }
-            return false;
         }
     }
 

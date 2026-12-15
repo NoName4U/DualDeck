@@ -85,17 +85,6 @@ public class KeyValueSet implements Iterable<String[]> {
         }
     }
 
-    public String getHexString(String key, int fallback) {
-        int result;
-        try {
-            String value = get(key);
-            result = !value.isEmpty() ? Integer.parseInt(value) : fallback;
-        } catch (NumberFormatException e) {
-            result = fallback;
-        }
-        return "0x" + String.format("%08x", Integer.valueOf(result));
-    }
-
     public boolean getBoolean(String key) {
         return getBoolean(key, false);
     }

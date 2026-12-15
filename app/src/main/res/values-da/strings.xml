@@ -482,9 +482,6 @@
     <string name="connection_retry">Prøv igen</string>
 
     <!-- Profile & Menu -->
-    <string name="go_online">Gå online</string>
-    <string name="go_offline">Gå offline</string>
-    <string name="log_out">Log ud</string>
     <string name="close">Luk</string>
 
     <!-- System menu platform actions -->

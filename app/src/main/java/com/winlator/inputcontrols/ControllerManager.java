@@ -14,7 +14,6 @@ import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 
-import app.gamenative.PrefManager;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -31,7 +30,6 @@ public class ControllerManager {
 
     @SuppressLint("StaticFieldLeak")
     private static ControllerManager instance;
-
 
     public static synchronized ControllerManager getInstance() {
         if (instance == null) {
@@ -77,7 +75,6 @@ public class ControllerManager {
     public static final String PREF_PLAYER_SLOT_PREFIX = "controller_slot_";
     public static final String PREF_ENABLED_SLOTS_PREFIX = "enabled_slot_";
 
-
     /**
      * Initializes the manager. This must be called once from the main application context.
      * @param context The application context.
@@ -91,9 +88,6 @@ public class ControllerManager {
         loadAssignments();
         autoAssignConnectedDevices();
     }
-
-
-
 
     /**
      * Scans for all physically connected game controllers and updates the internal list.
@@ -277,36 +271,6 @@ public class ControllerManager {
         }
     }
 
-    /**
-     * Returns the number of player slots the user has enabled.
-     */
-    public int getEnabledPlayerCount() {
-        int count = 0;
-        for (boolean enabled : enabledSlots) {
-            if (enabled) {
-                count++;
-            }
-        }
-        return count;
-    }
-
-    /**
-     * Assigns a physical device to a specific player slot.
-     * This method handles un-assigning the device from any other slot it might have been in.
-     * @param slotIndex The player slot to assign to (0-3).
-     * @param device The physical InputDevice to assign.
-     */
-    public void assignDeviceToSlot(int slotIndex, InputDevice device) {
-        if (slotIndex < 0 || slotIndex >= MAX_SLOTS) return;
-
-        String newDeviceIdentifier = getDeviceIdentifier(device);
-        if (newDeviceIdentifier == null) return;
-
-        assignDeviceIdentifierToSlot(slotIndex, newDeviceIdentifier);
-        saveAssignments();
-        notifySlotsChanged();
-    }
-
     private void assignDeviceIdentifierToSlot(int slotIndex, String newDeviceIdentifier) {
         // First, remove the new device from any slot it might already be in.
         for (int i = 0; i < MAX_SLOTS; i++) {
@@ -373,7 +337,6 @@ public class ControllerManager {
         }
         return knownDeviceIdentifiers.get(deviceId);
     }
-
 
     /**
      * Gets the InputDevice object that is currently assigned to a specific player slot.
@@ -513,10 +476,6 @@ public class ControllerManager {
     public void resetSessionActivity() {
         sessionActiveIdentifiers.clear();
         sessionUsedExternalController = false;
-    }
-
-    public int getSessionUsedControllerCount() {
-        return sessionActiveIdentifiers.size();
     }
 
     public boolean getSessionUsedExternalController() {

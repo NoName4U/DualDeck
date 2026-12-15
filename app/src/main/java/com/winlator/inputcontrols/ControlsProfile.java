@@ -10,7 +10,6 @@ import com.winlator.math.Mathf;
 import com.winlator.widget.InputControlsView;
 
 import org.json.JSONArray;
-import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.File;
@@ -321,11 +320,6 @@ public class ControlsProfile implements Comparable<ControlsProfile> {
         }
         controllersLoaded = true;
         return controller;
-    }
-
-    public void removeController(ExternalController controller) {
-        if (!controllersLoaded) loadControllers();
-        controllers.remove(controller);
     }
 
     public ExternalController getController(String id) {

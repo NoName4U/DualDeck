@@ -135,7 +135,7 @@ class BestConfigServiceTest {
 
     /** A best config shared from a Samsung Adreno 740 must not carry its UBWC flag hint to other devices. */
     @Test
-    fun testUbwcFlagHintKeptOnlyOnSamsung() {
+    fun testUbwcFlagHintDropped() {
         val withHint = cs2MaliExactMatchResponse.replace("DXVK_FRAME_RATE=60", "FD_DEV_FEATURES=enable_tp_ubwc_flag_hint=1 PULSE_LATENCY_MSEC=144")
         val bestConfig = parseBestConfig(withHint)
         fun envVars(config: JsonObject = bestConfig, preserve: Boolean = false) = runBlocking {
@@ -152,9 +152,6 @@ class BestConfigServiceTest {
             assertEquals(escaped, envVars(JsonObject(bestConfig + ("envVars" to JsonPrimitive(escaped)))))
             // An explicitly picked config (community/support) keeps its values.
             assertTrue(envVars(preserve = true).contains("FD_DEV_FEATURES=enable_tp_ubwc_flag_hint=1"))
-
-            org.robolectric.util.ReflectionHelpers.setStaticField(android.os.Build::class.java, "MANUFACTURER", "samsung")
-            assertTrue(envVars().contains("FD_DEV_FEATURES=enable_tp_ubwc_flag_hint=1"))
         } finally {
             org.robolectric.util.ReflectionHelpers.setStaticField(android.os.Build::class.java, "MANUFACTURER", original)
         }

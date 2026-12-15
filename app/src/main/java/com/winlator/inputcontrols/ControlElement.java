@@ -499,16 +499,6 @@ public class ControlElement {
         return shooterLookThrough;
     }
 
-    public void copyButtonAppearanceFrom(ControlElement element) {
-        buttonColor = element.buttonColor;
-        buttonActiveColor = element.buttonActiveColor;
-        buttonActiveColorCustom = element.buttonActiveColorCustom;
-        buttonOpacity = element.buttonOpacity;
-        buttonStrokeScale = element.buttonStrokeScale;
-        lookThrough = element.lookThrough;
-        shooterLookThrough = element.shooterLookThrough;
-    }
-
     public float getEffectiveButtonOpacity(float fallbackOpacity) {
         return buttonOpacity >= 0 ? buttonOpacity : fallbackOpacity;
     }

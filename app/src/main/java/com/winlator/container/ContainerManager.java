@@ -8,15 +8,12 @@ import android.util.Log;
 import app.gamenative.R;
 import app.gamenative.utils.downloader.ContainerFilesDownloaderKt;
 import app.gamenative.utils.downloader.ProgressCallback;
-import com.winlator.box86_64.Box86_64Preset;
 import com.winlator.contents.ContentsManager;
-import com.winlator.core.Callback;
 import com.winlator.core.FileUtils;
 import com.winlator.core.OnExtractFileListener;
 import com.winlator.core.SharedComponents;
 import com.winlator.core.TarCompressorUtils;
 import com.winlator.core.WineInfo;
-import com.winlator.core.WineThemeManager;
 import com.winlator.xenvironment.ImageFs;
 
 import org.json.JSONArray;
@@ -25,7 +22,6 @@ import org.json.JSONObject;
 
 import java.io.File;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
@@ -85,24 +81,8 @@ public class ContainerManager {
         file.delete();
         FileUtils.symlink("./"+ImageFs.USER+"-"+container.id, file.getPath());
     }
-
-    public void createContainerAsync(String containerId, final JSONObject data, Callback<Container> callback) {
-        final Handler handler = new Handler();
-        Executors.newSingleThreadExecutor().execute(() -> {
-            final Container container = createContainer(containerId, data);
-            handler.post(() -> callback.call(container));
-        });
-    }
     public Future<Container> createContainerFuture(String containerId, final JSONObject data) {
         return Executors.newSingleThreadExecutor().submit(() -> createContainer(containerId, data));
-    }
-
-    public void duplicateContainerAsync(Container container, Runnable callback) {
-        final Handler handler = new Handler();
-        Executors.newSingleThreadExecutor().execute(() -> {
-            duplicateContainer(container);
-            handler.post(callback);
-        });
     }
 
     public void removeContainerAsync(Container container, Runnable callback) {
@@ -158,86 +138,8 @@ public class ContainerManager {
         return false;
     }
 
-    private void duplicateContainer(Container srcContainer) {
-        // Generate a unique ID by appending (1), (2), etc. to the original ID
-        String baseId = srcContainer.id;
-        String newId = generateUniqueContainerId(baseId);
-
-        File dstDir = new File(homeDir, ImageFs.USER+"-"+newId);
-        if (!dstDir.mkdirs()) return;
-
-        if (!FileUtils.copy(srcContainer.getRootDir(), dstDir, (file) -> FileUtils.chmod(file, 0771))) {
-            FileUtils.delete(dstDir);
-            return;
-        }
-
-        Container dstContainer = new Container(newId);
-        dstContainer.setRootDir(dstDir);
-        dstContainer.setName(srcContainer.getName()+" ("+context.getString(R.string.copy)+")");
-        dstContainer.setScreenSize(srcContainer.getScreenSize());
-        dstContainer.setEnvVars(srcContainer.getEnvVars());
-        dstContainer.setCPUList(srcContainer.getCPUList());
-        dstContainer.setCPUListWoW64(srcContainer.getCPUListWoW64());
-        dstContainer.setGraphicsDriver(srcContainer.getGraphicsDriver());
-        dstContainer.setDXWrapper(srcContainer.getDXWrapper());
-        dstContainer.setDXWrapperConfig(srcContainer.getDXWrapperConfig());
-        dstContainer.setAudioDriver(srcContainer.getAudioDriver());
-        dstContainer.setWinComponents(srcContainer.getWinComponents());
-        dstContainer.setDrives(srcContainer.getDrives());
-        dstContainer.setShowFPS(srcContainer.isShowFPS());
-        dstContainer.setWoW64Mode(srcContainer.isWoW64Mode());
-        dstContainer.setStartupSelection(srcContainer.getStartupSelection());
-        dstContainer.setBox86Preset(srcContainer.getBox86Preset());
-        dstContainer.setBox64Preset(srcContainer.getBox64Preset());
-        dstContainer.setBox64Version(srcContainer.getBox64Version());
-        dstContainer.setBox86Version(srcContainer.getBox86Version());
-        dstContainer.setDesktopTheme(srcContainer.getDesktopTheme());
-        dstContainer.setRcfileId(srcContainer.getRCFileId());
-        dstContainer.setWineVersion(srcContainer.getWineVersion());
-        dstContainer.setContainerVariant(srcContainer.getContainerVariant());
-        dstContainer.setBasePrefix(srcContainer.getBasePrefix());
-        ContainerOverlay.copyTree(new File(srcContainer.getRootDir(), ".wine/" + ContainerOverlay.OVERLAY_DIR),
-                new File(dstDir, ".wine/" + ContainerOverlay.OVERLAY_DIR), true);
-        dstContainer.saveData();
-
-        containers.add(dstContainer);
-    }
-
-    private String generateUniqueContainerId(String baseId) {
-        // If the base ID doesn't exist, use it as-is
-        if (!hasContainer(baseId)) {
-            return baseId;
-        }
-
-        // Try baseId(1), baseId(2), etc. until we find a unique one
-        int counter = 1;
-        String candidateId;
-        do {
-            candidateId = baseId + "(" + counter + ")";
-            counter++;
-        } while (hasContainer(candidateId));
-
-        return candidateId;
-    }
-
     private void removeContainer(Container container) {
         if (FileUtils.delete(container.getRootDir())) containers.remove(container);
-    }
-
-    public ArrayList<Shortcut> loadShortcuts() {
-        ArrayList<Shortcut> shortcuts = new ArrayList<>();
-        for (Container container : containers) {
-            File desktopDir = container.getDesktopDir();
-            File[] files = desktopDir.listFiles();
-            if (files != null) {
-                for (File file : files) {
-                    if (file.getName().endsWith(".desktop")) shortcuts.add(new Shortcut(container, file));
-                }
-            }
-        }
-
-        shortcuts.sort(Comparator.comparing(a -> a.name));
-        return shortcuts;
     }
 
     public boolean hasContainer(String id) {

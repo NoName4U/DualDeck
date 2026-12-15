@@ -676,14 +676,6 @@ public class ASurfaceRenderer implements WindowManager.OnWindowModificationListe
         }
     }
 
-    private boolean isFullscreenWindow(Window window) {
-        if (forceFullscreenWMClass != null) {
-            String wc = window.getClassName();
-            return containsIgnoreCase(wc, forceFullscreenWMClass);
-        }
-        return false;
-    }
-
     private static boolean containsIgnoreCase(String value, String query) {
         if (value == null || query == null) return false;
         int queryLength = query.length();

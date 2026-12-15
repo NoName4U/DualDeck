@@ -782,9 +782,6 @@
 
 
     <!-- Profile & Menu -->
-    <string name="go_online">Go Online</string>
-    <string name="go_offline">Go Offline</string>
-    <string name="log_out">Log Out</string>
     <string name="close">Close</string>
 
     <!-- System menu platform actions -->

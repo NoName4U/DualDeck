@@ -2,16 +2,10 @@ package com.winlator.xenvironment.components;
 
 import android.app.Service;
 import android.content.Context;
-import android.content.SharedPreferences;
-import android.media.Image;
 import android.net.ConnectivityManager;
-import android.net.InetAddresses;
 import android.os.Build;
-import android.os.Handler;
-import android.os.Looper;
 import android.os.Process;
 import android.system.Os;
-import android.provider.ContactsContract;
 import android.util.Log;
 import android.view.Display;
 
@@ -32,7 +26,6 @@ import com.winlator.box86_64.Box86_64Preset;
 import com.winlator.box86_64.Box86_64PresetManager;
 import com.winlator.container.Container;
 import com.winlator.container.ContainerOverlay;
-import com.winlator.container.Shortcut;
 import com.winlator.contents.ContentProfile;
 import com.winlator.contents.ContentsManager;
 import com.winlator.core.Callback;
@@ -49,17 +42,11 @@ import com.winlator.core.WineInfo;
 import com.winlator.fexcore.FEXCoreManager;
 import com.winlator.fexcore.FEXCorePreset;
 import com.winlator.fexcore.FEXCorePresetManager;
-import com.winlator.sysvshm.SysVSHMConnectionHandler;
-import com.winlator.sysvshm.SysVSHMRequestHandler;
-import com.winlator.sysvshm.SysVSharedMemory;
 import com.winlator.xconnector.UnixSocketConfig;
-import com.winlator.xconnector.XConnectorEpoll;
 import com.winlator.xenvironment.ImageFs;
 
-import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.io.RandomAccessFile;
 import java.net.Inet4Address;
 import java.net.InetAddress;
@@ -70,7 +57,6 @@ import java.util.function.BooleanSupplier;
 
 import app.gamenative.BuildConfig;
 import app.gamenative.PluviaApp;
-import app.gamenative.events.AndroidEvent;
 import app.gamenative.service.SteamService;
 
 public class BionicProgramLauncherComponent extends GuestProgramLauncherComponent {
@@ -1208,12 +1194,5 @@ public class BionicProgramLauncherComponent extends GuestProgramLauncherComponen
         if (extraEnv != null) envVars.putAll(extraEnv);
         if (unsetEnv != null) for (String name : unsetEnv) envVars.remove(name);
         return envVars;
-    }
-
-    public void restartWineServer() {
-        ProcessHelper.terminateAllWineProcesses();
-        pid = execGuestProgram();
-        Log.d("BionicProgramLauncherComponent", "Wine restarted successfully");
-
     }
 }

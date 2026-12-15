@@ -75,7 +75,6 @@ public class TouchpadView extends View implements View.OnCapturedPointerListener
     private static final int SEQUENCE_PRESS_MS = 80;
     private static final Byte EFFECTIVE_TOUCH_DISTANCE = 20;
     private float resolutionScale;
-    private static final int UPDATE_FORM_DELAYED_TIME = 50;
     private boolean touchscreenMouseDisabled = false;
     private boolean isTouchscreenMode = false;
     private Runnable delayedPress;
@@ -630,44 +629,6 @@ public class TouchpadView extends View implements View.OnCapturedPointerListener
         return handleGestureTouchscreenEvent(event);
     }
 
-    private boolean handleLegacyTouchscreenEvent(MotionEvent event) {
-        // Original GameNative touchscreen handling (unused; kept for reference)
-        int action = event.getActionMasked();
-
-        switch (action) {
-            case MotionEvent.ACTION_DOWN:
-            case MotionEvent.ACTION_POINTER_DOWN:
-                handleTouchDown(event);
-                break;
-            case MotionEvent.ACTION_MOVE:
-                if (event.getPointerCount() == 2) {
-                    handleTwoFingerScroll(event);
-                } else {
-                    handleTouchMove(event);
-                }
-                break;
-            case MotionEvent.ACTION_UP:
-            case MotionEvent.ACTION_POINTER_UP:
-                if (event.getPointerCount() == 2) {
-                    handleTwoFingerTap(event);
-                } else {
-                    handleTouchUp(event);
-                }
-                break;
-            case MotionEvent.ACTION_CANCEL:
-                if (xServer.isRelativeMouseMovement()) {
-                    xServer.getWinHandler().mouseEvent(MouseEventFlags.LEFTUP, 0, 0, 0);
-                    xServer.getWinHandler().mouseEvent(MouseEventFlags.RIGHTUP, 0, 0, 0);
-                }
-                else {
-                    xServer.injectPointerButtonRelease(Pointer.Button.BUTTON_LEFT);
-                    xServer.injectPointerButtonRelease(Pointer.Button.BUTTON_RIGHT);
-                }
-                break;
-        }
-        return true;
-    }
-
     // Original GameNative touchscreen handler methods
     private void handleTouchDown(MotionEvent event) {
         float[] transformedPoint = XForm.transformPoint(xform, event.getX(), event.getY());
@@ -704,32 +665,6 @@ public class TouchpadView extends View implements View.OnCapturedPointerListener
                 // finger lifted *before* the press fires
                 // queue a release to run just after the pending press
                 postDelayed(() -> xServer.injectPointerButtonRelease(Pointer.Button.BUTTON_LEFT), CLICK_DELAYED_TIME);
-            }
-        }
-    }
-
-    private void handleTwoFingerScroll(MotionEvent event) {
-        float scrollDistance = event.getY(0) - event.getY(1);
-        if (Math.abs(scrollDistance) > 10) {
-            if (scrollDistance > 0) {
-                xServer.injectPointerButtonPress(Pointer.Button.BUTTON_SCROLL_UP);
-                xServer.injectPointerButtonRelease(Pointer.Button.BUTTON_SCROLL_UP);
-            } else {
-                xServer.injectPointerButtonPress(Pointer.Button.BUTTON_SCROLL_DOWN);
-                xServer.injectPointerButtonRelease(Pointer.Button.BUTTON_SCROLL_DOWN);
-            }
-        }
-    }
-
-    private void handleTwoFingerTap(MotionEvent event) {
-        if (event.getPointerCount() == 2) {
-            if (xServer.isRelativeMouseMovement()) {
-                xServer.getWinHandler().mouseEvent(MouseEventFlags.RIGHTDOWN, 0, 0, 0);
-                xServer.getWinHandler().mouseEvent(MouseEventFlags.RIGHTUP, 0, 0, 0);
-            }
-            else {
-                xServer.injectPointerButtonPress(Pointer.Button.BUTTON_RIGHT);
-                xServer.injectPointerButtonRelease(Pointer.Button.BUTTON_RIGHT);
             }
         }
     }
@@ -1814,12 +1749,6 @@ public class TouchpadView extends View implements View.OnCapturedPointerListener
         if (btn == Pointer.Button.BUTTON_RIGHT)  return MouseEventFlags.RIGHTUP;
         if (btn == Pointer.Button.BUTTON_MIDDLE) return MouseEventFlags.MIDDLEUP;
         return MouseEventFlags.LEFTUP;
-    }
-
-    private float twoFingerDistance(MotionEvent event) {
-        float dx = event.getX(0) - event.getX(1);
-        float dy = event.getY(0) - event.getY(1);
-        return (float) Math.hypot(dx, dy);
     }
 
     private void performZoomAction(boolean zoomIn) {

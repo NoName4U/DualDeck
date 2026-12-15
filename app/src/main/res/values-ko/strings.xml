@@ -628,9 +628,6 @@
 
 
     <!-- Profile & Menu -->
-    <string name="go_online">온라인으로 전환</string>
-    <string name="go_offline">오프라인으로 전환</string>
-    <string name="log_out">로그아웃</string>
     <string name="close">닫기</string>
 
     <!-- System menu platform actions -->

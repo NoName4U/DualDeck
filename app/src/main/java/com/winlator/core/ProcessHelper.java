@@ -47,19 +47,8 @@ public abstract class ProcessHelper {
         Process.sendSignal(pid, SIGCONT);
     }
 
-    public static void terminateProcess(int pid) {
-        Process.sendSignal(pid, SIGTERM);
-//        Log.d("ProcessHelper", "Process terminated with pid: " + pid);
-    }
-
     public static void killProcess(int pid) {
         Process.sendSignal(pid, SIGKILL);
-    }
-
-    public static void terminateAllWineProcesses() {
-        for (String process : listRunningWineProcesses()) {
-            terminateProcess(Integer.parseInt(process));
-        }
     }
 
     public static void killAllWineProcesses() {
@@ -337,27 +326,6 @@ public abstract class ProcessHelper {
         return pid;
     }
 
-    public static java.lang.Process startProcess(String command, String[] envp, File workingDir) {
-        try {
-            if (BuildConfig.MODERN_ANDROID) command = "/system/bin/linker64 " + command;
-
-            if (BuildConfig.DEBUG) {
-                Log.d("ProcessHelper", "Executing: " + Arrays.toString(splitCommand(command)) + ", " + EnvVarRedaction.redact(envp) + ", " + workingDir);
-            }
-
-            java.lang.Process process = Runtime.getRuntime().exec(splitCommand(command), envp, workingDir);
-            if (!debugCallbacks.isEmpty()) {
-                createDebugThread(process.getInputStream());
-                createDebugThread(process.getErrorStream());
-            }
-
-            return process;
-        } catch (Exception e) {
-            Log.e("ProcessHelper", "Failed to execute command: " + e);
-            return null;
-        }
-    }
-
     public static List<ProcessInfo> listSubProcesses() {
         List<ProcessInfo> processes = new ArrayList<>();
         String myUser = null;
@@ -463,7 +431,6 @@ public abstract class ProcessHelper {
         });
     }
 
-
     private static void createWaitForThread(java.lang.Process process, final Callback<Integer> terminationCallback) {
         Executors.newSingleThreadExecutor().execute(new Runnable() {
             @Override
@@ -545,16 +512,6 @@ public abstract class ProcessHelper {
         }
 
         return result.toArray(new String[0]);
-    }
-
-    public static String getAffinityMaskAsHexString(String cpuList) {
-        String[] values = cpuList.split(",");
-        int affinityMask = 0;
-        for (String value : values) {
-            byte index = Byte.parseByte(value);
-            affinityMask |= (int)Math.pow(2, index);
-        }
-        return Integer.toHexString(affinityMask);
     }
 
     public static int getAffinityMask(String cpuList) {

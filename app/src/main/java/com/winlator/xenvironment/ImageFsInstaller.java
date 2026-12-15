@@ -28,15 +28,11 @@ import com.winlator.core.FileUtils;
 import com.winlator.core.TarCompressorUtils;
 import com.winlator.core.WineInfo;
 
-import org.json.JSONArray;
-import org.json.JSONException;
-import org.json.JSONObject;
 
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -58,16 +54,6 @@ public abstract class ImageFsInstaller {
             container.putExtra("dxwrapper", null);
             container.putExtra("appVersion", null);
             container.saveData();
-        }
-    }
-
-    public static void installWineFromAssets(final Context context, AssetManager assetManager) {
-        String[] versions = context.getResources().getStringArray(R.array.bionic_wine_entries);
-        File rootDir = ImageFs.find(context).getRootDir();
-        for (String version : versions) {
-            File outFile = new File(rootDir, "/opt/" + version);
-            outFile.mkdirs();
-            TarCompressorUtils.extract(TarCompressorUtils.Type.XZ, assetManager, version + ".txz", outFile);
         }
     }
 
@@ -134,7 +120,6 @@ public abstract class ImageFsInstaller {
             final byte compressionRatio = 22;
             String imagefsFile = containerVariant.equals(Container.GLIBC) ? "imagefs_gamenative.txz" : "imagefs_bionic.txz";
             File downloaded = new File(imageFs.getFilesDir(), imagefsFile);
-
 
             boolean success = false;
 
@@ -355,82 +340,6 @@ public abstract class ImageFsInstaller {
             }
         }
         else rootDir.mkdirs();
-    }
-
-    public static void generateCompactContainerPattern(final Context context, AssetManager assetManager) {
-        // AppUtils.keepScreenOn(context);
-        // PreloaderDialog preloaderDialog = new PreloaderDialog(context);
-        // preloaderDialog.show(R.string.loading);
-        Executors.newSingleThreadExecutor().execute(() -> {
-            File[] srcFiles, dstFiles;
-            File rootDir = ImageFs.find(context).getRootDir();
-            File wineSystem32Dir = new File(rootDir, "/opt/wine/lib/wine/x86_64-windows");
-            File wineSysWoW64Dir = new File(rootDir, "/opt/wine/lib/wine/i386-windows");
-
-            File containerPatternDir = new File(context.getCacheDir(), "container_pattern_gamenative");
-            FileUtils.delete(containerPatternDir);
-            TarCompressorUtils.extract(TarCompressorUtils.Type.ZSTD, assetManager, "container_pattern_gamenative.tzst", containerPatternDir);
-
-            File containerSystem32Dir = new File(containerPatternDir, ".wine/drive_c/windows/system32");
-            File containerSysWoW64Dir = new File(containerPatternDir, ".wine/drive_c/windows/syswow64");
-
-            dstFiles = containerSystem32Dir.listFiles();
-            srcFiles = wineSystem32Dir.listFiles();
-
-            ArrayList<String> system32Files = new ArrayList<>();
-            ArrayList<String> syswow64Files = new ArrayList<>();
-
-            for (File dstFile : dstFiles) {
-                for (File srcFile : srcFiles) {
-                    if (dstFile.getName().equals(srcFile.getName())) {
-                        if (FileUtils.contentEquals(srcFile, dstFile)) system32Files.add(srcFile.getName());
-                        break;
-                    }
-                }
-            }
-
-            dstFiles = containerSysWoW64Dir.listFiles();
-            srcFiles = wineSysWoW64Dir.listFiles();
-
-            for (File dstFile : dstFiles) {
-                for (File srcFile : srcFiles) {
-                    if (dstFile.getName().equals(srcFile.getName())) {
-                        if (FileUtils.contentEquals(srcFile, dstFile)) syswow64Files.add(srcFile.getName());
-                        break;
-                    }
-                }
-            }
-
-            try {
-                JSONObject data = new JSONObject();
-
-                JSONArray system32JSONArray = new JSONArray();
-                for (String name : system32Files) {
-                    FileUtils.delete(new File(containerSystem32Dir, name));
-                    system32JSONArray.put(name);
-                }
-                data.put("system32", system32JSONArray);
-
-                JSONArray syswow64JSONArray = new JSONArray();
-                for (String name : syswow64Files) {
-                    FileUtils.delete(new File(containerSysWoW64Dir, name));
-                    syswow64JSONArray.put(name);
-                }
-                data.put("syswow64", syswow64JSONArray);
-
-                FileUtils.writeString(new File(context.getCacheDir(), "common_dlls.json"), data.toString());
-
-                File outputFile = new File(context.getCacheDir(), "container_pattern_gamenative.tzst");
-                FileUtils.delete(outputFile);
-                TarCompressorUtils.compress(TarCompressorUtils.Type.ZSTD, new File(containerPatternDir, ".wine"), outputFile, 22);
-
-                FileUtils.delete(containerPatternDir);
-                // preloaderDialog.closeOnUiThread();
-            }
-            catch (JSONException e) {
-                Log.e("ImageFsInstaller", "Failed to read JSON data: " + e);
-            }
-        });
     }
 
     /**

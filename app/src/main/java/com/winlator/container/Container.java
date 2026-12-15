@@ -12,7 +12,6 @@ import com.winlator.core.WineInfo;
 import com.winlator.core.WineThemeManager;
 import com.winlator.fexcore.FEXCorePreset;
 import com.winlator.winhandler.WinHandler;
-import com.winlator.xenvironment.ImageFs;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -771,10 +770,6 @@ public class Container {
         return new File(rootDir, ".container");
     }
 
-    public File getDesktopDir() {
-        return new File(rootDir, ".wine/drive_c/users/"+ImageFs.USER+"/Desktop/");
-    }
-
     public File getStartMenuDir() {
         return new File(rootDir, ".wine/drive_c/ProgramData/Microsoft/Windows/Start Menu/");
     }
@@ -791,16 +786,8 @@ public class Container {
         this.desktopTheme = desktopTheme;
     }
 
-    public int getRCFileId() {
-        return rcfileId;
-    }
-
     public void setRcfileId(int id) {
         rcfileId = id;
-    }
-
-    public String getMIDISoundFont() {
-        return midiSoundFont;
     }
 
     public void setMidiSoundFont(String fileName) {

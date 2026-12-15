@@ -623,9 +623,6 @@
 
 
     <!-- Profile & Menu -->
-	<string name="go_online">Mergi online</string>
-	<string name="go_offline">Mergi offline</string>
-	<string name="log_out">Deconectare</string>
 	<string name="close">Închide</string>
 
     <!-- System menu platform actions -->

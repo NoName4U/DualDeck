@@ -617,9 +617,6 @@
 
 
     <!-- Profile & Menu -->
-    <string name="go_online">Увійти в мережу</string>
-    <string name="go_offline">Вийти з мережі</string>
-    <string name="log_out">Вийти з акаунта</string>
     <string name="close">Закрити</string>
 
     <!-- System menu platform actions -->

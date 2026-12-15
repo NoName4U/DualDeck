@@ -1324,14 +1324,6 @@ object ContainerUtils {
             )
         }
 
-        if (Build.MANUFACTURER.equals("samsung", ignoreCase = true) && GPUInformation.isAdreno740(context)) {
-            val ev = EnvVars(containerData.envVars)
-            if (!ev.has("FD_DEV_FEATURES")) {
-                ev.put("FD_DEV_FEATURES", "enable_tp_ubwc_flag_hint=1")
-                containerData = containerData.copy(envVars = ev.toString())
-            }
-        }
-
         // If custom config is provided, just apply it and return
         if (customConfig?.dxwrapper != null) {
             applyToContainer(context, container, containerData)

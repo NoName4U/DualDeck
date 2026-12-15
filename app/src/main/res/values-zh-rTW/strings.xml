@@ -614,9 +614,6 @@
 
 
     <!-- Profile & Menu -->
-    <string name="go_online">進入在線模式</string>
-    <string name="go_offline">進入離線模式</string>
-    <string name="log_out">登出</string>
     <string name="close">關閉</string>
 
     <!-- System menu platform actions -->

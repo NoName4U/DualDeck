@@ -8,7 +8,6 @@ import com.winlator.core.FileUtils;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.Locale;
 
 public class ImageFs {
     private static volatile ImageFs INSTANCE;
@@ -83,10 +82,6 @@ public class ImageFs {
         }
     }
 
-    public String getFormattedVersion() {
-        return String.format(Locale.ENGLISH, "%.1f", (float)getVersion());
-    }
-
     public void createImgVersionFile(int version) {
         getConfigDir().mkdirs();
         File file = getImgVersionFile();
@@ -143,10 +138,6 @@ public class ImageFs {
         return new File(getConfigDir(), ".variant");
     }
 
-    public File getInstalledWineDir() {
-        return new File(rootDir, "/opt/installed-wine");
-    }
-
     public File getTmpDir() {
         return new File(rootDir, "/tmp");
     }
@@ -173,10 +164,6 @@ public class ImageFs {
 
     public File getLib64Dir() {
         return new File(rootDir, "/usr/lib");
-    }
-
-    public File getStorageDir() {
-        return new File(rootDir, "/storage");
     }
 
     public File getFilesDir() {

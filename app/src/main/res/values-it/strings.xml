@@ -622,9 +622,6 @@
 
 
     <!-- Profile & Menu -->
-    <string name="go_online">Vai Online</string>
-    <string name="go_offline">Vai Offline</string>
-    <string name="log_out">Disconnetti</string>
     <string name="close">Chiudi</string>
 
     <!-- System menu platform actions -->

@@ -612,9 +612,6 @@
     <!-- 游戏反馈对话框 -->
 
     <!-- 个人资料与菜单 -->
-    <string name="go_online">进入在线模式</string>
-    <string name="go_offline">进入离线模式</string>
-    <string name="log_out">登出</string>
     <string name="close">关闭</string>
 
     <!-- System menu platform actions -->

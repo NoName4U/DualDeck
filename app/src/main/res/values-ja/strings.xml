@@ -788,9 +788,6 @@
 
 
     <!-- Profile & Menu -->
-    <string name="go_online">オンラインにする</string>
-    <string name="go_offline">オフラインにする</string>
-    <string name="log_out">ログアウト</string>
     <string name="close">閉じる</string>
 
     <!-- System menu platform actions -->

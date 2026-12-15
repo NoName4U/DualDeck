@@ -60,7 +60,6 @@ public class GLRenderer implements GLSurfaceView.Renderer, WindowManager.OnWindo
     private int surfaceHeight;
     private int renderTargetWidthOverride = 0;
     private int renderTargetHeightOverride = 0;
-    private boolean sceneInitialized = false;
     private final EffectComposer effectComposer;
     private FrameRating frameRating;
     private volatile XrFrameBridge xrFrameBridge = null;

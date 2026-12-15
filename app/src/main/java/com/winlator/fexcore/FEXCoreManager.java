@@ -168,28 +168,6 @@ public final class FEXCoreManager {
         return null;
     }
 
-    /**
-     * Delete existing FEXCore config files for the given container.
-     * Removes both container-level config files and app-level config directories.
-     */
-    public static void deleteConfigFiles(Context context, String containerId) {
-        try {
-            ImageFs imageFs = ImageFs.find(context);
-            // Delete container-level config
-            File containerConfig = new File(imageFs.home_path + "-" + containerId + "/.fex-emu/Config.json");
-            if (containerConfig.exists()) {
-                containerConfig.delete();
-            }
-            // Delete app-level config directory
-            File appConfigDir = new File(context.getFilesDir(), "imagefs/home/xuser/.fex-emu/AppConfig");
-            if (appConfigDir.exists() && appConfigDir.isDirectory()) {
-                FileUtils.delete(appConfigDir);
-            }
-        } catch (Exception e) {
-            Timber.e(e, "Failed to delete FEXCore config files");
-        }
-    }
-
     public static void loadFEXCoreVersion(Context context, ContentsManager contentsManager, Spinner spinner, Container container) {
         String[] originalItems = context.getResources().getStringArray(R.array.fexcore_version_entries);
         List<String> itemList = new ArrayList<>(Arrays.asList(originalItems));

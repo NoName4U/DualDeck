@@ -1,8 +1,6 @@
 package com.winlator.winhandler;
 
 import android.content.Context;
-import android.content.Intent;
-import android.net.Uri;
 import android.os.SystemClock;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
@@ -20,17 +18,11 @@ import com.winlator.inputcontrols.ControlsProfile;
 import com.winlator.inputcontrols.ExternalController;
 import com.winlator.inputcontrols.GamepadState;
 import com.winlator.inputcontrols.JoyConSupport;
-import com.winlator.inputcontrols.TouchMouse;
-import com.winlator.math.XForm;
 import com.winlator.widget.InputControlsView;
 import com.winlator.widget.XServerRendererView;
-import com.winlator.xenvironment.ImageFs;
-import com.winlator.xserver.Pointer;
-import com.winlator.xserver.XKeycode;
 import com.winlator.xserver.XServer;
 
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.RandomAccessFile;
 import java.net.DatagramPacket;
@@ -99,7 +91,6 @@ public class WinHandler {
     private Thread rumbleKeepaliveThread;
     private volatile int vibrationIntensity = 100;
     private long lastStandalonePhoneRumbleMs = 0;
-    private boolean isShowingAssignDialog = false;
     private Context activity;
     private final java.util.Set<Integer> ignoredDeviceIds = new java.util.HashSet<>();
     private RandomAccessFile gamepadRaf;
@@ -573,17 +564,6 @@ public class WinHandler {
         }
     }
 
-    public void keyboardEvent(byte vkey, int flags) {
-        if (!initReceived) return;
-        addAction(() -> {
-            sendData.rewind();
-            sendData.put(RequestCodes.KEYBOARD_EVENT);
-            sendData.put(vkey);
-            sendData.putInt(flags);
-            sendPacket(CLIENT_PORT);
-        });
-    }
-
     public void bringToFront(String processName) {
         bringToFront(processName, 0L);
     }
@@ -598,18 +578,6 @@ public class WinHandler {
             this.sendData.put(bytes, 0, minLength);
             this.sendData.putLong(handle);
             sendPacket(CLIENT_PORT);
-        });
-    }
-
-    public void setClipboardData(final String data) {
-        addAction(() -> {
-            this.sendData.rewind();
-            byte[] bytes = data.getBytes();
-            this.sendData.put((byte) 14);
-            this.sendData.putInt(bytes.length);
-            if (sendPacket(7946)) {
-                sendPacket(7946, bytes);
-            }
         });
     }
 
@@ -1131,11 +1099,6 @@ public class WinHandler {
         }
     }
 
-    private InputDevice getCurrentPhysicalControllerDevice() {
-        InputDevice device = InputDevice.getDevice(currentControllerId);
-        return ExternalController.isGameController(device) ? device : null;
-    }
-
     private int getPhoneRumbleAmplitude(int amplitude) {
         float normalizedAmplitude = (float) amplitude / 255.0f;
         float curvedAmplitude = (float) Math.pow(normalizedAmplitude, 0.6f);
@@ -1391,7 +1354,6 @@ public class WinHandler {
             }
         }
 
-
         if (externalController != null && externalController.getDeviceId() == event.getDeviceId() && event.getRepeatCount() == 0) {
             int action = event.getAction();
             if (action == KeyEvent.ACTION_DOWN) {
@@ -1418,7 +1380,6 @@ public class WinHandler {
     public ExternalController getCurrentController() {
         return this.currentController;
     }
-
 
     private void sendMemoryFileState() {
         sendMemoryFileState(currentController, gamepadBuffer, 0);

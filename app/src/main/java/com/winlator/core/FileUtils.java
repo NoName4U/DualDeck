@@ -1,11 +1,8 @@
 package com.winlator.core;
 
 import android.content.Context;
-import android.content.res.AssetFileDescriptor;
 import android.content.res.AssetManager;
 import android.net.Uri;
-import android.os.Environment;
-import android.os.StatFs;
 import android.system.ErrnoException;
 import android.system.Os;
 import android.util.Log;
@@ -26,14 +23,10 @@ import java.io.RandomAccessFile;
 import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
 import java.util.Stack;
 import java.util.UUID;
-import java.util.concurrent.Executors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
@@ -331,15 +324,6 @@ public abstract class FileUtils {
         return tempFile;
     }
 
-    public static String getFilePathFromUri(Uri uri) {
-        String path = null;
-        if (uri.getAuthority().equals("com.android.externalstorage.documents")) {
-            String[] parts = uri.getLastPathSegment().split(":");
-            if (parts[0].equalsIgnoreCase("primary")) path = Environment.getExternalStorageDirectory() + "/" + parts[1];
-        }
-        return path;
-    }
-
     public static boolean contentEquals(File origin, File target) {
         if (origin.length() != target.length()) return false;
 
@@ -368,10 +352,6 @@ public abstract class FileUtils {
             total += n;
         }
         return total;
-    }
-
-    public static void getSizeAsync(File file, Callback<Long> callback) {
-        Executors.newSingleThreadExecutor().execute(() -> getSize(file, callback));
     }
 
     private static void getSize(File file, Callback<Long> callback) {
@@ -419,14 +399,6 @@ public abstract class FileUtils {
         return total[0];
     }
 
-    public static long getInternalStorageSize() {
-        File dataDir = Environment.getDataDirectory();
-        StatFs stat = new StatFs(dataDir.getPath());
-        long blockSize = stat.getBlockSizeLong();
-        long totalBlocks = stat.getBlockCountLong();
-        return totalBlocks * blockSize;
-    }
-
     public static boolean isDirectory(Context context, String assetFile) {
         try {
             String[] files = context.getAssets().list(assetFile);
@@ -435,10 +407,6 @@ public abstract class FileUtils {
         catch (IOException e) {
             return false;
         }
-    }
-
-    public static String toRelativePath(String basePath, String fullPath) {
-        return StringUtils.removeEndSlash((fullPath.startsWith("/") ? "/" : "")+(new File(basePath).toURI().relativize(new File(fullPath).toURI()).getPath()));
     }
 
     public static int readInt(String path) {

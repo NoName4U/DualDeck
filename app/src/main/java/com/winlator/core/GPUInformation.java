@@ -201,12 +201,6 @@ public abstract class GPUInformation {
         return r.contains("adreno") && r.matches(".*\\b(710|720|732)\\b.*");
     }
 
-    public static boolean isAdreno740(Context context) {
-        String r = getRenderer(context).toLowerCase(Locale.ENGLISH);
-        return r.contains("adreno") && r.matches(".*\\b740\\b.*");
-    }
-
-
     public static boolean isAdrenoGPU(Context context) {
         return getRenderer(null, context).toLowerCase().contains("adreno");
     }

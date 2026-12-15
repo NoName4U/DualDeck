@@ -5,7 +5,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.net.ConnectivityManager;
-import android.net.NetworkInfo;
 import android.os.Build;
 import android.util.Log;
 
@@ -14,7 +13,6 @@ import com.winlator.core.NetworkHelper;
 import com.winlator.xenvironment.EnvironmentComponent;
 
 import java.io.File;
-import java.io.IOException;
 import java.util.List;
 
 public class NetworkInfoUpdateComponent extends EnvironmentComponent {
@@ -54,11 +52,6 @@ public class NetworkInfoUpdateComponent extends EnvironmentComponent {
             }
             broadcastReceiver = null;
         }
-    }
-
-    private void updateAdapterInfoFile(int ipAddress, int netmask, int gateway) {
-        File file = new File(environment.getImageFs().getTmpDir(), "adapterinfo");
-        FileUtils.writeString(file, "Android Wi-Fi Adapter,"+NetworkHelper.formatIpAddress(ipAddress)+","+NetworkHelper.formatNetmask(netmask)+","+NetworkHelper.formatIpAddress(gateway));
     }
 
     public void updateIFAddrsFile(List<NetworkHelper.IFAddress> ifAddresses) {
