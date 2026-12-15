@@ -28,7 +28,6 @@ import app.gamenative.utils.LsfgQuickMenuHelper;
 import app.gamenative.shadercache.FossilizeManager;
 import app.gamenative.neuralscale.NeuralscaleSettings;
 import app.gamenative.utils.LsfgVkManager;
-import app.gamenative.utils.RuntimeCapture;
 import com.winlator.box86_64.Box86_64Preset;
 import com.winlator.box86_64.Box86_64PresetManager;
 import com.winlator.container.Container;
@@ -477,11 +476,6 @@ public class BionicProgramLauncherComponent extends GuestProgramLauncherComponen
             int extensions = FexCodeMaps.extensionsEnabled();
             if (extensions != 0) {
                 (fexContainerConfig ? fexConfig : envVars).put("FEX_CODEMAPEXTENSIONS", String.valueOf(extensions));
-            }
-            if (gameStart && container != null) {
-                for (java.util.Map.Entry<String, String> option : RuntimeCapture.prepareLaunch(context, container).entrySet()) {
-                    envVars.put(option.getKey(), option.getValue());
-                }
             }
         }
 

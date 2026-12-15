@@ -99,9 +99,6 @@ object FexCodeCaches {
     @Volatile
     private var captureLauncher: BionicProgramLauncherComponent? = null
 
-    // The launcher of a container's first session with run counts: no code cache is built or loaded.
-    @Volatile
-    private var uncachedLauncher: BionicProgramLauncherComponent? = null
 
     private class Mode(val beforeLaunch: Boolean, val stopRequested: () -> String?, val onProgress: (done: Int, total: Int) -> Unit)
 
@@ -130,12 +127,8 @@ object FexCodeCaches {
             stopForLaunch("a game is starting")
             synchronized(lock) { sessionLauncher = launcher }
             captureLauncher = null
-            uncachedLauncher = null
             val container = launcher.container ?: return
             if (!FexCodeMaps.supportsCodeMaps(context, contentsManager, container)) return
-            if (PrefManager.fexCodeCacheUseEnabled) {
-                FexCodeMaps.writeSessionConfig(container, launcher.fexCorePreset, buildOf(context, container, launcher).second)
-            }
             // A prerequisite installer can run with other FEX settings; only the game's own start may judge the caches.
             if (!gameStart) return
             restoreHeldCaches(container)
@@ -148,11 +141,6 @@ object FexCodeCaches {
             if (changed) writeState(container, state)
             if (PrefManager.fexCodeCacheUseEnabled) {
                 captureLauncher = launcher
-                // Once per container, marked as the launch starts whatever happens in the session.
-                if (FexCodeMaps.runCountsEnabled() && FexCodeMaps.markFirstRunCountLaunch(container) && PrefManager.fexCodeCacheUseEnabled) {
-                    holdCaches(container)
-                    uncachedLauncher = launcher
-                }
             }
         } catch (e: Exception) {
             Timber.tag(TAG).w(e, "Code cache check before launch failed")
@@ -165,10 +153,6 @@ object FexCodeCaches {
         try {
             if (launcher !== captureLauncher) return
             val container = launcher.container ?: return
-            if (launcher === uncachedLauncher) {
-                Timber.tag(TAG).i("Launch without code caches for ${container.id}: first session with run counts")
-                return
-            }
             val caches = cacheDir(container).listFiles { f -> f.isFile }.orEmpty()
             if (caches.isEmpty()) {
                 Timber.tag(TAG).i("Launch with no code caches for ${container.id}")
@@ -225,7 +209,6 @@ object FexCodeCaches {
      */
     fun afterSession(context: Context, container: Container, launcher: BionicProgramLauncherComponent?) {
         try {
-            if (launcher != null && launcher === uncachedLauncher) uncachedLauncher = null
             restoreHeldCaches(container)
             if (!PrefManager.fexCodeCacheUseEnabled) return
             if (!FexCodeMaps.captureEnabled(context, container)) {
@@ -299,7 +282,7 @@ object FexCodeCaches {
      */
     @JvmStatic
     fun buildBeforeLaunch(context: Context, launcher: BionicProgramLauncherComponent, isCancelled: () -> Boolean) {
-        if (launcher !== captureLauncher || launcher === uncachedLauncher || !PrefManager.fexCodeCacheUseEnabled) return
+        if (launcher !== captureLauncher || !PrefManager.fexCodeCacheUseEnabled) return
         val container = launcher.container ?: return
         val skipped = AtomicBoolean(false)
         val started = SystemClock.elapsedRealtime()
@@ -454,7 +437,6 @@ object FexCodeCaches {
                 for ((fileId, record) in libraries) {
                     val offsets = blocks[fileId] ?: continue
                     val path = recordPath(record)
-                    if (RuntimeCapture.isRecorder(path)) continue
                     if (isWineBuiltin(path)) {
                         builtins++
                         continue
@@ -466,7 +448,6 @@ object FexCodeCaches {
                 Timber.tag(TAG).w(e, "Could not read code map ${file.name}")
             }
         }
-        addSentBlocks(container, images)
 
         val entries = imagesOf(state)
         val now = System.currentTimeMillis()
@@ -489,19 +470,6 @@ object FexCodeCaches {
         }
         files.forEach { it.delete() }
         Timber.tag(TAG).i("Merged ${files.size} code maps: ${images.size} images, $builtins Wine builtin images left out")
-    }
-
-    private fun addSentBlocks(container: Container, images: Map<Long, SessionImage>) {
-        val sent = FexCodeMaps.sentBlocksFile(container)
-        if (images.isEmpty() || !sent.isFile) return
-        runCatching {
-            val buf = ByteBuffer.wrap(sent.readBytes()).order(ByteOrder.LITTLE_ENDIAN)
-            while (buf.remaining() >= FexCodeMaps.ENTRY_BYTES) {
-                val fileId = buf.long
-                val blockOffset = buf.int
-                images[fileId]?.offsets?.add(blockOffset)
-            }
-        }.onFailure { Timber.tag(TAG).w(it, "Could not read the uploaded-block ledger") }
     }
 
     /** The path in a library-load record: after the 12-byte entry and the 8-byte file id, up to the NUL. */
@@ -848,15 +816,6 @@ object FexCodeCaches {
         }
         Timber.tag(TAG).i("Code caches are off: deleted $deleted caches (${mb(bytes)}) for ${container.id}")
         return marked.isNotEmpty()
-    }
-
-    /** Moves the caches out of FEX's cache folder for one session; the marks of what was built stay. */
-    private fun holdCaches(container: Container) {
-        val caches = cacheDir(container).listFiles { f -> f.isFile }.orEmpty()
-        val held = heldDir(container)
-        held.mkdirs()
-        val moved = caches.count { it.renameTo(File(held, it.name)) }
-        Timber.tag(TAG).i("Holding $moved code caches aside for one session of ${container.id}")
     }
 
     /** Puts held caches back; a cache already in the folder is kept over the held copy. Never throws. */

@@ -255,25 +255,6 @@ internal object FexExecutedBlocks {
         fun pagesOf(fileId: Long): List<Page> =
             files[fileId].orEmpty().entries.sortedBy { it.key }.map { Page(it.key, it.value) }
 
-        /**
-         * The blocks of [found] that are not in this set, at most [limit] of them (taken in file and
-         * page order).
-         */
-        fun missingFrom(found: BlockSet, limit: Int): BlockSet {
-            val out = BlockSet()
-            var budget = limit
-            for (fileId in found.fileIds) {
-                for (page in found.pagesOf(fileId)) {
-                    if (budget <= 0) return out
-                    val sent = files[fileId]?.get(page.page)
-                    var missing = if (sent == null) page.offsets else difference(page.offsets, sent)
-                    if (missing.size > budget) missing = missing.copyOf(budget)
-                    budget -= out.add(fileId, page.page, missing)
-                }
-            }
-            return out
-        }
-
         /** The set as kind 1 records, one run of records per file. */
         fun encode(): ByteArray {
             val out = ByteArrayOutputStream()

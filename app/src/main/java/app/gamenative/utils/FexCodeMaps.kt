@@ -32,10 +32,6 @@ object FexCodeMaps {
     internal const val MAX_EXECUTED_BLOCK_BYTES = 8L * 1024 * 1024
     internal const val MAX_FILE_BYTES = MAX_MAP_BYTES + MAX_EXECUTED_BLOCK_BYTES
 
-    // A delta over this size after gzip is sent without its kind 1 records.
-    private const val MAX_UPLOAD_BYTES = 8L * 1024 * 1024
-    private const val MAX_FILES_PER_SESSION = 32
-
     // Reserved file id that introduces a record instead of a block, and the record kinds.
     internal const val RESERVED_FILE_ID = -1L
     internal const val LOAD_EXTERNAL_LIBRARY = -1
@@ -58,8 +54,6 @@ object FexCodeMaps {
     // Kind 8: managed method records, {assembly id u64, method token u32, count u32}.
     internal const val EXTENSION_MANAGED_METHODS = 8
 
-    private const val MANAGED_COUNT_RESEND_FACTOR = 10L
-    private const val RUN_COUNTS_LAUNCH_FILE = ".gamenative/fex-codemap-run-counts-launch"
     private const val EXTENSION_PAYLOAD_BYTES = 16
 
     // Kinds the app reads, deduplicates and merges, as FEX's CodeMapExtensions mask (bit kind - 1). Other
@@ -67,13 +61,6 @@ object FexCodeMaps {
     internal const val EXECUTED_BLOCKS_BIT = 1 shl (EXTENSION_EXECUTED_BLOCKS - 1)
     internal const val KNOWN_EXTENSIONS =
         EXECUTED_BLOCKS_BIT or (1 shl (EXTENSION_ENTRY_FLAGS - 1)) or (1 shl (EXTENSION_CODE_WRITE - 1))
-
-    // The most executed blocks the sent ledger of one container holds: about 2.2 MB on disk and
-    // 4 MB (2 bytes per block) plus about 100 bytes per page in memory while an upload runs. Blocks
-    // past it are not sent.
-    internal const val MAX_SENT_EXECUTED_BLOCKS = 2 * 1024 * 1024
-
-    private const val SESSIONS_DIR = ".gamenative/fex-codemap-sessions"
 
     // FILETIME (100 ns since 1601) of the Unix epoch; map names end in the process start as a FILETIME.
     private const val FILETIME_UNIX_EPOCH = 116444736000000000L
@@ -124,34 +111,6 @@ object FexCodeMaps {
     /** The CodeMapExtensions mask for FEX (bit kind - 1). 0, for the same reason: FEX writes no extension records. */
     @JvmStatic
     fun extensionsEnabled(): Int = 0
-
-    /** Whether FEX records block run counts (kind 4): code run from a code cache records none. */
-    fun runCountsEnabled(): Boolean = (extensionsEnabled() and extensionBit(EXTENSION_RUN_COUNTS)) != 0
-
-    /** Whether the server takes managed method records (kind 8). */
-    fun managedMethodsEnabled(): Boolean = (extensionsEnabled() and extensionBit(EXTENSION_MANAGED_METHODS)) != 0
-
-    /**
-     * Marks the first game launch of a container that records run counts; returns whether this call
-     * set the mark. That launch runs without code caches once, so all of its code records them.
-     */
-    internal fun markFirstRunCountLaunch(marker: File): Boolean {
-        marker.parentFile?.mkdirs()
-        return marker.createNewFile()
-    }
-
-    /** Removes the mark, so the next launch with run counts runs without code caches once more. */
-    internal fun clearFirstRunCountLaunch(marker: File): Boolean = marker.delete()
-
-    private fun clearFirstRunCountLaunch(container: Container) {
-        runCatching { clearFirstRunCountLaunch(File(container.rootDir, RUN_COUNTS_LAUNCH_FILE)) }
-            .onFailure { Timber.tag(TAG).w(it, "Could not clear the first launch with run counts") }
-    }
-
-    fun markFirstRunCountLaunch(container: Container): Boolean =
-        runCatching { markFirstRunCountLaunch(File(container.rootDir, RUN_COUNTS_LAUNCH_FILE)) }
-            .onFailure { Timber.tag(TAG).w(it, "Could not mark the first launch with run counts") }
-            .getOrDefault(false)
 
     internal fun extensionBit(kind: Int): Int = if (kind in 1..31) 1 shl (kind - 1) else 0
 
@@ -269,53 +228,6 @@ object FexCodeMaps {
         return base.substringBeforeLast('-').ifEmpty { base }
     }
 
-    internal const val RECORDER_SUFFIX = ".gnm"
-
-    /** Recorder records attached to [map]: "<map name>.gnm" next to it. */
-    internal fun recorderSidecar(map: File) = File(map.parentFile, map.name + RECORDER_SUFFIX)
-
-    /**
-     * Appends each recorder file ("<exe>.<time>.gnm") to the sidecar of the newest of [maps] with the same
-     * executable, then deletes it. Unmatched recorder files and sidecars without a map are deleted.
-     */
-    internal fun attachRecorderFiles(dir: File, maps: List<File>) {
-        for (f in dir.listFiles { f -> f.isFile && f.name.endsWith(RECORDER_SUFFIX) }.orEmpty()) {
-            if (f.name.endsWith(".bin$RECORDER_SUFFIX")) {
-                if (!File(dir, f.name.removeSuffix(RECORDER_SUFFIX)).isFile) f.delete()
-                continue
-            }
-            val exe = f.name.removeSuffix(RECORDER_SUFFIX).substringBeforeLast('.')
-            val map = maps.filter { mapExe(it).equals(exe, ignoreCase = true) }.maxByOrNull { mapStartMs(it) ?: 0L }
-            runCatching { if (map != null) recorderSidecar(map).appendBytes(recorderRecords(f.readBytes())) }
-                .onFailure { Timber.tag(TAG).w(it, "Could not attach recorder file ${f.name}") }
-            f.delete()
-        }
-    }
-
-    /** The library load and kind 8 records of a recorder file, up to the first record that does not parse. */
-    internal fun recorderRecords(bytes: ByteArray): ByteArray {
-        val out = ByteArrayOutputStream()
-        forEachRecord(bytes) { fileId, blockOffset, raw ->
-            if (fileId == RESERVED_FILE_ID && (blockOffset == LOAD_EXTERNAL_LIBRARY ||
-                    (blockOffset == EXTENSION && parseExtension(raw)?.kind == EXTENSION_MANAGED_METHODS))
-            ) {
-                out.write(raw)
-            }
-        }
-        return out.toByteArray()
-    }
-
-    /** [map] with its sidecar's records appended, written to [tmp]; [map] itself when it has none. */
-    internal fun withRecorderRecords(map: File, tmp: File): File {
-        val sidecar = recorderSidecar(map)
-        if (!sidecar.isFile) return map
-        val out = ByteArrayOutputStream()
-        forEachRecord(map.readBytes()) { _, _, raw -> out.write(raw) }
-        out.write(sidecar.readBytes())
-        tmp.writeBytes(out.toByteArray())
-        return tmp
-    }
-
     /**
      * Deletes the maps FEX wrote for this container once the session is over. [FexCodeCaches.afterSession] has
      * already kept its own copies for the on-device compile, so nothing else needs them.
@@ -323,90 +235,7 @@ object FexCodeMaps {
     fun discardAfterSession(container: Container) {
         val dir = codeMapDir(container)
         val files = dir.listFiles { f -> f.isFile && f.name.endsWith(".bin") } ?: return
-        attachRecorderFiles(dir, files.toList())
         files.forEach { it.delete() }
-    }
-
-    private const val MAX_LIBRARY_HASHES = 512
-
-    /**
-     * {fileId, size, sha256} for each library a map's load records name, once per file id, at most
-     * [MAX_LIBRARY_HASHES]. [resolve] maps the recorded path to the host file; paths it cannot resolve
-     * and files [hashes] does not hash are left out.
-     */
-    internal fun libraryHashes(map: ByteArray, resolve: (String) -> File?, hashes: FexFileHashes): JSONArray {
-        val out = JSONArray()
-        val seen = HashSet<Long>()
-        forEachRecord(map) { fileId, blockOffset, raw ->
-            if (fileId != RESERVED_FILE_ID || blockOffset != LOAD_EXTERNAL_LIBRARY || out.length() >= MAX_LIBRARY_HASHES) return@forEachRecord
-            val libraryId = ByteBuffer.wrap(raw, ENTRY_BYTES, 8).order(ByteOrder.LITTLE_ENDIAN).long
-            if (!seen.add(libraryId)) return@forEachRecord
-            val host = resolve(FexCodeCaches.recordPath(raw)) ?: return@forEachRecord
-            val sha256 = hashes.sha256(host) ?: return@forEachRecord
-            out.put(JSONObject().put("fileId", "%016x".format(libraryId)).put("size", host.length()).put("sha256", sha256))
-        }
-        return out
-    }
-
-    /** Every (file id, block offset) this container has uploaded, as 12-byte records like the maps themselves. */
-    internal fun sentBlocksFile(container: Container) = File(container.rootDir, ".gamenative/fex-codemap-sent.bin")
-
-    /** Keys of every block entry in a map (its records are skipped). */
-    internal fun blockKeysOf(map: File): Set<Long> {
-        val keys = HashSet<Long>()
-        forEachRecord(map.readBytes()) { fileId, blockOffset, _ ->
-            if (fileId != RESERVED_FILE_ID) keys.add(blockKey(fileId, blockOffset))
-        }
-        return keys
-    }
-
-    /** Keys of every indirect branch pair in a map. */
-    internal fun pairKeysOf(map: File): Set<Long> {
-        val keys = HashSet<Long>()
-        forEachRecord(map.readBytes()) { fileId, blockOffset, raw ->
-            if (fileId == RESERVED_FILE_ID && blockOffset == INDIRECT_BRANCH) keys.add(pairKey(raw))
-        }
-        return keys
-    }
-
-    private fun pairKey(record: ByteArray): Long {
-        val buf = ByteBuffer.wrap(record, ENTRY_BYTES, PAIR_BYTES).order(ByteOrder.LITTLE_ENDIAN)
-        return pairKey(buf.long, buf.int, buf.long, buf.int)
-    }
-
-    private fun pairKey(siteFileId: Long, siteOffset: Int, targetFileId: Long, targetOffset: Int): Long {
-        var key = siteFileId
-        key = key * 1_000_003 + siteOffset.toLong().and(0xffffffffL)
-        key = key * 1_000_003 + targetFileId
-        return key * 1_000_003 + targetOffset.toLong().and(0xffffffffL)
-    }
-
-    private const val SENT_EXTENSION_BYTES = 20
-
-    internal fun addSentExtensions(sent: MutableMap<Long, Int>, ledger: ByteArray) {
-        val buf = ByteBuffer.wrap(ledger).order(ByteOrder.LITTLE_ENDIAN)
-        while (buf.remaining() >= SENT_EXTENSION_BYTES) {
-            val fileId = buf.long
-            val offset = buf.int
-            val kind = buf.int
-            val bits = buf.int
-            val key = extensionKey(kind, fileId, offset)
-            sent[key] = mergeExtensionBits(kind, sent[key] ?: 0, bits)
-        }
-    }
-
-    /** The extension records of a map as ledger records: what a successful upload of it adds. */
-    internal fun sentExtensionRecordsOf(map: ByteArray): ByteArray {
-        val out = ByteArrayOutputStream()
-        forEachRecord(map) { fileId, blockOffset, raw ->
-            if (fileId != RESERVED_FILE_ID || blockOffset != EXTENSION) return@forEachRecord
-            val ext = parseExtension(raw)?.takeIf { it.known && it.kind != EXTENSION_EXECUTED_BLOCKS } ?: return@forEachRecord
-            out.write(
-                ByteBuffer.allocate(SENT_EXTENSION_BYTES).order(ByteOrder.LITTLE_ENDIAN)
-                    .putLong(ext.fileId).putInt(ext.offset).putInt(ext.kind).putInt(ext.bits).array(),
-            )
-        }
-        return out.toByteArray()
     }
 
     /** The blocks of every kind 1 record in [map], OR-ed. Records that do not decode are skipped. */
@@ -418,19 +247,6 @@ object FexCodeMaps {
         }
         return set
     }
-
-    /** Flags and reasons are OR-ed; kind 8 counts (unsigned) keep the largest. */
-    internal fun mergeExtensionBits(kind: Int, a: Int, b: Int): Int =
-        if (kind == EXTENSION_MANAGED_METHODS) maxOf(a.toUInt(), b.toUInt()).toInt() else a or b
-
-    /** Whether a merged record differs from what was sent: new bits, or a kind 8 count [MANAGED_COUNT_RESEND_FACTOR] times the sent one. */
-    internal fun extensionIsNew(kind: Int, bits: Int, sentBits: Int?): Boolean = when {
-        sentBits == null -> true
-        kind == EXTENSION_MANAGED_METHODS -> bits.toUInt().toLong() >= sentBits.toUInt().toLong() * MANAGED_COUNT_RESEND_FACTOR
-        else -> (bits and sentBits.inv()) != 0
-    }
-
-    private fun extensionKey(kind: Int, fileId: Long, offset: Int): Long = blockKey(fileId, offset) * 7 + kind
 
     /**
      * One extension record. [known] is set for a kind, version and length the app reads (kind 2 or 3
@@ -511,77 +327,6 @@ object FexCodeMaps {
 
     private class PendingExtension(val kind: Int, val fileId: Long, val offset: Int, var bits: Int)
 
-    /** Mixes a file id and block offset into one set key (file ids are hashes, so the low bits vary). */
-    private fun blockKey(fileId: Long, blockOffset: Int): Long = fileId * 31 + blockOffset.toLong().and(0xffffffffL)
-
-    /**
-     * Writes [source] to [target] keeping the main executable and library load records but only the
-     * blocks not in [sent], and the indirect branch pairs not in [sentPairs] when [keepPairs] is set.
-     * Returns the number of blocks written. Library records are kept because the compiler resolves
-     * file ids to paths through them.
-     *
-     * Extension records are kept only for the kinds in [keepExtensions] (bit kind - 1); the others are
-     * removed. Kept records of kinds 1-3 at the version the app reads are merged, one record per kind,
-     * file id and offset: kind 2 flags and kind 3 reasons are OR-ed. A merged record is written at the
-     * end when it is not in [sentExtensions] or has bits that were not sent; one of those kinds and
-     * versions that does not parse is removed. A kept record of any other kind or version is copied
-     * unchanged, in place, as opaque bytes.
-     *
-     * Kind 1 records (blocks that ran) are OR-ed per file and page; only blocks not in [sentExecuted]
-     * are written, encoded again at the end, while [sentExecuted] stays under [maxSentExecuted].
-     */
-    internal fun writeDelta(
-        source: File,
-        target: File,
-        sent: Set<Long>,
-        sentPairs: Set<Long> = emptySet(),
-        keepPairs: Boolean = false,
-        keepExtensions: Int = 0,
-        sentExtensions: Map<Long, Int> = emptyMap(),
-        sentExecuted: FexExecutedBlocks.BlockSet = FexExecutedBlocks.BlockSet(),
-        maxSentExecuted: Int = MAX_SENT_EXECUTED_BLOCKS,
-    ): Int {
-        val bytes = source.readBytes()
-        val out = ByteArrayOutputStream(bytes.size)
-        var blocks = 0
-        val extensions = LinkedHashMap<Long, PendingExtension>()
-        val executed = FexExecutedBlocks.BlockSet()
-        val keepKinds = keepExtensions
-        forEachRecord(bytes) { fileId, blockOffset, raw ->
-            if (fileId == RESERVED_FILE_ID && blockOffset == EXTENSION) {
-                val ext = parseExtension(raw) ?: return@forEachRecord
-                if ((extensionBit(ext.kind) and keepKinds) == 0) return@forEachRecord
-                if (ext.executed != null) {
-                    executed.add(ext.executed)
-                } else if (ext.known) {
-                    val pending = extensions.getOrPut(extensionKey(ext.kind, ext.fileId, ext.offset)) {
-                        PendingExtension(ext.kind, ext.fileId, ext.offset, 0)
-                    }
-                    pending.bits = mergeExtensionBits(ext.kind, pending.bits, ext.bits)
-                } else if (isOpaque(ext)) {
-                    out.write(raw)
-                }
-                return@forEachRecord
-            }
-            val keep = when {
-                fileId != RESERVED_FILE_ID -> blockKey(fileId, blockOffset) !in sent
-                blockOffset == INDIRECT_BRANCH -> keepPairs && pairKey(raw) !in sentPairs
-                else -> true
-            }
-            if (keep) {
-                out.write(raw)
-                if (fileId != RESERVED_FILE_ID) blocks++
-            }
-        }
-        for ((key, ext) in extensions) {
-            if (!extensionIsNew(ext.kind, ext.bits, sentExtensions[key])) continue
-            out.write(extensionRecord(ext.kind, ext.fileId, ext.offset, ext.bits))
-        }
-        if (executed.size > 0) out.write(sentExecuted.missingFrom(executed, maxSentExecuted - sentExecuted.size).encode())
-        target.writeBytes(out.toByteArray())
-        return blocks
-    }
-
     /** Walks a map and hands each entry or record to [visit] with its raw bytes. */
     internal fun forEachRecord(bytes: ByteArray, visit: (fileId: Long, blockOffset: Int, raw: ByteArray) -> Unit) {
         val buf = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
@@ -616,66 +361,4 @@ object FexCodeMaps {
             visit(fileId, blockOffset, bytes.copyOfRange(start, buf.position()))
         }
     }
-
-    /** Puts the session's FEX preset and options into upload metadata; null for each one not known. */
-    internal fun putSessionOptions(meta: JSONObject, fex: JSONObject?) {
-        meta.put("fexPreset", fex?.optString("preset")?.takeIf { it.isNotEmpty() } ?: JSONObject.NULL)
-        for ((key, option) in SESSION_OPTIONS) {
-            meta.put(key, fex?.optString(option)?.let { if (it == "1") true else if (it == "0") false else null } ?: JSONObject.NULL)
-        }
-    }
-
-    private fun sessionsDir(container: Container) = File(container.rootDir, SESSIONS_DIR)
-
-    /** Start of the process that wrote [map] in Unix milliseconds, from its name (CodeMap::GetBaseFilename + time). */
-    internal fun mapStartMs(map: File): Long? =
-        map.name.removeSuffix(".bin").substringAfterLast('.').toLongOrNull()
-            ?.let { (it - FILETIME_UNIX_EPOCH) / 10_000 }
-
-    /**
-     * The options of the launch that started last before [map]'s process, or null when none is
-     * stored (the launch predates this or its file was pruned): never another launch's options.
-     */
-    internal fun sessionOptionsFor(sessionsDir: File, map: File): JSONObject? {
-        val start = mapStartMs(map) ?: return null
-        val session = sessionsDir.listFiles { f -> f.isFile && f.name.endsWith(".json") }.orEmpty()
-            .mapNotNull { f -> f.name.removeSuffix(".json").toLongOrNull()?.let { it to f } }
-            .filter { it.first <= start }
-            .maxByOrNull { it.first }
-            ?.second ?: return null
-        return runCatching { JSONObject(session.readText()) }.getOrNull()
-    }
-
-    private val SESSION_OPTIONS = listOf(
-        "fexTsoEnabled" to "TSOEnabled",
-        "fexVectorTsoEnabled" to "VectorTSOEnabled",
-        "fexMemcpySetTsoEnabled" to "MemcpySetTSOEnabled",
-        "fexHalfBarrierTsoEnabled" to "HalfBarrierTSOEnabled",
-        "fexMultiblock" to "Multiblock",
-    )
-
-    /**
-     * Stores the FEX preset and memory-ordering options a game launch runs with, so the maps of that
-     * session are uploaded with them. [options] are keyed by FEX option name, as in Config.json.
-     */
-    fun writeSessionConfig(container: Container, preset: String?, options: Map<String, String>) {
-        runCatching { writeSessionOptions(sessionsDir(container), System.currentTimeMillis(), preset, options) }
-            .onFailure { Timber.tag(TAG).w(it, "Could not store the session's FEX options") }
-    }
-
-    /**
-     * Writes one launch's options as <startMs>.json. Only the newest few are kept: as many as the
-     * maps that can wait for upload, so an older map finds no file rather than a newer launch's.
-     */
-    internal fun writeSessionOptions(dir: File, startMs: Long, preset: String?, options: Map<String, String>) {
-        val json = JSONObject().put("preset", preset ?: "")
-        for ((_, option) in SESSION_OPTIONS) options[option]?.let { json.put(option, it) }
-        dir.mkdirs()
-        File(dir, "$startMs.json").writeText(json.toString())
-        dir.listFiles { f -> f.isFile && f.name.endsWith(".json") }.orEmpty()
-            .sortedByDescending { it.name.removeSuffix(".json").toLongOrNull() ?: 0L }
-            .drop(MAX_FILES_PER_SESSION)
-            .forEach { it.delete() }
-    }
-
 }

@@ -5589,7 +5589,6 @@ private fun exit(
             // Keeps this session's maps for the on-device compile before they are deleted; the compile runs on its own.
             runCatching { app.gamenative.utils.FexCodeCaches.afterSession(appContext, container, sessionLauncher) }
                 .onFailure { Timber.w(it, "Code cache compile could not start") }
-            app.gamenative.utils.RuntimeCapture.removePlaced(container)
             runCatching { FexCodeMaps.discardAfterSession(container) }
                 .onFailure { Timber.w(it, "Could not delete the code maps") }
         }
