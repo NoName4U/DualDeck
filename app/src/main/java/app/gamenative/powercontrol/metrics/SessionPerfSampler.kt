@@ -207,7 +207,7 @@ object SessionPerfSampler {
                 stutterFrames = stutter,
                 refreshMultipleFrames = refreshMultiple,
                 gpuBusy = gpuBusy,
-                gpuMhz = PowerTelemetry.latestGpuClkMhz ?: runCatching { PerfGpuClock.readMhz(gpuCurPath) }.getOrNull(),
+                gpuMhz = runCatching { PerfGpuClock.readMhz(gpuCurPath) }.getOrNull(),
                 gpuMaxMhz = runCatching { PerfGpuClock.readMhz(gpuMaxPath) }.getOrNull(),
                 cpuTotal = realCpu?.percent,
                 coreMax = realCpu?.coreMaxPercent,

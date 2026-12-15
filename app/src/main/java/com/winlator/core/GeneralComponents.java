@@ -124,7 +124,7 @@ public abstract class GeneralComponents {
         String[] items = new String[0];
         switch (type) {
             case BOX64:
-                items = new String[]{"0.3.4", "0.3.6"};
+                items = new String[]{"0.3.6"};
                 break;
             case TURNIP:
                 items = new String[]{"25.1.0"};
