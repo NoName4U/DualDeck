@@ -2656,7 +2656,7 @@
     <string name="dualdeck_update_installing">Installing…</string>
     <string name="dualdeck_update_installing_detail">Confirm Android\'s prompt to finish. DualDeck restarts on the new build.</string>
     <string name="dualdeck_update_permission_title">One more step</string>
-    <string name="dualdeck_update_permission_detail">Allow DualDeck to install apps in Android\'s settings, then come back and tap Try again.</string>
+    <string name="dualdeck_update_permission_detail">Android asks once: tap Open settings, turn on Allow from this source, then come back. The update carries on by itself.</string>
     <string name="dualdeck_update_failed_title">The update didn\'t install</string>
     <string name="dualdeck_update_hide">Hide</string>
     <string name="dualdeck_update_close">Close</string>

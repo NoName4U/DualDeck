@@ -109,6 +109,13 @@ object UpdateInstaller {
         }
     }
 
+    /** Waiting for the install permission, and it has just been given: install now. */
+    fun retryIfAllowed(context: Context) {
+        if (state.value != State.NeedsPermission) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !context.packageManager.canRequestPackageInstalls()) return
+        retryInstall(context)
+    }
+
     /** Closes the screen; a download keeps going. A finished or failed update is cleared. */
     fun close() {
         shown.value = false

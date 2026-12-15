@@ -97,7 +97,7 @@ internal fun DualDownloadScene(
         }
 
         // Wire, hooks and gems. Falling gems pass behind the tile, so they look like they drop in.
-        Canvas(Modifier.fillMaxSize()) { drawWire(layout, t, palette) }
+        Canvas(Modifier.fillMaxSize()) { drawWire(layout, t, palette, running) }
 
         Column(
             Modifier.fillMaxWidth().offset(y = layout.tileTop),
@@ -277,7 +277,7 @@ internal data class SceneLanding(val time: Float)
 /** A gem at ([x], [y]) (its center), turned by [angle] degrees. [x0] is its hook's place on the wire. */
 internal data class SceneGem(val x: Float, val y: Float, val color: Color, val angle: Float, val hanging: Boolean, val x0: Float)
 
-private fun DrawScope.drawWire(layout: SceneLayout, t: Float, palette: DualPalette) {
+private fun DrawScope.drawWire(layout: SceneLayout, t: Float, palette: DualPalette, running: Boolean) {
     val wireY = layout.wireY.toPx()
     val metal = if (palette.isDark) Color(0xFF8D93A0) else Color(0xFFB9B4A4)
     // The wire, with a soft shine along it.
@@ -291,7 +291,9 @@ private fun DrawScope.drawWire(layout: SceneLayout, t: Float, palette: DualPalet
         for (k in 1..2) drawCircle(metal, bead * 0.38f, Offset(px, wireY + bead * (1.2f + k * 0.9f)))
     }
     val g = layout.gem.toPx()
+    // Stopped (paused, finished or waiting): no gem hangs frozen in mid-fall.
     for (gem in layout.gems(t)) {
+        if (!running && !gem.hanging) continue
         val center = Offset(gem.x.dp.toPx(), gem.y.dp.toPx())
         rotate(gem.angle, pivot = if (gem.hanging) Offset(center.x, wireY) else center) {
             drawGem(center, g, gem.color)

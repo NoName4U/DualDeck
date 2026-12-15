@@ -68,6 +68,16 @@ private fun UpdateScreen(state: State, version: String) {
     val palette = LocalDualPalette.current
     BackHandler { UpdateInstaller.close() }
 
+    // Back from Android's settings with installs now allowed: carry on without a tap.
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    androidx.compose.runtime.DisposableEffect(lifecycle) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) UpdateInstaller.retryIfAllowed(context)
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
+
     val (progress, title, detail) = updateTexts(state, version)
 
     Column(
