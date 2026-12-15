@@ -26,4 +26,17 @@ class DualPlinkTest {
         assertTrue(landings.size >= 5)
         assertEquals(landings.sorted(), landings)
     }
+
+    @Test
+    fun gemsLandInBurstsOnTheBeat() {
+        val layout = SceneLayout(400.dp, 420.dp)
+        val landings = (0..3000).mapNotNull { layout.latestLanding(it * 0.01f)?.time }.distinct()
+        assertTrue(landings.size >= 30)
+        val gaps = landings.zipWithNext { a, b -> (b - a) / BEAT_SECONDS }
+        // Every gap is a whole number of beats: inside a burst one, between bursts more.
+        gaps.forEach { assertEquals(Math.round(it).toFloat(), it, 0.01f) }
+        assertTrue(gaps.any { Math.round(it) == 1 })
+        // The pauses vary, so it doesn't feel like a metronome.
+        assertTrue(gaps.filter { Math.round(it) > 1 }.map { Math.round(it) }.distinct().size >= 3)
+    }
 }

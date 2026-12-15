@@ -3,6 +3,7 @@ package app.gamenative.dualscreen
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -14,10 +15,16 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.VolumeOff
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
@@ -36,6 +43,8 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -43,6 +52,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
+import app.gamenative.R
 import kotlin.math.PI
 import kotlin.math.exp
 import kotlin.math.floor
@@ -81,9 +91,9 @@ internal fun DualDownloadScene(
         val t = time.floatValue
         val landing = layout.latestLanding(t)
         val pulse = landing?.let { exp(-(t - it.time) * 9f) } ?: 0f
-        // Each gem plinks as it lands, its note set by its color.
+        // Each gem bloops softly as it lands.
         LaunchedEffect(landing?.time) {
-            if (landing != null && running && t - landing.time < 0.2f) DualSounds.plink(landing.note)
+            if (landing != null && running && t - landing.time < 0.2f) DualSounds.drop()
         }
 
         // Wire, hooks and gems. Falling gems pass behind the tile, so they look like they drop in.
@@ -121,6 +131,33 @@ internal fun DualDownloadScene(
         if (footer != null) {
             Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = 10.dp)) { footer() }
         }
+        DropSoundButton(Modifier.align(Alignment.BottomEnd).padding(10.dp))
+    }
+}
+
+/** Mutes or unmutes just the gems' bloops. Hidden while all of DualDeck's sounds are off. */
+@Composable
+private fun DropSoundButton(modifier: Modifier) {
+    val palette = LocalDualPalette.current
+    val context = LocalContext.current
+    val soundsOn by DualSounds.enabled.collectAsState()
+    val dropsOn by DualSounds.dropsEnabled.collectAsState()
+    if (!soundsOn) return
+    Box(
+        modifier
+            .size(36.dp)
+            .chiclet(palette, CircleShape)
+            .clickable { DualSounds.setDropsEnabled(context, !dropsOn) },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            if (dropsOn) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff,
+            contentDescription = stringResource(
+                if (dropsOn) R.string.dualdeck_drop_sounds_mute else R.string.dualdeck_drop_sounds_unmute,
+            ),
+            tint = if (dropsOn) palette.text else palette.muted,
+            modifier = Modifier.size(20.dp),
+        )
     }
 }
 
@@ -151,10 +188,10 @@ internal class SceneLayout(val width: Dp, val height: Dp) {
     val tileTop: Dp = height * 0.25f
     val wireY: Dp = height * 0.1f
     val gem: Dp = tile * 0.2f
-    private val spacing = tile * 0.42f
+    private val spacing = tile * 0.3f
     private val hooks = maxOf(4, ((width + spacing * 2) / spacing).toInt() + 1)
     private val loop = spacing * hooks
-    private val speed = tile * 0.55f // per second
+    private val speed = spacing / BEAT_SECONDS // one hook over the middle per beat
     private val gravity = tile * 9f // per second²
 
     /** How long a gem falls from its hook to inside the tile. */
@@ -201,32 +238,41 @@ internal class SceneLayout(val width: Dp, val height: Dp) {
                 val crossed = ((cycle * loop.value + center.value + spacing.value) - i * spacing.value) / speed.value
                 val landed = crossed + fallSeconds
                 if (landed <= t && (latest == null || landed > latest.time) && hasGem(i, cycle)) {
-                    latest = SceneLanding(landed, colorIndex(i, cycle))
+                    latest = SceneLanding(landed)
                 }
             }
         }
         return latest
     }
 
-    private fun hash(i: Int, cycle: Int): Int {
-        var h = i * -0x61c88647 + cycle * -0x7a143595
-        h = h xor (h ushr 16)
-        h *= 0x7feb352d
-        h = h xor (h ushr 15)
-        h *= -0x7b935975
-        return h xor (h ushr 16)
-    }
+    /**
+     * Which beat hook [i] crosses the middle on, on [cycle]. Hooks cross one per beat, in order of
+     * cycle·hooks − i, so this counts beats.
+     */
+    private fun beat(i: Int, cycle: Int): Int = cycle * hooks - i
 
-    /** Most hooks carry a gem; now and then one comes by empty. */
-    fun hasGem(i: Int, cycle: Int): Boolean = Math.floorMod(hash(i, cycle), 6) != 0
+    /** Hooks on the pattern's gaps come by empty. */
+    fun hasGem(i: Int, cycle: Int): Boolean = DropPattern[Math.floorMod(beat(i, cycle), DropPattern.size)]
 
-    private fun colorIndex(i: Int, cycle: Int): Int = Math.floorMod(hash(i, cycle) ushr 8, GemColors.size)
+    /** Gems take the colors in turn. */
+    private fun colorIndex(i: Int, cycle: Int): Int = Math.floorMod(beat(i, cycle), GemColors.size)
 
     fun colorOf(i: Int, cycle: Int): Color = GemColors[colorIndex(i, cycle)]
 }
 
-/** A gem landing: [time] in scene seconds, and [note], which plink it makes. */
-internal data class SceneLanding(val time: Float, val note: Int)
+/** Seconds between gems landing within a burst. */
+internal const val BEAT_SECONDS = 0.3f
+
+/**
+ * Which beats drop a gem: short bursts with pauses between them, the bursts and pauses of
+ * different lengths so the rhythm doesn't feel like a metronome. About 14 seconds before it repeats.
+ */
+internal val DropPattern: BooleanArray = listOf(
+    3 to 3, 2 to 5, 4 to 4, 1 to 3, 3 to 6, 2 to 3, 3 to 4,
+).flatMap { (on, off) -> List(on) { true } + List(off) { false } }.toBooleanArray()
+
+/** A gem landing, at [time] in scene seconds. */
+internal data class SceneLanding(val time: Float)
 
 /** A gem at ([x], [y]) (its center), turned by [angle] degrees. [x0] is its hook's place on the wire. */
 internal data class SceneGem(val x: Float, val y: Float, val color: Color, val angle: Float, val hanging: Boolean, val x0: Float)

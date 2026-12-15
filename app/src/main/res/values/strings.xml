@@ -2668,6 +2668,8 @@
     <string name="dualdeck_download_of">%1$s of %2$s</string>
     <string name="dualdeck_download_eta">%1$d min left</string>
     <string name="dualdeck_download_eta_soon">Almost done</string>
+    <string name="dualdeck_drop_sounds_mute">Mute the drop sounds</string>
+    <string name="dualdeck_drop_sounds_unmute">Turn the drop sounds back on</string>
     <string name="dualdeck_download_up_next">UP NEXT  ·  TAP ONE TO START IT FIRST</string>
     <string name="dualdeck_keyboard_hint">Typing on the top screen</string>
     <string name="dualdeck_keyboard_password">PASSWORD</string>
