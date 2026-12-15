@@ -689,10 +689,6 @@ private fun ScreenEffectAdjustmentRow(
     val shape = PluviaTheme.shape(14.dp)
     val rowFocus = themedRowFocus()
     var isAdjustmentLocked by remember { mutableStateOf(false) }
-    val inputBypass = LocalImmersiveInputBypass.current
-    LaunchedEffect(isFocused, isAdjustmentLocked) {
-        inputBypass.reportAdjustment(interactionSource, if (isFocused && isAdjustmentLocked) (onDecrease to onIncrease) else null)
-    }
 
     Column(
         modifier = Modifier
@@ -746,15 +742,13 @@ private fun ScreenEffectAdjustmentRow(
                         // Immersive only: A only LOCKS, never toggles off — see
                         // QuickMenuAdjustmentRow's identical handler for why. Flat mode keeps
                         // the original A-toggles behavior.
-                        keyEvent.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_BUTTON_A &&
-                            (!inputBypass.active || !isAdjustmentLocked) -> {
-                            isAdjustmentLocked = if (inputBypass.active) true else !isAdjustmentLocked
+                        keyEvent.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_BUTTON_A -> {
+                            isAdjustmentLocked = !isAdjustmentLocked
                             true
                         }
 
                         isAdjustmentLocked &&
-                            (keyEvent.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_BUTTON_B ||
-                                (inputBypass.active && keyEvent.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_BACK)) -> {
+                            keyEvent.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_BUTTON_B -> {
                             isAdjustmentLocked = false
                             true
                         }
@@ -940,10 +934,6 @@ internal fun ScreenEffectToggleRow(
     val isFocused by interactionSource.collectIsFocusedAsState()
     val accentColor = PluviaTheme.colors.accentPurple
     val rowFocus = themedRowFocus()
-    val inputBypass = LocalImmersiveInputBypass.current
-    LaunchedEffect(isFocused) {
-        inputBypass.reportActivate(interactionSource, if (isFocused) onToggle else null)
-    }
 
     Row(
         modifier = Modifier
@@ -1021,10 +1011,6 @@ private fun ScreenEffectRadioRow(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
-    val inputBypass = LocalImmersiveInputBypass.current
-    LaunchedEffect(isFocused) {
-        inputBypass.reportActivate(interactionSource, if (isFocused) onSelect else null)
-    }
     val accentColor = PluviaTheme.colors.accentPurple
     val shape = PluviaTheme.shape(14.dp)
     val rowFocus = themedRowFocus()

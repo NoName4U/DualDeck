@@ -63,7 +63,6 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.BatteryChargingFull
-import androidx.compose.material.icons.filled.ViewInAr
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -71,9 +70,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -90,8 +87,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -162,7 +157,6 @@ private object QuickMenuTab {
     const val EFFECTS = 2
     const val CONTROLLER = 3
     const val TOOLS = 4
-    const val IMMERSIVE = 5
     const val INVITE = 6
     const val POWER = 7
     const val GAMESCOPE = 8
@@ -324,58 +318,6 @@ private fun matchesPerformanceHudPreset(
 // fpsLimiterSteps / fpsLimiterCurrentIndex / fpsLimiterProgress /
 // nextFpsLimiterValue / previousFpsLimiterValue live in FpsLimiterUtils.kt
 
-/**
- * Lets ANY quick-menu row — no matter how deeply nested, in this file or any other — report its
- * own gamepad interaction to the Meta Quest immersive activity, without threading a dedicated
- * parameter through every intermediate composable in between (the previous approach: adding a
- * new callback param to QuickMenuAdjustmentRow, then to its tab wrapper, then to QuickMenu itself,
- * then to every call site — for every single row that needed it. A new row buried in some future
- * tab would need the SAME threading redone by hand, easy to forget).
- *
- * Exists because normal Android/Compose gamepad input (real hardware, real KeyEvents) already
- * works correctly for every existing row with zero extra code — this is ONLY needed because the
- * immersive activity's Quest-Touch-controller input is synthetic and confirmed, repeatedly this
- * session, to never reach Compose's own key dispatch or default click-on-focused-view behavior in
- * that Activity. [QuickMenu] provides the real implementation (backed by state it forwards to
- * ImmersiveXrActivity via registerAdjustmentControl/registerFocusedActivate); everywhere else —
- * i.e. normal 2D panel mode — gets the no-op default below, so a row that reports itself here
- * costs nothing and needs no `if (immersive)` branching of its own.
- */
-class ImmersiveInputBypass(
-    val active: Boolean = false,
-    private val applyAdjustment: (Pair<() -> Unit, () -> Unit>?) -> Unit = {},
-    private val applyActivate: ((() -> Unit)?) -> Unit = {},
-) {
-    private var adjustmentOwner: Any? = null
-    private var activateOwner: Any? = null
-
-    // `owner` must be stable per row, and only the current owner may clear a slot — focus-change
-    // effects from two rows can run in either order.
-    // Reports (onDecrease, onIncrease) while a row is both focused and lock-toggled (A to lock,
-    // DPAD_LEFT/RIGHT to adjust, B or losing focus to unlock) — for slider-style rows.
-    fun reportAdjustment(owner: Any, actions: Pair<() -> Unit, () -> Unit>?) {
-        if (actions != null) {
-            adjustmentOwner = owner
-            applyAdjustment(actions)
-        } else if (adjustmentOwner === owner) {
-            adjustmentOwner = null
-            applyAdjustment(null)
-        }
-    }
-
-    // Reports a row's own click/select action while it's focused — for plain radio/toggle rows
-    // that only need a single BUTTON_A/DPAD_CENTER press to activate.
-    fun reportActivate(owner: Any, action: (() -> Unit)?) {
-        if (action != null) {
-            activateOwner = owner
-            applyActivate(action)
-        } else if (activateOwner === owner) {
-            activateOwner = null
-            applyActivate(null)
-        }
-    }
-}
-val LocalImmersiveInputBypass = staticCompositionLocalOf { ImmersiveInputBypass() }
 
 /** Performance HUD + FPS limiter state/callbacks as one QuickMenu parameter instead of eight —
  * XServerScreen's call site sits at the dex verifier's 255-register limit, and every argument
@@ -434,10 +376,8 @@ fun QuickMenu(
     onAnimationComplete: (Boolean) -> Unit = {},
     /** Lets the menu open itself when the running game asks for its Steam invite dialog. */
     onRequestOpen: () -> Unit = {},
-    immersiveHooks: app.gamenative.ui.screen.xr.ImmersiveSessionHooks? = null,
     modifier: Modifier = Modifier,
 ) {
-    val immersiveControls = immersiveHooks?.controls
     val isPerformanceHudEnabled = performance.hudEnabled
     val performanceHudConfig = performance.hudConfig
     val fpsLimiterEnabled = performance.fpsLimiterEnabled
@@ -454,22 +394,6 @@ fun QuickMenu(
     val onLsfgFlowScaleChanged = lsfg.onFlowScaleChanged
     val onLsfgPerformanceModeChanged = lsfg.onPerformanceModeChanged
     val focusManager = LocalFocusManager.current
-    LaunchedEffect(immersiveHooks) {
-        immersiveHooks?.registerFocusManager?.invoke(focusManager)
-    }
-    val focusTabRailScope = rememberCoroutineScope()
-    var activeAdjustment by remember { mutableStateOf<Pair<() -> Unit, () -> Unit>?>(null) }
-    var activeRadioActivate by remember { mutableStateOf<(() -> Unit)?>(null) }
-    LaunchedEffect(Unit) {
-        immersiveHooks?.registerFocusedActivate?.invoke { activeRadioActivate }
-    }
-    var startHeld by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        immersiveHooks?.registerStartHeld?.invoke { startHeld = it }
-    }
-    LaunchedEffect(Unit) {
-        immersiveHooks?.registerAdjustmentControl?.invoke { activeAdjustment }
-    }
     val exitGameItem = QuickMenuItem(
         id = QuickMenuAction.EXIT_GAME,
         icon = Icons.AutoMirrored.Filled.ExitToApp,
@@ -625,7 +549,6 @@ fun QuickMenu(
                 PrefManager.quickMenuLastTab == QuickMenuTab.LSFG && !isLsfgAvailable -> QuickMenuTab.HUD
                 PrefManager.quickMenuLastTab == QuickMenuTab.INVITE && inviteMenu == null -> QuickMenuTab.HUD
                 PrefManager.quickMenuLastTab == QuickMenuTab.POWER -> QuickMenuTab.HUD
-                PrefManager.quickMenuLastTab == QuickMenuTab.IMMERSIVE && immersiveControls == null -> QuickMenuTab.HUD
                 PrefManager.quickMenuLastTab == QuickMenuTab.GAMESCOPE && !isGamescopeSession -> QuickMenuTab.HUD
                 PrefManager.quickMenuLastTab == QuickMenuTab.NEURALSCALE && !hasNeuralscaleTab -> QuickMenuTab.HUD
                 PrefManager.quickMenuLastTab == QuickMenuTab.EFFECTS && !hasEffectsTab -> QuickMenuTab.HUD
@@ -642,7 +565,6 @@ fun QuickMenu(
         QuickMenuTab.POWER -> R.string.power_control
         QuickMenuTab.GAMESCOPE -> R.string.gamescope_tab_title
         QuickMenuTab.NEURALSCALE -> R.string.neuralscale_tab_title
-        QuickMenuTab.IMMERSIVE -> R.string.quick_menu_tab_immersive
         else -> R.string.quick_menu_tab_controller
     }
 
@@ -687,10 +609,7 @@ fun QuickMenu(
     val neuralscaleScrollState = rememberScrollState()
     val neuralscaleTabFocusRequester = remember { FocusRequester() }
     val neuralscaleItemFocusRequester = remember { FocusRequester() }
-    val immersiveScrollState = rememberScrollState()
-    val immersiveTabFocusRequester = remember { FocusRequester() }
     val exitFocusRequester = remember { FocusRequester() }
-    val immersiveItemFocusRequester = remember { FocusRequester() }
 
     val visibleState = remember { MutableTransitionState(false) }
     visibleState.targetState = isVisible
@@ -722,7 +641,7 @@ fun QuickMenu(
 
     // Only the tabs actually shown in the rail, in on-screen order — mirrors the conditions each
     // QuickMenuTabButton below is gated on (isLsfgAvailable, a renderer being available, etc).
-    val availableTabs = remember(isLsfgAvailable, hasEffectsTab, hasNeuralscaleTab, immersiveControls, inviteMenu, isGamescopeSession, isHtml5) {
+    val availableTabs = remember(isLsfgAvailable, hasEffectsTab, hasNeuralscaleTab, inviteMenu, isGamescopeSession, isHtml5) {
         buildList {
             add(QuickMenuTab.HUD)
             if (!isHtml5) add(QuickMenuTab.POWER)
@@ -733,87 +652,11 @@ fun QuickMenu(
             if (!isHtml5 && hasEffectsTab) add(QuickMenuTab.EFFECTS)
             add(QuickMenuTab.CONTROLLER)
             if (!isHtml5) add(QuickMenuTab.TOOLS)
-            if (immersiveControls != null) add(QuickMenuTab.IMMERSIVE)
         }
     }
 
-    LaunchedEffect(Unit) {
-        immersiveHooks?.registerFocusExit?.invoke {
-            runCatching { exitFocusRequester.requestFocus() }
-        }
-        immersiveHooks?.registerFocusTabRail?.invoke {
-            val requester = when (selectedTab) {
-                QuickMenuTab.HUD -> hudTabFocusRequester
-                QuickMenuTab.GAMESCOPE -> gamescopeTabFocusRequester
-                QuickMenuTab.NEURALSCALE -> neuralscaleTabFocusRequester
-                QuickMenuTab.LSFG -> lsfgTabFocusRequester
-                QuickMenuTab.EFFECTS -> effectsTabFocusRequester
-                QuickMenuTab.CONTROLLER -> controllerTabFocusRequester
-                QuickMenuTab.TOOLS -> toolsTabFocusRequester
-                QuickMenuTab.IMMERSIVE -> immersiveTabFocusRequester
-                else -> null
-            }
-            if (requester == null) return@invoke
-            focusTabRailScope.launch {
-                repeat(3) { attempt ->
-                    try {
-                        requester.requestFocus()
-                        Timber.i("QuickMenu: requestFocusTabRail succeeded for tab=%s on attempt=%d", selectedTab, attempt)
-                        return@launch
-                    } catch (e: IllegalStateException) {
-                        Timber.w(e, "QuickMenu: requestFocusTabRail failed for tab=%s on attempt=%d", selectedTab, attempt)
-                        delay(80)
-                    }
-                }
-                Timber.w("QuickMenu: requestFocusTabRail never succeeded for tab=%s after 3 attempts", selectedTab)
-            }
-        }
-    }
-
-    LaunchedEffect(availableTabs) {
-        immersiveHooks?.registerCycleTab?.invoke { forward ->
-            val currentIndex = availableTabs.indexOf(selectedTab).takeIf { it >= 0 } ?: 0
-            val nextTab = if (forward) {
-                availableTabs[(currentIndex + 1) % availableTabs.size]
-            } else {
-                availableTabs[(currentIndex - 1 + availableTabs.size) % availableTabs.size]
-            }
-            selectedTab = nextTab
-            PrefManager.quickMenuLastTab = nextTab
-        }
-    }
-
-    CompositionLocalProvider(
-        LocalImmersiveInputBypass provides remember(immersiveControls != null) {
-            ImmersiveInputBypass(
-                active = immersiveControls != null,
-                applyAdjustment = { activeAdjustment = it },
-                applyActivate = { activeRadioActivate = it },
-            )
-        },
-    ) {
     Box(
-        modifier = modifier.fillMaxSize()
-            .onPreviewKeyEvent { keyEvent ->
-                if (isVisible && startHeld) {
-                    return@onPreviewKeyEvent true
-                }
-                if (keyEvent.nativeKeyEvent.action != KeyEvent.ACTION_DOWN) return@onPreviewKeyEvent false
-                Timber.i("QuickMenu: onPreviewKeyEvent keyCode=%d selectedTab=%d", keyEvent.nativeKeyEvent.keyCode, selectedTab)
-                val currentIndex = availableTabs.indexOf(selectedTab).takeIf { it >= 0 } ?: 0
-                val nextTab = if (immersiveHooks == null) null else when (keyEvent.nativeKeyEvent.keyCode) {
-                    KeyEvent.KEYCODE_BUTTON_L1 -> availableTabs[(currentIndex - 1 + availableTabs.size) % availableTabs.size]
-                    KeyEvent.KEYCODE_BUTTON_R1 -> availableTabs[(currentIndex + 1) % availableTabs.size]
-                    else -> null
-                }
-                if (nextTab != null) {
-                    selectedTab = nextTab
-                    PrefManager.quickMenuLastTab = nextTab
-                    true
-                } else {
-                    false
-                }
-            },
+        modifier = modifier.fillMaxSize(),
     ) {
         AnimatedVisibility(
             visible = isVisible,
@@ -824,19 +667,10 @@ fun QuickMenu(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0f))
-                    .then(
-                        // Immersive only: .clickable() adds a screen-sized focus target that
-                        // Compose's directional focus search can land on, silently closing the
-                        // menu on the next DPAD_CENTER. Flat mode keeps master's clickable.
-                        if (immersiveHooks != null) {
-                            Modifier.pointerInput(Unit) { detectTapGestures { onDismiss() } }
-                        } else {
-                            Modifier.clickable(
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = null,
-                                onClick = onDismiss,
-                            )
-                        },
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = onDismiss,
                     ),
             )
         }
@@ -1039,20 +873,6 @@ fun QuickMenu(
                                     focusRequester = toolsTabFocusRequester,
                                 )
                                 }
-                                if (immersiveControls != null) {
-                                    QuickMenuTabButton(
-                                        icon = Icons.Default.ViewInAr,
-                                        contentDescriptionResId = R.string.quick_menu_tab_immersive,
-                                        selected = selectedTab == QuickMenuTab.IMMERSIVE,
-                                        accentColor = PluviaTheme.colors.accentPurple,
-                                        onSelected = {
-                                            selectedTab = QuickMenuTab.IMMERSIVE
-                                            PrefManager.quickMenuLastTab = selectedTab
-                                        },
-                                        modifier = Modifier.width(56.dp),
-                                        focusRequester = immersiveTabFocusRequester,
-                                    )
-                                }
                             }
 
                             Box(
@@ -1231,17 +1051,6 @@ fun QuickMenu(
                                         )
                                     }
 
-                                    QuickMenuTab.IMMERSIVE -> {
-                                        if (immersiveControls != null) {
-                                            ImmersiveQuickMenuTab(
-                                                controls = immersiveControls,
-                                                scrollState = immersiveScrollState,
-                                                focusRequester = immersiveItemFocusRequester,
-                                                modifier = Modifier.fillMaxSize(),
-                                            )
-                                        }
-                                    }
-
                                     QuickMenuTab.CONTROLLER -> {
                                         Column(
                                             modifier = Modifier
@@ -1328,7 +1137,6 @@ fun QuickMenu(
             }
         }
     }
-    }
 
     if (showGyroSettingsDialog && gyroMenu != null) {
         GyroSettingsDialog(
@@ -1407,9 +1215,7 @@ fun QuickMenu(
         if (isVisible) gyroMenu?.reloadFromContainer()
     }
 
-    // Immersive also re-requests content focus on every tab switch (its LB/RB cycling moves
-    // tabs without ever moving focus); flat mode keeps the original open-only behavior.
-    LaunchedEffect(isVisible, if (immersiveControls != null) selectedTab else Unit) {
+    LaunchedEffect(isVisible) {
         if (isVisible) {
             repeat(3) { attempt ->
                 try {
@@ -1422,7 +1228,6 @@ fun QuickMenu(
                         QuickMenuTab.GAMESCOPE -> gamescopeItemFocusRequester.requestFocus()
                         QuickMenuTab.NEURALSCALE -> neuralscaleItemFocusRequester.requestFocus()
                         QuickMenuTab.TOOLS -> toolsItemFocusRequester.requestFocus()
-                        QuickMenuTab.IMMERSIVE -> immersiveItemFocusRequester.requestFocus()
                         else -> controllerItemFocusRequester.requestFocus()
                     }
                     Timber.i("QuickMenu: requestFocus succeeded for tab=%d on attempt=%d", selectedTab, attempt)
@@ -1631,10 +1436,7 @@ private fun PerformanceHudQuickMenuTab(
 
         Row(
             modifier = Modifier
-                .padding(horizontal = 8.dp)
-                // Immersive only: groups the chips so directional focus enters the row as a
-                // unit. Flat mode keeps master's traversal.
-                .then(if (LocalImmersiveInputBypass.current.active) Modifier.focusGroup() else Modifier),
+                .padding(horizontal = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             PerformanceHudPreset.values().forEach { preset ->
@@ -1669,10 +1471,7 @@ private fun PerformanceHudQuickMenuTab(
 
         Row(
             modifier = Modifier
-                .padding(horizontal = 8.dp)
-                // Immersive only: groups the chips so directional focus enters the row as a
-                // unit. Flat mode keeps master's traversal.
-                .then(if (LocalImmersiveInputBypass.current.active) Modifier.focusGroup() else Modifier),
+                .padding(horizontal = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             listOf(
@@ -1972,10 +1771,7 @@ private fun LsfgQuickMenuTab(
         )
         Row(
             modifier = Modifier
-                .padding(horizontal = 8.dp)
-                // Immersive only: groups the chips so directional focus enters the row as a
-                // unit. Flat mode keeps master's traversal.
-                .then(if (LocalImmersiveInputBypass.current.active) Modifier.focusGroup() else Modifier),
+                .padding(horizontal = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             listOf(0, 2, 3, 4).forEach { value ->
@@ -2082,134 +1878,6 @@ private fun LsfgQuickMenuTab(
 }
 
 @Composable
-private fun ImmersiveQuickMenuTab(
-    controls: app.gamenative.ui.screen.xr.ImmersiveControls,
-    scrollState: ScrollState,
-    focusRequester: FocusRequester? = null,
-    modifier: Modifier = Modifier,
-) {
-    val accentColor = PluviaTheme.colors.accentPurple
-
-    Column(
-        modifier = modifier
-            .verticalScroll(scrollState)
-            .focusGroup(),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        // ── Passthrough ────────────────────────────────────────────────
-        QuickMenuSectionHeader(
-            title = stringResource(R.string.immersive_windows_vr_title),
-            subtitle = "${controls.windowsVrStatus} · ${controls.windowsVrRuntimePath}",
-        )
-        QuickMenuToggleRow(
-            title = stringResource(R.string.immersive_windows_vr_toggle),
-            enabled = controls.windowsVrEnabled,
-            onToggle = { controls.onWindowsVrToggle(!controls.windowsVrEnabled) },
-            accentColor = accentColor,
-            focusRequester = focusRequester,
-        )
-        QuickMenuToggleRow(
-            title = stringResource(R.string.immersive_openvr_compatibility_toggle),
-            enabled = controls.openCompositeEnabled,
-            onToggle = { controls.onOpenCompositeToggle(!controls.openCompositeEnabled) },
-            accentColor = accentColor,
-        )
-        Text(
-            text = stringResource(R.string.immersive_windows_vr_restart_required),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-        )
-        QuickMenuDetailRow(
-            title = stringResource(R.string.immersive_windows_vr_export),
-            subtitle = stringResource(R.string.immersive_windows_vr_export_desc),
-            accentColor = accentColor,
-            onActivate = controls.onExportWindowsVrDiagnostics,
-        )
-
-        Spacer(modifier = Modifier.height(4.dp))
-
-        QuickMenuSectionHeader(
-            title = stringResource(R.string.immersive_passthrough),
-            subtitle = stringResource(R.string.immersive_passthrough_desc),
-        )
-        QuickMenuToggleRow(
-            title = stringResource(R.string.immersive_passthrough_toggle),
-            enabled = controls.passthroughEnabled,
-            onToggle = { controls.onPassthroughToggle(!controls.passthroughEnabled) },
-            accentColor = accentColor,
-        )
-
-        Spacer(modifier = Modifier.height(4.dp))
-
-        QuickMenuSectionHeader(
-            title = stringResource(R.string.immersive_resize_mode_title),
-            subtitle = stringResource(R.string.immersive_resize_mode_desc),
-        )
-        QuickMenuToggleRow(
-            title = stringResource(R.string.immersive_resize_mode_toggle),
-            enabled = controls.resizeModeEnabled,
-            onToggle = { controls.onResizeModeToggle(!controls.resizeModeEnabled) },
-            accentColor = accentColor,
-        )
-
-        if (controls.directRenderBlockedByEffects != null) {
-            Spacer(modifier = Modifier.height(4.dp))
-            QuickMenuSectionHeader(
-                title = stringResource(R.string.immersive_direct_render_title),
-                subtitle = stringResource(
-                    if (controls.directRenderBlockedByEffects) {
-                        R.string.immersive_reset_effects_status_blocked
-                    } else {
-                        R.string.immersive_reset_effects_status_ok
-                    },
-                ),
-            )
-            val resetInteractionSource = remember { MutableInteractionSource() }
-            val resetIsFocused by resetInteractionSource.collectIsFocusedAsState()
-            val resetFocus = themedRowFocus()?.copy(ring = null)
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 2.dp)
-                    .clip(PluviaTheme.shape(14.dp))
-                    .background(
-                        if (resetIsFocused && resetFocus == null) {
-                            accentColor.copy(alpha = 0.16f)
-                        } else {
-                            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.18f)
-                        },
-                    )
-                    .then(if (resetFocus != null) Modifier.themedFocusRow(resetFocus, resetIsFocused, PluviaTheme.shape(14.dp)) else Modifier)
-                    .focusRing(resetInteractionSource, PluviaTheme.shape(14.dp), width = 2.dp)
-                    .selectable(
-                        selected = false,
-                        interactionSource = resetInteractionSource,
-                        indication = null,
-                        onClick = controls.onResetScreenEffects,
-                    )
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.immersive_reset_effects_button),
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = resetFocus.contentColor(resetIsFocused, MaterialTheme.colorScheme.onSurface),
-                )
-                Text(
-                    text = stringResource(R.string.immersive_reset_effects_desc),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = resetFocus.contentColor(resetIsFocused, MaterialTheme.colorScheme.onSurfaceVariant),
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-    }
-}
-
-@Composable
 internal fun QuickMenuSectionHeader(
     title: String,
     subtitle: String? = null,
@@ -2241,9 +1909,6 @@ private fun QuickMenuCloseButton(
     modifier: Modifier = Modifier,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
-    // Flat mode keeps master's explicit focusable(); the immersive path drops it to
-    // avoid a second focus target on the same element (see LocalImmersiveInputBypass).
-    val inputBypass = LocalImmersiveInputBypass.current
     val isFocused by interactionSource.collectIsFocusedAsState()
     val shape = PluviaTheme.shape(14.dp)
 
@@ -2265,8 +1930,7 @@ private fun QuickMenuCloseButton(
                 onClick = onClick,
             )
             .then(
-                // Flat mode keeps master's second focus target; immersive drops it.
-                if (inputBypass.active) Modifier else Modifier.focusable(interactionSource = interactionSource),
+                Modifier.focusable(interactionSource = interactionSource),
             ),
         contentAlignment = Alignment.Center,
     ) {
@@ -2296,10 +1960,6 @@ private fun QuickMenuTabButton(
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
     val shape = PluviaTheme.shape(14.dp)
-    val inputBypass = LocalImmersiveInputBypass.current
-    LaunchedEffect(isFocused) {
-        inputBypass.reportActivate(interactionSource, if (isFocused) onSelected else null)
-    }
 
     Box(
         modifier = modifier
@@ -2321,7 +1981,7 @@ private fun QuickMenuTabButton(
                 }
             )
             .onFocusChanged {
-                if (!inputBypass.active && it.isFocused && !selected) {
+                if (it.isFocused && !selected) {
                     onSelected()
                 }
             }
@@ -2332,8 +1992,7 @@ private fun QuickMenuTabButton(
                 onClick = onSelected,
             )
             .then(
-                // Flat mode keeps master's second focus target; immersive drops it.
-                if (inputBypass.active) Modifier else Modifier.focusable(interactionSource = interactionSource),
+                Modifier.focusable(interactionSource = interactionSource),
             ),
         contentAlignment = Alignment.Center,
     ) {
@@ -2357,13 +2016,7 @@ private fun QuickMenuRailActionButton(
     focusRequester: FocusRequester? = null,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
-    // Flat mode keeps master's explicit focusable(); the immersive path drops it to
-    // avoid a second focus target on the same element (see LocalImmersiveInputBypass).
-    val inputBypass = LocalImmersiveInputBypass.current
     val isFocused by interactionSource.collectIsFocusedAsState()
-    LaunchedEffect(isFocused) {
-        inputBypass.reportActivate(interactionSource, if (isFocused) onClick else null)
-    }
     val accentColor = if (item.accentColor != Color.Unspecified) {
         item.accentColor
     } else {
@@ -2401,8 +2054,7 @@ private fun QuickMenuRailActionButton(
                 onClick = onClick,
             )
             .then(
-                // Flat mode keeps master's second focus target; immersive drops it.
-                if (inputBypass.active) Modifier else Modifier.focusable(interactionSource = interactionSource),
+                Modifier.focusable(interactionSource = interactionSource),
             ),
         contentAlignment = Alignment.Center,
     ) {
@@ -2427,10 +2079,6 @@ internal fun QuickMenuChoiceChip(
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
     val shape = PluviaTheme.shape(12.dp)
-    val inputBypass = LocalImmersiveInputBypass.current
-    LaunchedEffect(isFocused) {
-        inputBypass.reportActivate(interactionSource, if (isFocused) onClick else null)
-    }
 
     Box(
         modifier = modifier
@@ -2463,8 +2111,7 @@ internal fun QuickMenuChoiceChip(
                 onClick = onClick,
             )
             .then(
-                // Flat mode keeps master's second focus target; immersive drops it.
-                if (inputBypass.active) Modifier else Modifier.focusable(interactionSource = interactionSource),
+                Modifier.focusable(interactionSource = interactionSource),
             )
             .padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center,
@@ -2495,10 +2142,6 @@ internal fun QuickMenuAdjustmentRow(
     val shape = PluviaTheme.shape(14.dp)
     val rowFocus = themedRowFocus()?.copy(ring = null)
     var isAdjustmentLocked by remember { mutableStateOf(false) }
-    val inputBypass = LocalImmersiveInputBypass.current
-    LaunchedEffect(isFocused, isAdjustmentLocked) {
-        inputBypass.reportAdjustment(interactionSource, if (isFocused && isAdjustmentLocked) (onDecrease to onIncrease) else null)
-    }
 
     Column(
         modifier = modifier
@@ -2542,16 +2185,14 @@ internal fun QuickMenuAdjustmentRow(
             .onPreviewKeyEvent { keyEvent ->
                 if (keyEvent.nativeKeyEvent.action == KeyEvent.ACTION_DOWN && isFocused) {
                     when {
-                        keyEvent.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_BUTTON_A &&
-                            (!inputBypass.active || !isAdjustmentLocked) -> {
-                            isAdjustmentLocked = if (inputBypass.active) true else !isAdjustmentLocked
+                        keyEvent.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_BUTTON_A -> {
+                            isAdjustmentLocked = !isAdjustmentLocked
                             Timber.i("QuickMenu: row '%s' lock now %b", title, isAdjustmentLocked)
                             true
                         }
 
                         isAdjustmentLocked &&
-                            (keyEvent.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_BUTTON_B ||
-                                (inputBypass.active && keyEvent.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_BACK)) -> {
+                            keyEvent.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_BUTTON_B -> {
                             isAdjustmentLocked = false
                             true
                         }
@@ -2747,14 +2388,8 @@ internal fun QuickMenuToggleRow(
     focusRequester: FocusRequester? = null,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
-    // Flat mode keeps master's explicit focusable(); the immersive path drops it to
-    // avoid a second focus target on the same element (see LocalImmersiveInputBypass).
-    val inputBypass = LocalImmersiveInputBypass.current
     val isFocused by interactionSource.collectIsFocusedAsState()
     val rowFocus = themedRowFocus()?.copy(ring = null)
-    LaunchedEffect(isFocused, selectable) {
-        inputBypass.reportActivate(interactionSource, if (isFocused && selectable) onToggle else null)
-    }
 
     Row(
         modifier = modifier
@@ -2794,8 +2429,7 @@ internal fun QuickMenuToggleRow(
                 onClick = { if (selectable) onToggle() },
             )
             .then(
-                // Flat mode keeps master's second focus target; immersive drops it.
-                if (inputBypass.active) Modifier else Modifier.focusable(interactionSource = interactionSource),
+                Modifier.focusable(interactionSource = interactionSource),
             )
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -2981,7 +2615,6 @@ private fun QuickMenuItemRow(
     modifier: Modifier = Modifier,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
-    val inputBypass = LocalImmersiveInputBypass.current
     val isFocused by interactionSource.collectIsFocusedAsState()
     val fallbackFocusRequester = remember { FocusRequester() }
     val rowFocusRequester = focusRequester ?: fallbackFocusRequester
@@ -2992,14 +2625,9 @@ private fun QuickMenuItemRow(
     val hasSecondaryAction = secondaryIcon != null && onSecondaryClick != null
 
     LaunchedEffect(isFocused, onClick) {
-        inputBypass.reportActivate(interactionSource, if (isFocused) onClick else null)
         if (isFocused) onFocused?.invoke(rowFocusRequester)
     }
     LaunchedEffect(isSecondaryFocused, onSecondaryClick) {
-        inputBypass.reportActivate(
-            secondaryInteractionSource,
-            if (isSecondaryFocused) onSecondaryClick else null,
-        )
         if (isSecondaryFocused) onFocused?.invoke(secondaryFocusRequester)
     }
 
@@ -3068,10 +2696,7 @@ private fun QuickMenuItemRow(
                     indication = null,
                     onClick = onClick,
                 )
-                .then(
-                    if (inputBypass.active) Modifier
-                    else Modifier.focusable(enabled = isEnabled, interactionSource = interactionSource)
-                )
+                .then(Modifier.focusable(enabled = isEnabled, interactionSource = interactionSource))
                 .padding(horizontal = 12.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -3153,10 +2778,7 @@ private fun QuickMenuItemRow(
                         role = Role.Button,
                         onClick = onSecondaryClick,
                     )
-                    .then(
-                        if (inputBypass.active) Modifier
-                        else Modifier.focusable(interactionSource = secondaryInteractionSource)
-                    ),
+                    .then(Modifier.focusable(interactionSource = secondaryInteractionSource)),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(

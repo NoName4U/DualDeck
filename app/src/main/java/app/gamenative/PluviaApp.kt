@@ -226,7 +226,6 @@ class PluviaApp : Application() {
         var isOverlayPaused by mutableStateOf(false)
         @Volatile
         var isActivityInForeground: Boolean = true
-        var isImmersiveActivityResumed: Boolean = false
         // True while the booting splash covers the game screen (and its Resume overlay).
         @Volatile
         var isBootingSplashShowing: Boolean = false

@@ -21,8 +21,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -73,7 +71,6 @@ internal fun QuickMenuTickSlider(
     val isFocused by interactionSource.collectIsFocusedAsState()
     val shape = PluviaTheme.shape(14.dp)
     val rowFocus = themedRowFocus()
-    val inputBypass = LocalImmersiveInputBypass.current
     var isAdjustmentLocked by remember { mutableStateOf(false) }
     val lastIndex = labels.lastIndex
     val selected = selectedIndex.coerceIn(0, lastIndex)
@@ -85,19 +82,6 @@ internal fun QuickMenuTickSlider(
     val fillSlide = if (fillBrush != null && fillBrush !is SolidColor) rememberSlidePhase(PluviaTheme.fillSlideSec) else null
     val knobColor = PluviaTheme.sliderThumbColor(fillColor)
 
-    // Mirrors QuickMenuAdjustmentRow: the row only reports (and only consumes LEFT/RIGHT) while A has
-    // engaged it, in every mode — a focused row alone must not be steppable by the dpad.
-    LaunchedEffect(isFocused, isAdjustmentLocked, selected, lastIndex, enabled) {
-        val decrease: () -> Unit = { onSelect((selected - 1).coerceAtLeast(0)) }
-        val increase: () -> Unit = { onSelect((selected + 1).coerceAtMost(lastIndex)) }
-        inputBypass.reportAdjustment(
-            interactionSource,
-            if (enabled && isFocused && isAdjustmentLocked) decrease to increase else null,
-        )
-    }
-    DisposableEffect(interactionSource) {
-        onDispose { inputBypass.reportAdjustment(interactionSource, null) }
-    }
 
     Column(
         modifier = modifier
@@ -148,15 +132,14 @@ internal fun QuickMenuTickSlider(
                     false
                 } else {
                     when {
-                        // A engages editing (immersive: always on; flat: toggles).
-                        keyCode == KeyEvent.KEYCODE_BUTTON_A && (!inputBypass.active || !isAdjustmentLocked) -> {
-                            isAdjustmentLocked = if (inputBypass.active) true else !isAdjustmentLocked
+                        // A toggles editing.
+                        keyCode == KeyEvent.KEYCODE_BUTTON_A -> {
+                            isAdjustmentLocked = !isAdjustmentLocked
                             true
                         }
 
                         isAdjustmentLocked &&
-                            (keyCode == KeyEvent.KEYCODE_BUTTON_B ||
-                                (inputBypass.active && keyCode == KeyEvent.KEYCODE_BACK)) -> {
+                            keyCode == KeyEvent.KEYCODE_BUTTON_B -> {
                             isAdjustmentLocked = false
                             true
                         }

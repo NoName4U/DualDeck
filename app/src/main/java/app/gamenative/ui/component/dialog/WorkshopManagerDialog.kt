@@ -61,7 +61,6 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -185,7 +184,6 @@ fun WorkshopManagerDialog(
                                     color = MaterialTheme.colorScheme.primary
                                 ) { }
                             },
-                            previewPlaceholder = painterResource(R.drawable.testhero),
                         )
                     } else {
                         Surface(

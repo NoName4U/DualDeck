@@ -34,11 +34,9 @@ import app.gamenative.BuildConfig
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -580,9 +578,6 @@ fun XServerScreen(
     onWindowMapped: ((Context, Window) -> Unit)? = null,
     onWindowUnmapped: ((Window) -> Unit)? = null,
     onGameLaunchError: ((String) -> Unit)? = null,
-    // Non-null only when hosted by ImmersiveXrActivity. One bundled parameter, not nine — this
-    // composable sits at the dex verifier's register limit (see ImmersiveSessionHooks' kdoc).
-    immersiveHooks: app.gamenative.ui.screen.xr.ImmersiveSessionHooks? = null,
 ) {
     Timber.i("Starting up XServerScreen")
     val context = LocalContext.current
@@ -1302,10 +1297,6 @@ fun XServerScreen(
     }
 
     LaunchedEffect(ui.showQuickMenu, ui.quickMenuToolsVisible, ui.xServerView) {
-        // Piggybacks on this effect rather than its own LaunchedEffect(showQuickMenu) — this
-        // composable is at the dex 255-register limit. Extra fires from the other keys repeat
-        // the same value; the activity's handler is idempotent.
-        immersiveHooks?.onQuickMenuVisibilityChanged?.invoke(ui.showQuickMenu)
         if (!ui.showQuickMenu || !ui.quickMenuToolsVisible) {
             ui.quickMenuWineProcesses = emptyList()
             ui.quickMenuWineProcessesLoading = false
@@ -1698,30 +1689,6 @@ fun XServerScreen(
 
     DisposableEffect(container) {
         registerBackAction(gameBack)
-        immersiveHooks?.registerToggle?.invoke {
-            Timber.i("toggleQuickMenu: invoked, showQuickMenu=%b", ui.showQuickMenu)
-            if (ui.showQuickMenu) {
-                dismissOverlayMenu()
-            } else {
-                val imeVisible = ViewCompat.getRootWindowInsets(view)
-                    ?.isVisible(WindowInsetsCompat.Type.ime()) == true
-                if (imeVisible) {
-                    ui.imeInputReceiver?.hideKeyboard()
-                    view.post {
-                        if (Build.VERSION.SDK_INT >= 30) {
-                            view.windowInsetsController?.hide(WindowInsets.Type.ime())
-                        } else {
-                            val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-                            if (view.windowToken != null) imm.hideSoftInputFromWindow(view.windowToken, 0)
-                        }
-                    }
-                }
-                PluviaApp.touchpadView?.postDelayed({
-                    PluviaApp.touchpadView?.releasePointerCapture()
-                }, 100)
-                ui.showQuickMenu = true
-            }
-        }
         if (isLsfgAvailable) {
             LsfgVkManager.startVsyncClock(context, container)
         }
@@ -1738,7 +1705,6 @@ fun XServerScreen(
                 PluviaApp.isOverlayPaused = false
             }
             registerBackAction { }
-            immersiveHooks?.registerToggle?.invoke {}
         }   // preserve suspend state across activity recreation while a game is still running
     }
 
@@ -2623,7 +2589,6 @@ fun XServerScreen(
                                 sessionDisplay,
                                 onGameLaunchError,
                                 isOffline,
-                                immersiveHooks,
                                 launchCancel,
                             )
                             if (launchCancel.get()) throw IllegalStateException("Launch exited during setup")
@@ -3337,8 +3302,6 @@ fun XServerScreen(
                 onPerformanceModeChanged = ::applyLsfgPerformanceMode,
             ),
             onRequestOpen = { ui.showQuickMenu = true },
-            // Immersive tab (tab only visible when hosted by ImmersiveXrActivity)
-            immersiveHooks = immersiveHooks,
             onAnimationComplete = { isMenuVisible ->
                 if (isMenuVisible) {
                     // An invite dialog the game asked for must not suspend it -- the game has to
@@ -3375,7 +3338,7 @@ fun XServerScreen(
         }
 
         if (manualResumeMode && PluviaApp.isOverlayPaused && !ui.showQuickMenu && !ui.keepPausedForEditor) {
-            ManualResumeOverlay(onResume = ::resumeFromManualButton, immersive = immersiveHooks != null)
+            ManualResumeOverlay(onResume = ::resumeFromManualButton)
         }
     }
 
@@ -3660,13 +3623,7 @@ private fun ScLiveEditorDialogs(
 /** Lives outside XServerScreen because that composable sits at the dex verifier's 255-register
  * limit — its FocusRequester/effect locals tripped a runtime VerifyError when inlined there. */
 @Composable
-private fun ManualResumeOverlay(onResume: () -> Unit, immersive: Boolean) {
-    val resumeButtonFocusRequester = remember { FocusRequester() }
-    if (immersive) {
-        LaunchedEffect(Unit) {
-            runCatching { resumeButtonFocusRequester.requestFocus() }
-        }
-    }
+private fun ManualResumeOverlay(onResume: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -3683,15 +3640,6 @@ private fun ManualResumeOverlay(onResume: () -> Unit, immersive: Boolean) {
                 .background(
                     color = androidx.compose.ui.graphics.Color.White,
                     shape = androidx.compose.foundation.shape.CircleShape,
-                )
-                .then(
-                    if (immersive) {
-                        Modifier
-                            .focusRequester(resumeButtonFocusRequester)
-                            .focusable()
-                    } else {
-                        Modifier
-                    },
                 )
                 .clickable(onClick = onResume),
             contentAlignment = Alignment.Center,
@@ -4384,7 +4332,6 @@ private fun setupXEnvironment(
     sessionDisplay: SessionDisplay,
     onGameLaunchError: ((String) -> Unit)? = null,
     offline: Boolean = false,
-    immersiveHooks: app.gamenative.ui.screen.xr.ImmersiveSessionHooks? = null,
     launchCancel: AtomicBoolean,
 ): XEnvironment {
     BootProgress.phase(BootProgress.Phase.ENVIRONMENT)
