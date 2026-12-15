@@ -2649,6 +2649,13 @@
     <string name="dualdeck_zen_start">Screens off</string>
     <string name="dualdeck_zen_hint">Zen Mode\nTap a screen or press any button to wake</string>
     <string name="dualdeck_sounds">Sounds</string>
+    <string name="dualdeck_pad_typing">Pad typing</string>
+    <string name="dualdeck_keyboard_hint">Typing on the top screen</string>
+    <string name="dualdeck_keyboard_password">PASSWORD</string>
+    <string name="dualdeck_keyboard_delete">Delete</string>
+    <string name="dualdeck_keyboard_enter">Enter</string>
+    <string name="dualdeck_keyboard_space">space</string>
+    <string name="dualdeck_keyboard_show">Keyboard</string>
     <string name="dualdeck_installed_short">Installed</string>
     <string name="dualdeck_all_games">All games</string>
     <string name="dualdeck_show_all_games">Show all games</string>

@@ -1,7 +1,9 @@
 package app.gamenative.dualscreen
 
-import android.text.InputType
+import android.content.Context
+import android.view.InputDevice
 import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.View
 import android.view.Window
 import android.view.WindowManager
@@ -14,6 +16,7 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.platform.InterceptPlatformTextInput
 import androidx.compose.ui.platform.PlatformTextInputInterceptor
 import androidx.compose.ui.platform.PlatformTextInputMethodRequest
+import app.gamenative.ui.component.LastInput
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -35,6 +38,34 @@ internal object DualKeyboard {
 
     /** True after the hide key, until the next field asks for a keyboard. */
     val hidden = MutableStateFlow(false)
+
+    /** The page, shift and D-pad highlight, here so the controller and the panel share them. */
+    val page = MutableStateFlow(DualKeyboardPage.LETTERS)
+    val shift = MutableStateFlow(DualShift.OFF)
+    val focus = MutableStateFlow(DualKeyboardLayout.home(DualKeyboardPage.LETTERS))
+
+    /** The blinking ring shows after controller input, and goes away when the keys are touched. */
+    val ringShown = MutableStateFlow(false)
+
+    /** Bumped after every edit, so the panel's preview of the field refreshes right away. */
+    val edits = MutableStateFlow(0)
+
+    /** The "Pad typing" setting: the controller types while the keyboard is up. */
+    val controllerTyping = MutableStateFlow(true)
+
+    private const val PREF_CONTROLLER = "keyboard_controller"
+
+    fun init(context: Context) {
+        controllerTyping.value = prefs(context).getBoolean(PREF_CONTROLLER, true)
+    }
+
+    fun setControllerTyping(context: Context, on: Boolean) {
+        controllerTyping.value = on
+        prefs(context).edit().putBoolean(PREF_CONTROLLER, on).apply()
+    }
+
+    private fun prefs(context: Context) =
+        context.applicationContext.getSharedPreferences("dualdeck_dual_screen", Context.MODE_PRIVATE)
 
     /** Put at the root of the activity's content: every text field below it reaches this. */
     @OptIn(ExperimentalComposeUiApi::class)
@@ -60,6 +91,10 @@ internal object DualKeyboard {
         window.addFlags(WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM)
         hideSystemKeyboard(window.decorView)
         hidden.value = false
+        page.value = own.startPage
+        shift.value = DualShift.OFF
+        focus.value = DualKeyboardLayout.home(own.startPage)
+        ringShown.value = LastInput.isController
         session.value = own
         try {
             awaitCancellation()
@@ -78,9 +113,136 @@ internal object DualKeyboard {
 
     fun type(text: String) {
         session.value?.connection?.commitText(text, 1)
+        edits.value++
     }
 
-    fun backspace() = sendKey(KeyEvent.KEYCODE_DEL)
+    /** Does what [key] does, from a tap or the A button. */
+    fun press(key: DualKey) {
+        when (key) {
+            is DualKey.Text -> {
+                val letters = page.value == DualKeyboardPage.LETTERS
+                type(if (letters) DualKeyboardLayout.keyText(key.char, shift.value) else key.char.toString())
+                if (letters) shift.value = DualKeyboardLayout.afterKey(shift.value)
+            }
+            DualKey.Shift -> shift.value = DualKeyboardLayout.nextShift(shift.value)
+            DualKey.Space -> type(" ")
+            DualKey.Delete -> backspace()
+            DualKey.Enter -> enter()
+            is DualKey.Page -> showPage(key.page)
+        }
+    }
+
+    fun showPage(next: DualKeyboardPage) {
+        if (next == page.value) return
+        page.value = next
+        shift.value = DualShift.OFF
+        focus.value = DualKeyboardLayout.fit(next, focus.value)
+    }
+
+    /** What the field holds around the cursor, for the preview on the bottom screen. */
+    fun textAroundCursor(): Pair<String, String> {
+        val connection = session.value?.connection ?: return "" to ""
+        val before = runCatching { connection.getTextBeforeCursor(PREVIEW_CHARS, 0)?.toString() }.getOrNull().orEmpty()
+        val after = runCatching { connection.getTextAfterCursor(PREVIEW_CHARS, 0)?.toString() }.getOrNull().orEmpty()
+        return before to after
+    }
+
+    private const val PREVIEW_CHARS = 80
+
+    private val swallowUps = mutableSetOf<Int>()
+
+    /**
+     * Controller typing, from the activity before anything else sees the key: while the keyboard is
+     * up, every controller button is the keyboard's, so the top screen stays put. The buttons follow
+     * what consoles share: A types, B and X delete, Y is space, L and R move the cursor, the left
+     * trigger or stick click is shift, Select changes page and Start is Enter. B on an empty field,
+     * or Back, puts the keyboard away. A desk keyboard (as on the emulator) still types into the field.
+     */
+    fun onKey(event: KeyEvent): Boolean {
+        val code = event.keyCode
+        // A key the keyboard took on press keeps its release too, even if that press put the keyboard away.
+        if (event.action == KeyEvent.ACTION_UP && swallowUps.remove(code) && !isShowing()) return true
+        if (!isShowing()) return false
+        val down = event.action == KeyEvent.ACTION_DOWN
+        val first = down && event.repeatCount == 0
+        if (code == KeyEvent.KEYCODE_BACK) {
+            if (down) swallowUps += code
+            if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) hide()
+            return true
+        }
+        if (!controllerTyping.value || !fromController(event)) return false
+        if (down) {
+            ringShown.value = true
+            swallowUps += code
+        } else {
+            swallowUps -= code
+        }
+        when (code) {
+            KeyEvent.KEYCODE_DPAD_LEFT -> if (down) step(-1, 0)
+            KeyEvent.KEYCODE_DPAD_RIGHT -> if (down) step(1, 0)
+            KeyEvent.KEYCODE_DPAD_UP -> if (down) step(0, -1)
+            KeyEvent.KEYCODE_DPAD_DOWN -> if (down) step(0, 1)
+            KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_DPAD_CENTER -> {
+                val key = DualKeyboardLayout.keyAt(page.value, focus.value)
+                // Held A repeats Delete, like holding the key on screen.
+                if (key != null && (first || (down && key == DualKey.Delete))) press(key)
+            }
+            KeyEvent.KEYCODE_BUTTON_B -> if (down) {
+                if (first && fieldIsEmpty()) hide() else backspace()
+            }
+            KeyEvent.KEYCODE_BUTTON_X -> if (down) backspace()
+            KeyEvent.KEYCODE_BUTTON_Y -> if (first) type(" ")
+            KeyEvent.KEYCODE_BUTTON_L1 -> if (down) cursorLeft()
+            KeyEvent.KEYCODE_BUTTON_R1 -> if (down) cursorRight()
+            KeyEvent.KEYCODE_BUTTON_L2, KeyEvent.KEYCODE_BUTTON_THUMBL -> if (first) {
+                if (page.value == DualKeyboardPage.LETTERS) press(DualKey.Shift)
+            }
+            KeyEvent.KEYCODE_BUTTON_SELECT, KeyEvent.KEYCODE_BUTTON_THUMBR -> if (first) {
+                val pages = DualKeyboardPage.entries
+                showPage(pages[(page.value.ordinal + 1) % pages.size])
+            }
+            KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_BUTTON_R2 -> if (first) enter()
+            // Every other controller button is swallowed too: nothing reaches the top screen.
+        }
+        return true
+    }
+
+    /**
+     * Stick and hat movement while the keyboard is up. Not handled here: Android turns what nothing
+     * uses into D-pad presses (with repeat), which [onKey] then gets. True means "skip everyone else".
+     */
+    fun skipMotion(event: MotionEvent): Boolean =
+        isShowing() && controllerTyping.value && event.isFromSource(InputDevice.SOURCE_JOYSTICK)
+
+    private fun step(dx: Int, dy: Int) {
+        val next = DualKeyboardLayout.move(page.value, focus.value, dx, dy)
+        if (next != focus.value) DualSounds.nav()
+        focus.value = next
+    }
+
+    private fun fromController(event: KeyEvent): Boolean {
+        if (KeyEvent.isGamepadButton(event.keyCode)) return true
+        val pad = event.isFromSource(InputDevice.SOURCE_GAMEPAD) ||
+            event.isFromSource(InputDevice.SOURCE_JOYSTICK) ||
+            event.isFromSource(InputDevice.SOURCE_DPAD)
+        return pad && event.device?.keyboardType != InputDevice.KEYBOARD_TYPE_ALPHABETIC
+    }
+
+    private fun fieldIsEmpty(): Boolean {
+        val (before, after) = textAroundCursor()
+        return before.isEmpty() && after.isEmpty()
+    }
+
+    /** Deletes the selection, or the character before the cursor (a whole emoji, not half of one). */
+    fun backspace() {
+        val connection = session.value?.connection ?: return
+        if (!connection.getSelectedText(0).isNullOrEmpty()) {
+            connection.commitText("", 1)
+        } else {
+            connection.deleteSurroundingTextInCodePoints(1, 0)
+        }
+        edits.value++
+    }
 
     fun cursorLeft() = sendKey(KeyEvent.KEYCODE_DPAD_LEFT)
 
@@ -93,10 +255,12 @@ internal object DualKeyboard {
             null -> s.connection.commitText("\n", 1)
             else -> s.connection.performEditorAction(action)
         }
+        edits.value++
     }
 
     fun hide() {
         hidden.value = true
+        ringShown.value = false
     }
 
     /** Brings a hidden keyboard back while its field is still active. */
@@ -111,6 +275,7 @@ internal object DualKeyboard {
         val connection = session.value?.connection ?: return
         connection.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code))
         connection.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
+        edits.value++
     }
 }
 
@@ -122,62 +287,3 @@ fun DualKeyboardHost(window: Window, content: @Composable () -> Unit) {
     InterceptPlatformTextInput(interceptor = interceptor, content = content)
 }
 
-internal enum class DualKeyboardPage { LETTERS, SYMBOLS, MORE_SYMBOLS }
-
-internal enum class DualShift { OFF, ONCE, LOCKED }
-
-/** The keyboard's layout and rules, kept apart from the UI. */
-internal object DualKeyboardLayout {
-    val letterRows = listOf("qwertyuiop", "asdfghjkl", "zxcvbnm")
-    val symbolRows = listOf("1234567890", "@#$%&-+()/", "*\"':;!?")
-    val moreSymbolRows = listOf("~`|•√π÷×{}", "€£¥^°=[]\\<", ">_©®™✓…")
-
-    fun rows(page: DualKeyboardPage): List<String> = when (page) {
-        DualKeyboardPage.LETTERS -> letterRows
-        DualKeyboardPage.SYMBOLS -> symbolRows
-        DualKeyboardPage.MORE_SYMBOLS -> moreSymbolRows
-    }
-
-    /** Number fields open on the digits; everything else on the letters. */
-    fun startPage(inputType: Int): DualKeyboardPage = when (inputType and InputType.TYPE_MASK_CLASS) {
-        InputType.TYPE_CLASS_NUMBER, InputType.TYPE_CLASS_PHONE -> DualKeyboardPage.SYMBOLS
-        else -> DualKeyboardPage.LETTERS
-    }
-
-    /** Tap: one capital. Tap again while it's on: caps lock. Tap in caps lock: off. */
-    fun nextShift(current: DualShift): DualShift = when (current) {
-        DualShift.OFF -> DualShift.ONCE
-        DualShift.ONCE -> DualShift.LOCKED
-        DualShift.LOCKED -> DualShift.OFF
-    }
-
-    /** Shift after typing a key: a one-shot capital goes back to lower case. */
-    fun afterKey(current: DualShift): DualShift = if (current == DualShift.ONCE) DualShift.OFF else current
-
-    fun keyText(char: Char, shift: DualShift): String =
-        if (shift != DualShift.OFF) char.uppercaseChar().toString() else char.toString()
-
-    /** The editor action for the enter key, or null when it should type a new line. */
-    fun enterAction(inputType: Int, imeOptions: Int): Int? {
-        val multiLine = inputType and InputType.TYPE_MASK_CLASS == InputType.TYPE_CLASS_TEXT &&
-            inputType and InputType.TYPE_TEXT_FLAG_MULTI_LINE != 0
-        val action = imeOptions and EditorInfo.IME_MASK_ACTION
-        if (multiLine && imeOptions and EditorInfo.IME_FLAG_NO_ENTER_ACTION != 0) return null
-        if (multiLine && (action == EditorInfo.IME_ACTION_UNSPECIFIED || action == EditorInfo.IME_ACTION_NONE)) return null
-        return when (action) {
-            EditorInfo.IME_ACTION_UNSPECIFIED, EditorInfo.IME_ACTION_NONE -> EditorInfo.IME_ACTION_DONE
-            else -> action
-        }
-    }
-
-    /** The enter key's label for the field's action. */
-    fun enterLabel(inputType: Int, imeOptions: Int): String = when (enterAction(inputType, imeOptions)) {
-        null -> "⏎"
-        EditorInfo.IME_ACTION_SEARCH -> "Search"
-        EditorInfo.IME_ACTION_GO -> "Go"
-        EditorInfo.IME_ACTION_SEND -> "Send"
-        EditorInfo.IME_ACTION_NEXT -> "Next"
-        EditorInfo.IME_ACTION_PREVIOUS -> "Back"
-        else -> "Done"
-    }
-}

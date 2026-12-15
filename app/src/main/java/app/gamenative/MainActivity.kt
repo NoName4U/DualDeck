@@ -701,6 +701,8 @@ class MainActivity : ComponentActivity() {
         // Log.d("MainActivity$index", "dispatchKeyEvent(${event.keyCode}):\n$event")
         LastInput.onKey(event)
         if (app.gamenative.dualscreen.DualZen.onKey(event)) return true
+        // While the bottom-screen keyboard is up, the controller types on it and the top screen stays put.
+        if (app.gamenative.dualscreen.DualKeyboard.onKey(event)) return true
 
         var eventDispatched = PluviaApp.events.emit(AndroidEvent.KeyEvent(event)) { keyEvent ->
             keyEvent.any { it }
@@ -732,6 +734,8 @@ class MainActivity : ComponentActivity() {
     override fun dispatchGenericMotionEvent(ev: MotionEvent?): Boolean {
         // Log.d("MainActivity$index", "dispatchGenericMotionEvent(${ev?.deviceId}:${ev?.device?.name}):\n$ev")
         ev?.let(LastInput::onMotion)
+        // Sticks go unused while the bottom-screen keyboard is up, so Android turns them into D-pad presses for it.
+        if (ev != null && app.gamenative.dualscreen.DualKeyboard.skipMotion(ev)) return false
 
         val eventDispatched = PluviaApp.events.emit(AndroidEvent.MotionEvent(ev)) { event ->
             event.any { it }

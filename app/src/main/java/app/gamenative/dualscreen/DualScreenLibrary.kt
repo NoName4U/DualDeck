@@ -544,6 +544,7 @@ fun DualScreenPresenter(enabled: Boolean) {
     DisposableEffect(context, imageLoader, enabled) {
         DualScreenLibrary.loadPrefs(context)
         DualSounds.init(context)
+        DualKeyboard.init(context)
         DualStallWatch.start()
         val activity = context.findComponentActivity()
         val controller = if (enabled && activity != null && imageLoader != null) {

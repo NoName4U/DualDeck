@@ -541,6 +541,7 @@ private fun ThemePopup(onClose: () -> Unit) {
     val gridSize by DualScreenLibrary.gridSize.collectAsState()
     val music by DualMenuMusic.enabled.collectAsState()
     val sounds by DualSounds.enabled.collectAsState()
+    val padTyping by DualKeyboard.controllerTyping.collectAsState()
     Box(
         Modifier
             .fillMaxSize()
@@ -583,6 +584,13 @@ private fun ThemePopup(onClose: () -> Unit) {
                     listOf(stringResource(R.string.dualdeck_off), stringResource(R.string.dualdeck_on)),
                     selected = if (music) 1 else 0,
                 ) { DualMenuMusic.setEnabled(context, it == 1) }
+            }
+            DottedDivider()
+            PopupRow(stringResource(R.string.dualdeck_pad_typing)) {
+                Segmented(
+                    listOf(stringResource(R.string.dualdeck_off), stringResource(R.string.dualdeck_on)),
+                    selected = if (padTyping) 1 else 0,
+                ) { DualKeyboard.setControllerTyping(context, it == 1) }
             }
             DottedDivider()
             PopupRow(stringResource(R.string.dualdeck_tile_size)) {
