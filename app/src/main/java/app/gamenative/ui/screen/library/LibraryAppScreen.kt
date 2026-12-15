@@ -1010,13 +1010,6 @@ fun AppScreen(
 }
 
 
-internal data class ImmersiveModeUiState(
-    val isSupported: Boolean = false,
-    val isEnabled: Boolean = false,
-    val onChange: (Boolean) -> Unit = {},
-    val isVrEnabled: Boolean = false,
-    val onVrChange: (Boolean) -> Unit = {},
-)
 
 @Composable
 internal fun AppScreenContent(
@@ -1033,7 +1026,6 @@ internal fun AppScreenContent(
     achievements: List<Achievement>? = null,
     optionsMenu: List<AppMenuOption>,
     dialogOpen: Boolean = false,
-    immersiveMode: ImmersiveModeUiState = ImmersiveModeUiState(),
 ) {
     // DualDeck: with two screens, the game page draws in the 3DS style.
     val dualShown by app.gamenative.dualscreen.DualScreenLibrary.secondScreenShown.collectAsState()
@@ -1054,7 +1046,6 @@ internal fun AppScreenContent(
                     achievements = achievements,
                     optionsMenu = optionsMenu,
                     dialogOpen = dialogOpen,
-                    immersiveMode = immersiveMode,
                 )
             }
         }
@@ -1073,7 +1064,6 @@ internal fun AppScreenContent(
         achievements = achievements,
         optionsMenu = optionsMenu,
         dialogOpen = dialogOpen,
-        immersiveMode = immersiveMode,
         )
     }
 }
@@ -1093,7 +1083,6 @@ private fun AppScreenContentInner(
     achievements: List<Achievement>? = null,
     optionsMenu: List<AppMenuOption>,
     dialogOpen: Boolean = false,
-    immersiveMode: ImmersiveModeUiState = ImmersiveModeUiState(),
 ) {
     // Unpacked so the body below is unchanged; bundling the params avoids a Compose VerifyError.
     val isInstalled = downloadDisplayDetails.isInstalled
@@ -1482,51 +1471,6 @@ private fun AppScreenContentInner(
 
         if (isPortrait) {
             downloadDisplayDetails.html5SwitchHint?.invoke(Modifier.fillMaxWidth().padding(top = 8.dp))
-        }
-
-        if (immersiveMode.isSupported && isInstalled) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 4.dp)
-                    .clickable { immersiveMode.onChange(!immersiveMode.isEnabled) },
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Checkbox(
-                    checked = immersiveMode.isEnabled,
-                    onCheckedChange = immersiveMode.onChange,
-                    colors = CheckboxDefaults.colors(
-                        uncheckedColor = Color.White.copy(alpha = 0.7f),
-                    ),
-                )
-                Text(
-                    text = stringResource(R.string.launch_immersive_mode),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = Color.White,
-                )
-            }
-            if (immersiveMode.isEnabled) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = 24.dp)
-                        .clickable { immersiveMode.onVrChange(!immersiveMode.isVrEnabled) },
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Checkbox(
-                        checked = immersiveMode.isVrEnabled,
-                        onCheckedChange = immersiveMode.onVrChange,
-                        colors = CheckboxDefaults.colors(
-                            uncheckedColor = Color.White.copy(alpha = 0.7f),
-                        ),
-                    )
-                    Text(
-                        text = stringResource(R.string.xr_windows_vr_toggle),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Color.White,
-                    )
-                }
-            }
         }
 
         if (isDownloading && isPortrait) {

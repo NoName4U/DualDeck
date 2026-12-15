@@ -279,7 +279,6 @@ fun LibraryOptionsPanel(
                                             AppFilter.INSTALLED,
                                             AppFilter.SHARED,
                                             AppFilter.EXPIRED,
-                                            AppFilter.VR,
                                         )
                                     ) {
                                         OptionListItem(

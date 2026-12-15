@@ -1588,7 +1588,6 @@ Ubuntu RootFs - releases.ubuntu.com/focal</string>
     <string name="export_files_cancelled">Экспорт отменён</string>
     <string name="export_files_no_container">Запустите игру один раз, чтобы создать её контейнер, затем экспортируйте файлы.</string>
     <string name="export_files_failed_header">Не удалось экспортировать эти файлы:</string>
-    <string name="app_filter_vr">VR-игра</string>
     <string name="option_manage_mods">Управление модами Nexus</string>
     <string name="nexus_search_clear">Очистить поиск</string>
     <string name="nexus_filter_all">Все</string>
@@ -2203,7 +2202,6 @@ Ubuntu RootFs - releases.ubuntu.com/focal</string>
     <string name="power_control_strategy_aggressive_desc">Максимизирует производительность на обнаруженных узких местах</string>
     <string name="power_control_strategy_conservative">Консервативная</string>
     <string name="power_control_strategy_conservative_desc">Постепенные настройки с акцентом на стабильность</string>
-    <string name="launch_immersive_mode">Запустить в иммерсивном режиме (VR)</string>
     <string name="quick_menu_tab_immersive">Иммерсивный</string>
     <string name="immersive_passthrough">Passthrough</string>
     <string name="immersive_passthrough_desc">Видеть реальное окружение сквозь виртуальный экран</string>
@@ -2230,7 +2228,6 @@ Ubuntu RootFs - releases.ubuntu.com/focal</string>
     <string name="favorite_removed_named">%1$s удалено из избранного</string>
     <string name="favorite_added">Добавлено в избранное</string>
     <string name="favorite_added_named">%1$s добавлено в избранное</string>
-    <string name="xr_refresh_rate">Частота обновления VR</string>
     <string name="nexus_plan_review_title">Проверка размещения</string>
     <string name="nexus_plan_coverage">Запланировано файлов: %1$d из %2$d • пропущено: %3$d • требуют проверки: %4$d</string>
     <string name="nexus_plan_ranked">Ранжированные предложения</string>
@@ -2321,10 +2318,6 @@ Ubuntu RootFs - releases.ubuntu.com/focal</string>
     <string name="immersive_windows_vr_restart_required">Изменения среды выполнения и совместимости вступят в силу при следующем запуске.</string>
     <string name="immersive_windows_vr_export">Экспорт диагностики Windows VR</string>
     <string name="immersive_windows_vr_export_desc">Сохранить краткий отчёт о событиях среды выполнения</string>
-    <string name="xr_windows_vr_toggle">Запускать как VR-приложение (экспериментально)</string>
-    <string name="xr_open_composite_toggle">Совместимость со SteamVR (OpenVR)</string>
-    <string name="xr_open_composite_toggle_desc">Запускает игры, созданные для SteamVR, через OpenComposite. Включите, если игра сообщает, что SteamVR не запущен, или остаётся плоской при включённом VR-режиме.</string>
-    <string name="xr_render_scale">Масштаб рендеринга VR</string>
     <string name="settings_interface_verbose_boot_title">Подробный прогресс запуска</string>
     <string name="settings_interface_verbose_boot_subtitle">Показывать текущий шаг и реальный прогресс при запуске контейнера</string>
     <string name="boot_progress_preparing">Подготовка контейнера</string>

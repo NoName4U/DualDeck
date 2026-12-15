@@ -1513,7 +1513,6 @@
     <string name="export_files_cancelled">Eksport annulleret</string>
     <string name="export_files_no_container">Start spillet én gang for at oprette dets container, og eksportér derefter filer.</string>
     <string name="export_files_failed_header">Disse filer kunne ikke eksporteres:</string>
-    <string name="app_filter_vr">VR-spil</string>
     <string name="option_manage_mods">Administrer Nexus-mods</string>
     <string name="nexus_search_clear">Ryd søgning</string>
     <string name="nexus_filter_all">Alle</string>
@@ -2122,7 +2121,6 @@
     <string name="power_control_strategy_aggressive_desc">Maksimerer ydeevnen på opdagede flaskehalse</string>
     <string name="power_control_strategy_conservative">Konservativ</string>
     <string name="power_control_strategy_conservative_desc">Gradvise justeringer med fokus på stabilitet</string>
-    <string name="launch_immersive_mode">Start i immersiv tilstand (VR)</string>
     <string name="quick_menu_tab_immersive">Immersiv</string>
     <string name="immersive_passthrough">Passthrough</string>
     <string name="immersive_passthrough_desc">Se dine faktiske omgivelser gennem den virtuelle skærm</string>
@@ -2149,7 +2147,6 @@
     <string name="favorite_removed_named">Fjernede %1$s fra favoritter</string>
     <string name="favorite_added">Føjet til favoritter</string>
     <string name="favorite_added_named">Føjede %1$s til favoritter</string>
-    <string name="xr_refresh_rate">VR-opdateringsfrekvens</string>
     <string name="nexus_plan_review_title">Gennemse placering</string>
     <string name="nexus_plan_coverage">%1$d af %2$d filer planlagt • %3$d ignoreret • %4$d kræver gennemgang</string>
     <string name="nexus_plan_ranked">Rangerede forslag</string>
@@ -2240,10 +2237,6 @@
     <string name="immersive_windows_vr_restart_required">Ændringer af runtime og kompatibilitet træder i kraft ved næste start.</string>
     <string name="immersive_windows_vr_export">Eksportér Windows VR-diagnostik</string>
     <string name="immersive_windows_vr_export_desc">Gem den afgrænsede rapport over runtime-hændelser</string>
-    <string name="xr_windows_vr_toggle">Kør som VR-app (eksperimentel)</string>
-    <string name="xr_open_composite_toggle">SteamVR (OpenVR)-kompatibilitet</string>
-    <string name="xr_open_composite_toggle_desc">Sender spil bygget til SteamVR gennem OpenComposite. Slå til, hvis spillet siger, at SteamVR ikke kører, eller forbliver fladt med VR-tilstand slået til.</string>
-    <string name="xr_render_scale">VR-gengivelsesskala</string>
     <string name="settings_interface_verbose_boot_title">Detaljeret opstartsforløb</string>
     <string name="settings_interface_verbose_boot_subtitle">Vis det aktuelle trin og en reel forløbslinje, mens en container starter</string>
     <string name="boot_progress_preparing">Forbereder container</string>

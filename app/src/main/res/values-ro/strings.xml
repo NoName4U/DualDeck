@@ -1596,7 +1596,6 @@
     <string name="export_files_cancelled">Export anulat</string>
     <string name="export_files_no_container">Pornește jocul o dată pentru a-i crea containerul, apoi exportă fișierele.</string>
     <string name="export_files_failed_header">Aceste fișiere nu au putut fi exportate:</string>
-    <string name="app_filter_vr">Joc VR</string>
     <string name="option_manage_mods">Gestionează modurile Nexus</string>
     <string name="nexus_search_clear">Șterge căutarea</string>
     <string name="nexus_filter_all">Toate</string>
@@ -2208,7 +2207,6 @@
     <string name="power_control_strategy_aggressive_desc">Maximizează performanța la blocajele detectate</string>
     <string name="power_control_strategy_conservative">Conservator</string>
     <string name="power_control_strategy_conservative_desc">Ajustări graduale cu accent pe stabilitate</string>
-    <string name="launch_immersive_mode">Pornește în modul imersiv (VR)</string>
     <string name="quick_menu_tab_immersive">Imersiv</string>
     <string name="immersive_passthrough">Passthrough</string>
     <string name="immersive_passthrough_desc">Vezi mediul real prin ecranul virtual</string>
@@ -2235,7 +2233,6 @@
     <string name="favorite_removed_named">%1$s eliminat de la favorite</string>
     <string name="favorite_added">Adăugat la favorite</string>
     <string name="favorite_added_named">%1$s adăugat la favorite</string>
-    <string name="xr_refresh_rate">Rată de reîmprospătare VR</string>
     <string name="nexus_plan_review_title">Verificarea amplasării</string>
     <string name="nexus_plan_coverage">%1$d din %2$d fișiere planificate • %3$d ignorate • %4$d de verificat</string>
     <string name="nexus_plan_ranked">Sugestii clasificate</string>
@@ -2326,10 +2323,6 @@
     <string name="immersive_windows_vr_restart_required">Modificările de runtime și compatibilitate se aplică la următoarea lansare.</string>
     <string name="immersive_windows_vr_export">Exportă diagnosticul Windows VR</string>
     <string name="immersive_windows_vr_export_desc">Salvează raportul restrâns al evenimentelor runtime</string>
-    <string name="xr_windows_vr_toggle">Rulează ca aplicație VR (experimental)</string>
-    <string name="xr_open_composite_toggle">Compatibilitate SteamVR (OpenVR)</string>
-    <string name="xr_open_composite_toggle_desc">Direcționează jocurile create pentru SteamVR prin OpenComposite. Activează dacă jocul spune că SteamVR nu rulează sau rămâne plat cu modul VR pornit.</string>
-    <string name="xr_render_scale">Scară de randare VR</string>
     <string name="settings_interface_verbose_boot_title">Progres detaliat la pornire</string>
     <string name="settings_interface_verbose_boot_subtitle">Afișează pasul curent și o bară de progres reală în timpul pornirii unui container</string>
     <string name="boot_progress_preparing">Se pregătește containerul</string>

@@ -95,11 +95,6 @@ class MainActivity : ComponentActivity() {
         private var currentOrientationChangeValue: Int = 0
         private var availableOrientations: EnumSet<Orientation> = EnumSet.of(Orientation.UNSPECIFIED)
 
-        fun isHeadset(context: Context): Boolean =
-            context.packageManager.hasSystemFeature("android.hardware.vr.headtracking") ||
-                Build.MANUFACTURER.equals("Oculus", true) ||
-                Build.MANUFACTURER.equals("Meta", true) ||
-                Build.MANUFACTURER.equals("Pico", true)
 
         // Store pending launch request to be processed after UI is ready
         @Volatile
@@ -161,25 +156,21 @@ class MainActivity : ComponentActivity() {
      * auto, so the first press always turns the picture and every press changes the state.
      */
     private val onRotateLauncherOrientation: (AndroidEvent.RotateLauncherOrientation) -> Unit = {
-        if (isHeadset(this)) {
-            Timber.d("RotateLauncherOrientation ignored: headset keeps a fixed landscape projection")
-        } else {
-            val next = LauncherOrientation.nextState(
-                LauncherOrientation.stored(),
-                LauncherOrientation.naturalPortrait(this),
-                LauncherOrientation.currentlyPortrait(this),
-            )
-            LauncherOrientation.store(next)
+        val next = LauncherOrientation.nextState(
+            LauncherOrientation.stored(),
+            LauncherOrientation.naturalPortrait(this),
+            LauncherOrientation.currentlyPortrait(this),
+        )
+        LauncherOrientation.store(next)
 
-            // Apply the choice immediately rather than relying on setOrientationTo alone: it
-            // also carries the in-game allowed-orientation math, which would ignore the press
-            // whenever the last orientation request was not the launcher's auto set.
-            val target = LauncherOrientation.launcherTarget()
-            if (requestedOrientation != target) {
-                requestedOrientation = target
-            }
-            setOrientationTo(currentOrientationChangeValue, availableOrientations)
+        // Apply the choice immediately rather than relying on setOrientationTo alone: it
+        // also carries the in-game allowed-orientation math, which would ignore the press
+        // whenever the last orientation request was not the launcher's auto set.
+        val target = LauncherOrientation.launcherTarget()
+        if (requestedOrientation != target) {
+            requestedOrientation = target
         }
+        setOrientationTo(currentOrientationChangeValue, availableOrientations)
     }
 
     private val onEndProcess: (AndroidEvent.EndProcess) -> Unit = {
@@ -235,18 +226,6 @@ class MainActivity : ComponentActivity() {
 
         app.gamenative.launch.installLaunchReadiness(applicationContext, lifecycleScope)
 
-        if (isHeadset(this)) {
-            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-            android.view.InputDevice.getDeviceIds().forEach { id ->
-                val d = android.view.InputDevice.getDevice(id) ?: return@forEach
-                val axes = d.motionRanges.joinToString(",") { mr -> "axis=${mr.axis}(min=${mr.min},max=${mr.max})" }
-                Timber.tag("HeadsetInput").i(
-                    "id=$id name='${d.name}' sources=0x%08x vendor=0x%04x product=0x%04x isGamepad=%b axes=[$axes]",
-                    d.sources, d.vendorId, d.productId, d.sources and android.view.InputDevice.SOURCE_GAMEPAD == android.view.InputDevice.SOURCE_GAMEPAD
-                )
-            }
-        }
-
         // Restore the orientation picked with the System menu rotate button.
         LauncherOrientation.applyStored(this)
 
@@ -283,8 +262,7 @@ class MainActivity : ComponentActivity() {
         // DualDeck: play the intro only on a fresh launch from the home screen, not when
         // the activity is recreated or opened by a game shortcut or link.
         val playIntro = savedInstanceState == null &&
-            intent?.action == Intent.ACTION_MAIN &&
-            !BuildConfig.XR_BUILD
+            intent?.action == Intent.ACTION_MAIN
 
         // The intro's first frame matches the system splash, so remove the splash at once
         // instead of letting Android fade it out over the intro (which showed as a dim flicker).
@@ -855,12 +833,6 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun setOrientationTo(orientation: Int, conformTo: EnumSet<Orientation>) {
-        if (isHeadset(this)) {
-            if (requestedOrientation != ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE) {
-                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-            }
-            return
-        }
         // Log.d("MainActivity$index", "Setting orientation to conform")
 
         // The launcher owns the screen only while the last orientation request was its own

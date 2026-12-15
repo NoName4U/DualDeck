@@ -95,7 +95,6 @@
     <string name="private_branch_password_success">Branch unlocked!</string>
     <string name="private_branch_password_invalid">Invalid access code</string>
     <string name="run_app">Play</string>
-    <string name="launch_immersive_mode">Launch in immersive mode (VR)</string>
     <string name="download_prompt_title">Install App</string>
     <string name="cancel_download_prompt_title">Cancel Download</string>
     <string name="acknowledge">OK</string>
@@ -784,7 +783,6 @@
     <string name="app_filter_demo">Demo</string>
     <string name="app_filter_playtest">Playtest</string>
     <string name="filter_expired">Expired</string>
-    <string name="app_filter_vr">VR game</string>
 
     <!-- Login & Connection -->
     <string name="connecting_to_steam">Connecting to Steam…</string>
@@ -2581,7 +2579,6 @@
     <string name="power_control_strategy_aggressive_desc">Maximizes performance on detected bottlenecks</string>
     <string name="power_control_strategy_conservative">Conservative</string>
     <string name="power_control_strategy_conservative_desc">AdjustsGradual gradually with a focus on stability</string>
-    <string name="xr_refresh_rate">VR Refresh Rate</string>
     <string name="nexus_previous_rule_page">Previous placement-rule page</string>
     <string name="nexus_next_rule_page">Next placement-rule page</string>
     <string name="nexus_placement_rule_range">Placement rules %1$d–%2$d of %3$d</string>
@@ -2589,10 +2586,6 @@
     <string name="binding_mode_sequence">Sequence</string>
     <string name="binding_sequence_delay_ms">Sequence delay (ms)</string>
     <string name="binding_sequence_current_format">%1$s (%2$d ms)</string>
-    <string name="xr_windows_vr_toggle">Run as VR app (experimental)</string>
-    <string name="xr_open_composite_toggle">SteamVR (OpenVR) compatibility</string>
-    <string name="xr_open_composite_toggle_desc">Routes games built for SteamVR through OpenComposite. Turn on if the game says SteamVR is not running or stays flat with VR mode on.</string>
-    <string name="xr_render_scale">VR Render Scale</string>
     <string name="gyro_aiming">Gyro aiming</string>
     <string name="gyro_settings_title">Gyro settings</string>
     <string name="gyro_section_output">Output and motion</string>

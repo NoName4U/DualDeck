@@ -75,7 +75,6 @@ import app.gamenative.store.StorePageLaunchResult
 import app.gamenative.store.StorePageLauncher
 import com.winlator.container.Container
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.channels.Channel
 import com.winlator.container.ContainerData
 import java.io.File
 import kotlin.text.Charsets
@@ -87,7 +86,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import timber.log.Timber
 
@@ -183,7 +181,6 @@ internal suspend fun installMissingComponentsForConfig(
 
 abstract class BaseAppScreen {
     companion object {
-        private const val WINDOWS_VR_ENABLED_EXTRA = "windowsVrEnabled"
         private val installDialogStates = mutableStateMapOf<String, app.gamenative.ui.component.dialog.state.MessageDialogState>()
         private val exportConfigRequests = mutableStateMapOf<String, Boolean>()
         private val importConfigRequests = mutableStateMapOf<String, Boolean>()
@@ -1180,56 +1177,6 @@ abstract class BaseAppScreen {
             mutableStateOf<List<Achievement>?>(null)
         }
 
-        val isImmersiveModeSupported = remember(libraryItem.appId) {
-            app.gamenative.BuildConfig.XR_BUILD && app.gamenative.MainActivity.isHeadset(context)
-        }
-        var isImmersiveModeEnabledState by remember(libraryItem.appId) { mutableStateOf<Boolean?>(null) }
-        var isVrModeEnabledState by remember(libraryItem.appId) { mutableStateOf(false) }
-        val immersiveModeSaveRequests = remember(libraryItem.appId) { Channel<Boolean>(Channel.CONFLATED) }
-        val vrModeSaveRequests = remember(libraryItem.appId) { Channel<Boolean>(Channel.CONFLATED) }
-        val containerSaveMutex = remember(libraryItem.appId) { kotlinx.coroutines.sync.Mutex() }
-        if (isImmersiveModeSupported) {
-            LaunchedEffect(libraryItem.appId) {
-                val stored = withContext(Dispatchers.IO) {
-                    runCatching {
-                        val container = ContainerUtils.getContainer(context, libraryItem.appId)
-                        container.isLaunchImmersiveMode() to
-                            container.getExtra(WINDOWS_VR_ENABLED_EXTRA, "false").toBoolean()
-                    }.getOrDefault(true to false)
-                }
-                if (isImmersiveModeEnabledState == null) {
-                    isImmersiveModeEnabledState = stored.first
-                    isVrModeEnabledState = stored.second
-                }
-                launch {
-                    for (enabled in immersiveModeSaveRequests) {
-                        containerSaveMutex.withLock {
-                            withContext(Dispatchers.IO) {
-                                runCatching {
-                                    val container = ContainerUtils.getContainer(context, libraryItem.appId)
-                                    container.setLaunchImmersiveMode(enabled)
-                                    container.saveData()
-                                }
-                            }
-                        }
-                    }
-                }
-                launch {
-                    for (enabled in vrModeSaveRequests) {
-                        containerSaveMutex.withLock {
-                            withContext(Dispatchers.IO) {
-                                runCatching {
-                                    val container = ContainerUtils.getContainer(context, libraryItem.appId)
-                                    container.putExtra(WINDOWS_VR_ENABLED_EXTRA, enabled.toString())
-                                    container.saveData()
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
         val uiScope = rememberCoroutineScope()
 
         suspend fun performStateRefresh(includeUpdatePending: Boolean) {
@@ -1638,19 +1585,6 @@ abstract class BaseAppScreen {
                 },
             ),
             downloadInfo = downloadInfo,
-            immersiveMode = app.gamenative.ui.screen.library.ImmersiveModeUiState(
-                isSupported = isImmersiveModeSupported && isImmersiveModeEnabledState != null,
-                isEnabled = isImmersiveModeEnabledState == true,
-                onChange = { enabled ->
-                    isImmersiveModeEnabledState = enabled
-                    immersiveModeSaveRequests.trySend(enabled)
-                },
-                isVrEnabled = isVrModeEnabledState,
-                onVrChange = { enabled ->
-                    isVrModeEnabledState = enabled
-                    vrModeSaveRequests.trySend(enabled)
-                },
-            ),
             onDownloadInstallClick = {
                 if (app.gamenative.launch.LaunchReadiness.pending) {
                     showReadiness = true

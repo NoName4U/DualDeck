@@ -779,42 +779,6 @@ private fun AdvancedRows(state: ContainerConfigState, isBionic: Boolean, vortek:
             },
         )
     }
-    if (isBionic && app.gamenative.BuildConfig.XR_BUILD && !default) {
-        val xrRates = listOf(72, 90, 120)
-        SettingsListDropdown(
-            colors = settingsTileColors(),
-            title = { Text(text = stringResource(R.string.xr_refresh_rate)) },
-            value = xrRates.indexOf(config.xrRefreshRate).coerceAtLeast(0),
-            items = xrRates.map { "$it Hz" },
-            onItemSelected = { idx ->
-                state.config.value = config.copy(xrRefreshRate = xrRates[idx])
-            },
-        )
-        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-            Text(text = stringResource(R.string.xr_render_scale))
-            ThemedSlider(
-                value = config.xrRenderScale.toFloat(),
-                onValueChange = { newValue ->
-                    val stepped = ((newValue.roundToInt() + 2) / 5 * 5).coerceIn(25, 100)
-                    state.config.value = config.copy(xrRenderScale = stepped)
-                },
-                valueRange = 25f..100f,
-                colors = PluviaTheme.sliderColors(),
-            )
-            Text(text = "${config.xrRenderScale}%")
-        }
-        if (config.windowsVrEnabled) {
-            SettingsSwitch(
-                colors = settingsTileColorsAlt(),
-                title = { Text(text = stringResource(R.string.xr_open_composite_toggle)) },
-                subtitle = { Text(text = stringResource(R.string.xr_open_composite_toggle_desc)) },
-                state = config.openCompositeEnabled,
-                onCheckedChange = { checked ->
-                    state.config.value = config.copy(openCompositeEnabled = checked)
-                },
-            )
-        }
-    }
     SettingsSwitch(
         colors = settingsTileColorsAlt(),
         title = { Text(text = stringResource(R.string.use_dri3)) },

@@ -62,11 +62,6 @@ enum class AppFilter(
         icon = Icons.Default.HourglassEmpty,
     ),
 
-    VR(
-        code = 0x2000,
-        displayTextRes = R.string.app_filter_vr,
-        icon = Icons.Filled.VrHeadset,
-    ),
     // ALPHABETIC(
     //     code = 0x20,
     //     displayText = "Alphabetic",

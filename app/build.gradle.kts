@@ -71,7 +71,6 @@ android {
         minSdk = 26
 
         manifestPlaceholders["screenOrientation"] = "unspecified"
-        buildConfigField("boolean", "XR_BUILD", "false")
 
         // DualDeck builds count up from CI's run number; a local build is build 0. The base keeps
         // the version code above GameNative's, so a DualDeck build always installs over it.

@@ -754,9 +754,8 @@ class LibraryViewModel @Inject constructor(
                     allowedApps?.contains(item.id) ?: true
                 }
                 .filter { item ->
-                    val inTypeBucket = !item.isVrOnly && currentFilter.any { item.type == it }
-                    val inVrBucket = item.isVrGame && currentState.appInfoSortType.contains(AppFilter.VR)
-                    inTypeBucket || inVrBucket
+                    // VR-only games need a headset, so they never show.
+                    !item.isVrOnly && currentFilter.any { item.type == it }
                 }
                 .filter { item ->
                     if (currentState.appInfoSortType.contains(AppFilter.SHARED)) {

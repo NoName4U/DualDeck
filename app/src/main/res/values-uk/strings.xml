@@ -1631,7 +1631,6 @@
     <string name="export_files_cancelled">Експорт скасовано</string>
     <string name="export_files_no_container">Запустіть гру один раз, щоб створити її контейнер, а потім експортуйте файли.</string>
     <string name="export_files_failed_header">Не вдалося експортувати ці файли:</string>
-    <string name="app_filter_vr">VR-гра</string>
     <string name="option_manage_mods">Керування модами Nexus</string>
     <string name="nexus_search_clear">Очистити пошук</string>
     <string name="nexus_filter_all">Усі</string>
@@ -2246,7 +2245,6 @@
     <string name="power_control_strategy_aggressive_desc">Максимізує продуктивність на виявлених вузьких місцях</string>
     <string name="power_control_strategy_conservative">Консервативна</string>
     <string name="power_control_strategy_conservative_desc">Поступові налаштування з акцентом на стабільність</string>
-    <string name="launch_immersive_mode">Запустити в іммерсивному режимі (VR)</string>
     <string name="quick_menu_tab_immersive">Іммерсивний</string>
     <string name="immersive_passthrough">Passthrough</string>
     <string name="immersive_passthrough_desc">Бачити реальне оточення крізь віртуальний екран</string>
@@ -2273,7 +2271,6 @@
     <string name="favorite_removed_named">%1$s видалено з вибраного</string>
     <string name="favorite_added">Додано до вибраного</string>
     <string name="favorite_added_named">%1$s додано до вибраного</string>
-    <string name="xr_refresh_rate">Частота оновлення VR</string>
     <string name="nexus_plan_review_title">Перевірка розміщення</string>
     <string name="nexus_plan_coverage">Заплановано файлів: %1$d із %2$d • пропущено: %3$d • потребують перевірки: %4$d</string>
     <string name="nexus_plan_ranked">Ранжовані пропозиції</string>
@@ -2364,10 +2361,6 @@
     <string name="immersive_windows_vr_restart_required">Зміни середовища виконання та сумісності набудуть чинності після наступного запуску.</string>
     <string name="immersive_windows_vr_export">Експортувати діагностику Windows VR</string>
     <string name="immersive_windows_vr_export_desc">Зберегти стислий звіт про події середовища виконання</string>
-    <string name="xr_windows_vr_toggle">Запускати як VR-застосунок (експериментально)</string>
-    <string name="xr_open_composite_toggle">Сумісність зі SteamVR (OpenVR)</string>
-    <string name="xr_open_composite_toggle_desc">Запускає ігри, створені для SteamVR, через OpenComposite. Увімкніть, якщо гра повідомляє, що SteamVR не запущено, або залишається пласкою з увімкненим VR-режимом.</string>
-    <string name="xr_render_scale">Масштаб рендерингу VR</string>
     <string name="settings_interface_verbose_boot_title">Докладний прогрес запуску</string>
     <string name="settings_interface_verbose_boot_subtitle">Показувати поточний крок і реальний прогрес під час запуску контейнера</string>
     <string name="boot_progress_preparing">Підготовка контейнера</string>

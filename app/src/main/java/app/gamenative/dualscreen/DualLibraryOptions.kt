@@ -134,5 +134,4 @@ private val STATUS_FILTERS = listOf(
     AppFilter.INSTALLED,
     AppFilter.SHARED,
     AppFilter.EXPIRED,
-    AppFilter.VR,
 )

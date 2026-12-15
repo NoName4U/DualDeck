@@ -1573,7 +1573,6 @@
     <string name="export_files_cancelled">Export abgebrochen</string>
     <string name="export_files_no_container">Starte das Spiel einmal, um seinen Container zu erstellen, und exportiere dann Dateien.</string>
     <string name="export_files_failed_header">Diese Dateien konnten nicht exportiert werden:</string>
-    <string name="app_filter_vr">VR-Spiel</string>
     <string name="option_manage_mods">Nexus-Mods verwalten</string>
     <string name="nexus_search_clear">Suche löschen</string>
     <string name="nexus_filter_all">Alle</string>
@@ -2182,7 +2181,6 @@
     <string name="power_control_strategy_aggressive_desc">Leistung bei erkannten Engpässen maximieren</string>
     <string name="power_control_strategy_conservative">Konservativ</string>
     <string name="power_control_strategy_conservative_desc">Schrittweise Anpassungen mit Fokus auf Stabilität</string>
-    <string name="launch_immersive_mode">Im immersiven Modus starten (VR)</string>
     <string name="quick_menu_tab_immersive">Immersiv</string>
     <string name="immersive_passthrough">Passthrough</string>
     <string name="immersive_passthrough_desc">Sieh deine reale Umgebung durch den virtuellen Bildschirm</string>
@@ -2209,7 +2207,6 @@
     <string name="favorite_removed_named">%1$s aus Favoriten entfernt</string>
     <string name="favorite_added">Zu Favoriten hinzugefügt</string>
     <string name="favorite_added_named">%1$s zu Favoriten hinzugefügt</string>
-    <string name="xr_refresh_rate">VR-Bildwiederholrate</string>
     <string name="nexus_plan_review_title">Platzierung prüfen</string>
     <string name="nexus_plan_coverage">%1$d von %2$d Dateien geplant • %3$d ignoriert • %4$d zu prüfen</string>
     <string name="nexus_plan_ranked">Sortierte Vorschläge</string>
@@ -2300,10 +2297,6 @@
     <string name="immersive_windows_vr_restart_required">Änderungen an Runtime und Kompatibilität gelten ab dem nächsten Start.</string>
     <string name="immersive_windows_vr_export">Windows-VR-Diagnose exportieren</string>
     <string name="immersive_windows_vr_export_desc">Den begrenzten Bericht der Runtime-Ereignisse speichern</string>
-    <string name="xr_windows_vr_toggle">Als VR-App ausführen (experimentell)</string>
-    <string name="xr_open_composite_toggle">SteamVR-(OpenVR-)Kompatibilität</string>
-    <string name="xr_open_composite_toggle_desc">Leitet für SteamVR entwickelte Spiele über OpenComposite. Aktivieren, wenn das Spiel meldet, dass SteamVR nicht läuft, oder im VR-Modus flach bleibt.</string>
-    <string name="xr_render_scale">VR-Renderskalierung</string>
     <string name="settings_interface_verbose_boot_title">Detaillierter Startfortschritt</string>
     <string name="settings_interface_verbose_boot_subtitle">Aktuellen Schritt und einen echten Fortschrittsbalken anzeigen, während ein Container startet</string>
     <string name="boot_progress_preparing">Container wird vorbereitet</string>

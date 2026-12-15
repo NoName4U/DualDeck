@@ -91,7 +91,6 @@
     <string name="private_branch_password_success">ブランチのロックが解除されました！</string>
     <string name="private_branch_password_invalid">無効なアクセスコードです</string>
     <string name="run_app">プレイ</string>
-    <string name="launch_immersive_mode">イマーシブモード（VR）で起動</string>
     <string name="download_prompt_title">アプリをインストール</string>
     <string name="cancel_download_prompt_title">ダウンロードのキャンセル</string>
     <string name="acknowledge">OK</string>
@@ -790,7 +789,6 @@
     <string name="app_filter_demo">デモ</string>
     <string name="app_filter_playtest">プレイテスト</string>
     <string name="filter_expired">期限切れ</string>
-    <string name="app_filter_vr">VRゲーム</string>
 
     <!-- Login & Connection -->
     <string name="connecting_to_steam">Steamに接続中…</string>
@@ -2417,7 +2415,6 @@
     <string name="power_control_strategy_aggressive_desc">検出されたボトルネックのパフォーマンスを最大化</string>
     <string name="power_control_strategy_conservative">保守的</string>
     <string name="power_control_strategy_conservative_desc">安定性を重視した漸進的な調整</string>
-    <string name="xr_refresh_rate">VRリフレッシュレート</string>
     <string name="nexus_previous_rule_page">前の配置ルールページ</string>
     <string name="nexus_next_rule_page">次の配置ルールページ</string>
     <string name="nexus_placement_rule_range">配置ルール %1$d～%2$d / %3$d</string>
@@ -2425,10 +2422,6 @@
     <string name="binding_mode_sequence">シーケンス</string>
     <string name="binding_sequence_delay_ms">シーケンス遅延 (ミリ秒)</string>
     <string name="binding_sequence_current_format">%1$s（%2$d ミリ秒）</string>
-    <string name="xr_windows_vr_toggle">VRアプリとして実行（試験的）</string>
-    <string name="xr_open_composite_toggle">SteamVR（OpenVR）互換</string>
-    <string name="xr_open_composite_toggle_desc">SteamVR向けに作られたゲームをOpenCompositeで動かします。ゲームがSteamVRが起動していないと表示する場合や、VRモードでも平面のままの場合に有効にしてください。</string>
-    <string name="xr_render_scale">VRレンダースケール</string>
     <string name="gyro_aiming">ジャイロエイム</string>
     <string name="gyro_settings_title">ジャイロ設定</string>
     <string name="gyro_section_output">出力とモーション</string>

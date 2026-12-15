@@ -1103,7 +1103,6 @@ object PrefManager {
     var libraryFilter: EnumSet<AppFilter>
         get() {
             val defaultFilter = EnumSet.of(AppFilter.GAME, AppFilter.SHARED)
-            if (BuildConfig.XR_BUILD) defaultFilter.add(AppFilter.VR)
             val value = getPref(LIBRARY_FILTER, AppFilter.toFlags(defaultFilter))
             return AppFilter.fromFlags(value)
         }

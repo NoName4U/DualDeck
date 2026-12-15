@@ -1650,7 +1650,6 @@
     <string name="export_files_cancelled">导出已取消</string>
     <string name="export_files_no_container">请先启动一次游戏以创建其容器，然后再导出文件。</string>
     <string name="export_files_failed_header">以下文件无法导出：</string>
-    <string name="app_filter_vr">VR 游戏</string>
     <string name="option_manage_mods">管理 Nexus 模组</string>
     <string name="nexus_search_clear">清除搜索</string>
     <string name="nexus_filter_all">全部</string>
@@ -2256,7 +2255,6 @@
     <string name="power_control_strategy_aggressive_desc">最大化检测到的瓶颈性能</string>
     <string name="power_control_strategy_conservative">保守</string>
     <string name="power_control_strategy_conservative_desc">渐进式调整，注重稳定性</string>
-    <string name="launch_immersive_mode">以沉浸模式启动（VR）</string>
     <string name="quick_menu_tab_immersive">沉浸</string>
     <string name="immersive_passthrough">透视</string>
     <string name="immersive_passthrough_desc">透过虚拟屏幕查看周围的真实环境</string>
@@ -2283,7 +2281,6 @@
     <string name="favorite_removed_named">已将 %1$s 从收藏中移除</string>
     <string name="favorite_added">已添加到收藏</string>
     <string name="favorite_added_named">已将 %1$s 添加到收藏</string>
-    <string name="xr_refresh_rate">VR 刷新率</string>
     <string name="nexus_plan_review_title">放置审核</string>
     <string name="nexus_plan_coverage">已规划 %1$d/%2$d 个文件 • 已忽略 %3$d 个 • %4$d 个需要审核</string>
     <string name="nexus_plan_ranked">建议排名</string>
@@ -2374,10 +2371,6 @@
     <string name="immersive_windows_vr_restart_required">运行时和兼容性更改将在下次启动时生效。</string>
     <string name="immersive_windows_vr_export">导出 Windows VR 诊断</string>
     <string name="immersive_windows_vr_export_desc">保存精简的运行时事件报告</string>
-    <string name="xr_windows_vr_toggle">以 VR 应用运行（实验性）</string>
-    <string name="xr_open_composite_toggle">SteamVR (OpenVR) 兼容</string>
-    <string name="xr_open_composite_toggle_desc">通过 OpenComposite 运行为 SteamVR 开发的游戏。若游戏提示 SteamVR 未运行，或开启 VR 模式后仍为平面显示，请开启此项。</string>
-    <string name="xr_render_scale">VR 渲染比例</string>
     <string name="settings_interface_verbose_boot_title">详细启动进度</string>
     <string name="settings_interface_verbose_boot_subtitle">在容器启动时显示当前步骤和真实进度条</string>
     <string name="boot_progress_preparing">正在准备容器</string>

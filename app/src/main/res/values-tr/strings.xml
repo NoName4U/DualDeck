@@ -92,7 +92,6 @@
     <string name="private_branch_password_success">Dalın kilidi açıldı!</string>
     <string name="private_branch_password_invalid">Geçersiz erişim kodu</string>
     <string name="run_app">Oyna</string>
-    <string name="launch_immersive_mode">Sürükleyici modda başlat (VR)</string>
     <string name="download_prompt_title">Uygulamayı yükle</string>
     <string name="cancel_download_prompt_title">İndirmeyi iptal et</string>
     <string name="acknowledge">Tamam</string>
@@ -696,7 +695,6 @@
     <string name="app_filter_demo">Demo</string>
     <string name="app_filter_playtest">Oyun testi</string>
     <string name="filter_expired">Süresi dolmuş</string>
-    <string name="app_filter_vr">VR oyunu</string>
     <string name="connecting_to_steam">Steam’e bağlanılıyor…</string>
     <string name="no_connection_to_steam">Steam bağlantısı yok</string>
     <string name="retry_steam_connection">Steam bağlantısını yeniden dene</string>
@@ -2211,7 +2209,6 @@
     <string name="power_control_strategy_aggressive_desc">Algılanan darboğazlarda performansı en yükseğe çıkarır</string>
     <string name="power_control_strategy_conservative">Tutucu</string>
     <string name="power_control_strategy_conservative_desc">Kararlılığa odaklanarak kademeli ayarlar</string>
-    <string name="xr_refresh_rate">VR yenileme hızı</string>
     <string name="nexus_previous_rule_page">Önceki yerleşim kuralı sayfası</string>
     <string name="nexus_next_rule_page">Sonraki yerleşim kuralı sayfası</string>
     <string name="nexus_placement_rule_range">Yerleşim kuralları %1$d–%2$d / %3$d</string>
@@ -2219,10 +2216,6 @@
     <string name="binding_mode_sequence">Sıra</string>
     <string name="binding_sequence_delay_ms">Sıra gecikmesi (ms)</string>
     <string name="binding_sequence_current_format">%1$s (%2$d ms)</string>
-    <string name="xr_windows_vr_toggle">VR uygulaması olarak çalıştır (deneysel)</string>
-    <string name="xr_open_composite_toggle">SteamVR (OpenVR) uyumluluğu</string>
-    <string name="xr_open_composite_toggle_desc">SteamVR için yapılmış oyunları OpenComposite üzerinden yönlendirir. Oyun SteamVR çalışmıyor diyorsa veya VR modu açıkken düz kalıyorsa açın.</string>
-    <string name="xr_render_scale">VR işleme ölçeği</string>
     <string name="gyro_aiming">Jiroskop nişanı</string>
     <string name="gyro_settings_title">Jiroskop ayarları</string>
     <string name="gyro_section_output">Çıkış ve hareket</string>
