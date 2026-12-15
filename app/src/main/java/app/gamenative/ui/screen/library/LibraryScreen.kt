@@ -401,8 +401,9 @@ private fun LibraryScreenContent(
     var selectedLibraryItem by remember { mutableStateOf<LibraryItem?>(null) }
 
     val dualScreenShown by DualScreenLibrary.secondScreenShown.collectAsState()
-    val dualClassicView by DualScreenLibrary.classicView.collectAsState()
-    val dualStyled = dualScreenShown && !dualClassicView
+    // With the bottom screen on, the top is DualDeck's: the highlighted game, or the big Library grid.
+    val dualLibraryTop by DualScreenLibrary.classicView.collectAsState()
+    val dualStyled = dualScreenShown
     // DualDeck: share the library with the second screen and take its open/play requests.
     DualScreenLibraryHost(
         items = state.appInfoList,
@@ -440,6 +441,9 @@ private fun LibraryScreenContent(
             onIsSearching(false)
             onSearchQuery("")
         },
+        tabs = state.visibleLibraryTabs.map { stringResource(it.labelResId) },
+        tabIndex = state.visibleLibraryTabs.indexOf(state.currentTab),
+        onSelectTab = { index -> state.visibleLibraryTabs.getOrNull(index)?.let(onTabChanged) },
     )
     // 3DS-style: the top screen shows the highlighted game while the bottom screen shows the grid.
     val dualHome = dualStyled
@@ -1257,6 +1261,8 @@ private fun LibraryScreenContent(
             Box(modifier = Modifier.fillMaxSize()) {
                 if (dualHome && state.isSearching) {
                     DualSearchTop(query = state.searchQuery, onQuery = onSearchQuery, modifier = Modifier.fillMaxSize())
+                } else if (dualHome && dualLibraryTop) {
+                    app.gamenative.dualscreen.DualLibraryTop(Modifier.fillMaxSize())
                 } else if (dualHome) {
                     DualScreenHero(Modifier.fillMaxSize())
                 } else {
@@ -1475,12 +1481,6 @@ private fun LibraryScreenContent(
                 DualLibraryOptions(
                     state = state,
                     isSteamConnected = isSteamConnected,
-                    showLayouts = dualClassicView,
-                    currentView = currentPaneType,
-                    onViewChanged = { newPaneType ->
-                        PrefManager.libraryLayout = newPaneType
-                        savedPaneType = newPaneType
-                    },
                     onClose = { onOptionsPanelToggle(false) },
                     onFilterChanged = onFilterChanged,
                     onSortOptionChanged = onSortOptionChanged,

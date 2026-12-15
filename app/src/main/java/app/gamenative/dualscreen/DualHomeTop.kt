@@ -272,7 +272,7 @@ private fun ShoulderTag(text: String, u: Dp, modifier: Modifier, onClick: () -> 
 
 /** "Steam · 41 h played · Last played 2 days ago", or what's known of it. */
 @Composable
-private fun subtitle(game: LibraryItem, owned: app.gamenative.data.OwnedGames?): String {
+internal fun subtitle(game: LibraryItem, owned: app.gamenative.data.OwnedGames?): String {
     val parts = mutableListOf(sourceLabel(game.gameSource))
     val minutes = owned?.playtimeForever ?: 0
     if (minutes > 0) parts += stringResource(R.string.dualdeck_hours_played, playTimeText(minutes))

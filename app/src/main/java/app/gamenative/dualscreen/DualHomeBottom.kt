@@ -87,7 +87,6 @@ internal fun DualScreenLibraryPane() {
     val openedAppId by DualScreenLibrary.openedAppId.collectAsState()
     val focusedIndex by DualScreenLibrary.focusedIndex.collectAsState()
     val gridSize by DualScreenLibrary.gridSize.collectAsState()
-    val classic by DualScreenLibrary.classicView.collectAsState()
     val canLoadMore by DualScreenLibrary.canLoadMore.collectAsState()
     val installedOnly by DualScreenLibrary.installedOnly.collectAsState()
     val games = DualScreenLibrary.games(items)
@@ -154,7 +153,6 @@ internal fun DualScreenLibraryPane() {
                     gridSize = gridSize,
                     focusedIndex = focusedIndex,
                     openedAppId = openedAppId,
-                    classic = classic,
                     showEmptySlots = !canLoadMore,
                     showAllGamesTile = installedOnly && !canLoadMore,
                     modifier = Modifier.fillMaxWidth().weight(1f),
@@ -246,7 +244,6 @@ private fun ChicletGrid(
     gridSize: DualGridSize,
     focusedIndex: Int,
     openedAppId: String?,
-    classic: Boolean,
     showEmptySlots: Boolean,
     showAllGamesTile: Boolean,
     modifier: Modifier,
@@ -298,8 +295,8 @@ private fun ChicletGrid(
                                     if (!alreadyHighlighted) DualSounds.nav()
                                     when {
                                         game.appId == openedAppId && game.isInstalled -> DualScreenLibrary.actions.onPlay(game)
-                                        // In classic view, or on a second tap, open the game's page.
-                                        classic || alreadyHighlighted || openedAppId != null ->
+                                        // A second tap opens the game's page.
+                                        alreadyHighlighted || openedAppId != null ->
                                             DualScreenLibrary.openRequests.tryEmit(game)
                                     }
                                 },
@@ -344,7 +341,7 @@ private fun Scrollbar(gridState: LazyGridState, columns: Int, rows: Int, slots: 
  * art. Without a logo, the banner or the name stands in.
  */
 @Composable
-private fun ChicletTile(
+internal fun ChicletTile(
     game: LibraryItem,
     size: Dp,
     highlighted: Boolean,

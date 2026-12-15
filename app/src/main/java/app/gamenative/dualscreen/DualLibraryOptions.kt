@@ -1,18 +1,11 @@
 package app.gamenative.dualscreen
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.filled.PhotoAlbum
-import androidx.compose.material.icons.filled.PhotoSizeSelectActual
-import androidx.compose.material.icons.filled.ViewCarousel
-import androidx.compose.material.icons.filled.ViewWeek
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import app.gamenative.R
 import app.gamenative.ui.data.LibraryState
 import app.gamenative.ui.enums.AppFilter
-import app.gamenative.ui.enums.PaneType
 import app.gamenative.ui.enums.SortOption
 
 /** The library's filters and sort, laid out for the bottom touch screen. */
@@ -20,9 +13,6 @@ import app.gamenative.ui.enums.SortOption
 fun DualLibraryOptions(
     state: LibraryState,
     isSteamConnected: Boolean,
-    showLayouts: Boolean,
-    currentView: PaneType,
-    onViewChanged: (PaneType) -> Unit,
     onClose: () -> Unit,
     onFilterChanged: (AppFilter) -> Unit,
     onSortOptionChanged: (SortOption) -> Unit,
@@ -76,23 +66,6 @@ fun DualLibraryOptions(
                     ),
                 )
             }
-        }
-        // Layouts only matter in classic view, where GameNative's library is on top.
-        if (showLayouts) {
-            add(
-                DualOptionSection(
-                    stringResource(R.string.library_layout_title),
-                    listOf(
-                        Triple(PaneType.LIST, R.string.library_layout_list, Icons.AutoMirrored.Filled.List),
-                        Triple(PaneType.GRID_CAPSULE, R.string.library_layout_capsule, Icons.Filled.PhotoAlbum),
-                        Triple(PaneType.GRID_HERO, R.string.library_layout_hero, Icons.Filled.PhotoSizeSelectActual),
-                        Triple(PaneType.CAROUSEL, R.string.library_layout_carousel, Icons.Filled.ViewCarousel),
-                        Triple(PaneType.ROW, R.string.library_layout_shelf, Icons.Filled.ViewWeek),
-                    ).map { (type, label, icon) ->
-                        DualOption(stringResource(label), icon, currentView == type) { onViewChanged(type) }
-                    },
-                ),
-            )
         }
     }
 

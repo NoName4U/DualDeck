@@ -164,7 +164,7 @@ object DualScreenLibrary {
     /** OLED black (default) or the classic cream look. Saved between launches. */
     val theme = MutableStateFlow(DualThemeMode.OLED)
 
-    /** True to keep GameNative's own library on the top screen. Saved between launches. */
+    /** True for the "Library" top screen: a big grid of games instead of the highlighted game. Saved between launches. */
     val classicView = MutableStateFlow(false)
 
     /** True while the bottom screen shows the library. */
@@ -175,6 +175,10 @@ object DualScreenLibrary {
 
     /** Name of the library tab shown, such as "Steam". */
     val tabLabel = MutableStateFlow("")
+
+    /** Names of the library tabs, and which one is shown, for the Library top screen's tab bar. */
+    val tabs = MutableStateFlow<List<String>>(emptyList())
+    val tabIndex = MutableStateFlow(0)
 
     /** Steam play times by Steam app id, once fetched. */
     val steamPlaytimes = MutableStateFlow<Map<Int, OwnedGames>>(emptyMap())
@@ -209,9 +213,9 @@ object DualScreenLibrary {
     /** Set by the library screen while it's shown. */
     internal var actions: DualScreenActions = DualScreenActions()
 
-    /** True when the top screen shows the highlighted game and the controller drives the bottom grid. */
+    /** True when the library is up with no page or menu over it, so the controller moves the highlight. */
     fun isHomeActive(): Boolean =
-        secondScreenShown.value && libraryVisible.value && !classicView.value && openedAppId.value == null && !libraryBusy.value
+        secondScreenShown.value && libraryVisible.value && openedAppId.value == null && !libraryBusy.value
 
     fun games(list: List<LibraryItem> = items.value): List<LibraryItem> = list
 
@@ -246,14 +250,28 @@ object DualScreenLibrary {
     private fun prefs(context: Context) =
         context.applicationContext.getSharedPreferences("dualdeck_dual_screen", Context.MODE_PRIVATE)
 
+    /** The Library top screen's grid: two rows, six columns to a screen. */
+    const val TOP_ROWS = 2
+    const val TOP_PAGE = TOP_ROWS * 6
+
     private const val PREF_GRID = "grid_size"
     private const val PREF_CLASSIC = "classic_view"
     private const val PREF_THEME = "theme"
 
-    /** Moves the highlight through the grid, which scrolls up and down. */
+    /**
+     * Moves the highlight. With the Library top screen it follows that screen's grid, which runs in
+     * columns of [TOP_ROWS] and scrolls sideways; otherwise the bottom grid, which scrolls up and down.
+     */
     internal fun move(dx: Int, dy: Int) {
         val count = games().size
         if (count == 0) return
+        if (classicView.value) {
+            val i = focusedIndex.value.coerceIn(0, count - 1)
+            focusedIndex.value = topGridMove(i, count, dx, dy)
+            if (focusedIndex.value != i) DualSounds.nav()
+            maybeLoadMore()
+            return
+        }
         val columns = gridSize.value.columns
         val i = focusedIndex.value.coerceIn(0, count - 1)
         val col = i % columns
@@ -273,13 +291,32 @@ object DualScreenLibrary {
         maybeLoadMore()
     }
 
-    /** Jumps a screenful up or down (L2/R2). */
+    /** Where a D-pad step goes in the Library top screen's grid: [TOP_ROWS] games to a column. */
+    internal fun topGridMove(i: Int, count: Int, dx: Int, dy: Int): Int {
+        val row = i % TOP_ROWS
+        val target = when {
+            dx > 0 -> i + TOP_ROWS
+            dx < 0 -> i - TOP_ROWS
+            dy > 0 && row < TOP_ROWS - 1 -> i + 1
+            dy < 0 && row > 0 -> i - 1
+            else -> i
+        }
+        return when {
+            target in 0 until count -> target
+            // Right onto a short last column: its last game.
+            dx > 0 && (i / TOP_ROWS + 1) * TOP_ROWS < count -> count - 1
+            else -> i
+        }
+    }
+
+    /** Jumps a screenful (L2/R2). */
     internal fun flipPage(delta: Int) {
         val count = games().size
         if (count == 0) return
         val size = gridSize.value
         val i = focusedIndex.value.coerceIn(0, count - 1)
-        focusedIndex.value = (i + delta * size.pageSize).coerceIn(i % size.columns, count - 1)
+        val (page, step) = if (classicView.value) TOP_PAGE to TOP_ROWS else size.pageSize to size.columns
+        focusedIndex.value = (i + delta * page).coerceIn(i % step, count - 1)
         if (focusedIndex.value != i) DualSounds.nav()
         maybeLoadMore()
     }
@@ -306,6 +343,7 @@ internal class DualScreenActions(
     val onNextTab: () -> Unit = {},
     val onToggleInstalled: () -> Unit = {},
     val onCloseSearch: () -> Unit = {},
+    val onSelectTab: (Int) -> Unit = {},
 )
 
 /** Shows [DualScreenLibraryPane] on the first presentation display that isn't the activity's own. */
@@ -474,6 +512,9 @@ fun DualScreenLibraryHost(
     onToggleInstalled: () -> Unit = {},
     searching: Boolean = false,
     onCloseSearch: () -> Unit = {},
+    tabs: List<String> = emptyList(),
+    tabIndex: Int = 0,
+    onSelectTab: (Int) -> Unit = {},
 ) {
     val context = LocalContext.current
     val imageLoader = LocalCoilImageLoader.current
@@ -481,7 +522,7 @@ fun DualScreenLibraryHost(
     val currentActions by rememberUpdatedState(
         DualScreenActions(
             onPlay, onLoadMore, onSettings, onDownloads, onSearch, onFilters, onSystemMenu, onPreviousTab, onNextTab,
-            onToggleInstalled, onCloseSearch,
+            onToggleInstalled, onCloseSearch, onSelectTab,
         ),
     )
 
@@ -493,6 +534,8 @@ fun DualScreenLibraryHost(
         DualScreenLibrary.openedAppId.value = selectedAppId
         DualScreenLibrary.libraryBusy.value = busy
         DualScreenLibrary.tabLabel.value = tabLabel
+        DualScreenLibrary.tabs.value = tabs
+        DualScreenLibrary.tabIndex.value = tabIndex
         DualScreenLibrary.installedOnly.value = installedOnly
         DualScreenLibrary.searching.value = searching
         DualScreenLibrary.actions = currentActions
