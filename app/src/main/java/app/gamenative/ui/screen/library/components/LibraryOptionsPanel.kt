@@ -90,7 +90,6 @@ import app.gamenative.ui.theme.MenuColorScope
 import app.gamenative.ui.theme.PluviaTheme
 import app.gamenative.ui.theme.themePanelLayers
 import app.gamenative.ui.theme.themedPanelColor
-import app.gamenative.ui.util.MenuSoundOnOpenChange
 import app.gamenative.ui.util.adaptivePanelWidth
 import java.util.EnumSet
 
@@ -120,7 +119,6 @@ fun LibraryOptionsPanel(
     onClearCuratedLists: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    MenuSoundOnOpenChange(isOpen)
     val firstItemFocusRequester = remember { FocusRequester() }
     val currentIsOpen by rememberUpdatedState(isOpen)
 

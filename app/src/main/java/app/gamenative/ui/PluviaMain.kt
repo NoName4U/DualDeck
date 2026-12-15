@@ -87,7 +87,6 @@ import app.gamenative.service.ubisoft.UbisoftLoginGate
 import app.gamenative.service.ubisoft.UbisoftAuthManager
 import app.gamenative.service.ubisoft.UbisoftConstants
 import app.gamenative.service.amazon.AmazonService
-import app.gamenative.theme.ThemeManager
 import app.gamenative.ui.component.AchievementOverlay
 import app.gamenative.ui.component.ConnectionStatusBanner
 import app.gamenative.ui.component.GameInviteOverlay
@@ -114,9 +113,7 @@ import app.gamenative.ui.screen.settings.SettingsScreen
 import app.gamenative.ui.screen.xserver.XServerScreen
 import app.gamenative.ui.theme.PluviaTheme
 import app.gamenative.ui.util.LocalSnackbarHostController
-import app.gamenative.ui.util.ErrorSoundOnDialog
 import app.gamenative.ui.util.SnackbarManager
-import app.gamenative.ui.util.UiSoundCues
 import app.gamenative.ui.util.UiSoundLifecycle
 import app.gamenative.utils.BestConfigService
 import app.gamenative.utils.ContainerUtils
@@ -848,7 +845,6 @@ fun PluviaMain(
         }
     }
 
-    ErrorSoundOnDialog(msgDialogState.visible, msgDialogState.type)
     val onDismissRequest: (() -> Unit)?
     val onDismissClick: (() -> Unit)?
     val onConfirmClick: (() -> Unit)?
@@ -1310,9 +1306,6 @@ fun PluviaMain(
         enabled = state.currentScreen != PluviaScreen.XServer && state.currentScreen != PluviaScreen.WebView,
     )
     UiSoundLifecycle(gameRunning = state.currentScreen == PluviaScreen.XServer)
-    LaunchedEffect(state.currentScreen == PluviaScreen.XServer) {
-        ThemeManager.setGameRunning(state.currentScreen == PluviaScreen.XServer)
-    }
     BackHandler(enabled = state.loadingDialogVisible && !SteamService.keepAlive) {
         // TODO: Make prelaunch/loading operations cancellable so Back can exit safely.
     }
@@ -1326,7 +1319,6 @@ fun PluviaMain(
         },
         isAmoled = (state.appTheme == AppTheme.AMOLED),
         style = state.paletteStyle,
-        spec = ThemeManager.activeSpec.collectAsStateWithLifecycle().value,
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             LoadingDialog(
@@ -1810,7 +1802,6 @@ fun preLaunchApp(
     isOffline: Boolean = false,
     bootToContainer: Boolean = false,
 ) {
-    if (retryCount == 0) UiSoundCues.launch()
     setLoadingDialogVisible(true)
     // TODO: add a way to cancel
     // TODO: add fail conditions

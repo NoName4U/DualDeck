@@ -30,7 +30,6 @@ import app.gamenative.ui.component.focusRing
 import app.gamenative.ui.theme.DialogDefaultFocus
 import app.gamenative.ui.theme.PluviaTheme
 import app.gamenative.ui.theme.ThemedAlertDialog
-import app.gamenative.ui.util.DialogSound
 
 @Composable
 fun MessageDialog(
@@ -50,7 +49,6 @@ fun MessageDialog(
 ) {
     when {
         visible -> {
-            DialogSound()
             val focusDismiss = onDismissClick != null && defaultFocus == DialogDefaultFocus.Dismiss
             val focusConfirm = !focusDismiss && defaultFocus != DialogDefaultFocus.None
             val messageScroll = rememberScrollState()

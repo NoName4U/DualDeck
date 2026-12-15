@@ -53,7 +53,6 @@ import app.gamenative.ui.theme.PluviaTheme
 import app.gamenative.ui.theme.ThemedAlertDialog
 import app.gamenative.ui.theme.settingsTileColors
 import app.gamenative.ui.theme.settingsTileColorsAlt
-import app.gamenative.ui.util.UiSoundCues
 import app.gamenative.ui.component.settings.SettingsSwitch
 import com.winlator.inputcontrols.Binding
 import java.util.Locale
@@ -94,14 +93,7 @@ fun GestureRow(
                 )
             },
             state = enabled,
-            onCheckedChange = if (UiSoundCues.hooksEnabled) {
-                { checked: Boolean ->
-                    UiSoundCues.toggle(checked)
-                    onEnabledChange(checked)
-                }
-            } else {
-                onEnabledChange
-            },
+            onCheckedChange = onEnabledChange,
         )
         if (enabled && expandedContent != null) {
             GestureSubSettings { expandedContent() }
@@ -188,7 +180,6 @@ fun SettingsSliderBlock(
         val nextValue = adjustSettingsSliderValue(value, valueRange, adjustmentStep, direction)
         if (nextValue != value) {
             onValueChange(nextValue)
-            UiSoundCues.slider(up = nextValue > value)
         }
     }
 

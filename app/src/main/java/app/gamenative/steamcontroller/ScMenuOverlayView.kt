@@ -6,7 +6,6 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import android.view.View
-import app.gamenative.ui.theme.ThemeViewColors
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.min
@@ -69,12 +68,12 @@ class ScMenuOverlayView(context: Context) : View(context), ScMenuOverlay {
     }
 
     private fun applyThemeColors() {
-        slotFill.color = ThemeViewColors.panel(Color.argb(200, 40, 44, 52))
-        slotFillHi.color = ThemeViewColors.accent(Color.argb(230, 33, 150, 243))
-        text.color = ThemeViewColors.text(Color.WHITE)
-        cursorFill.color = ThemeViewColors.focus(Color.argb(255, 255, 193, 7))
-        toastBg.color = ThemeViewColors.panel(Color.argb(190, 0, 0, 0))
-        toastTextPaint.color = ThemeViewColors.text(Color.WHITE)
+        slotFill.color = Color.argb(200, 40, 44, 52)
+        slotFillHi.color = Color.argb(230, 33, 150, 243)
+        text.color = Color.WHITE
+        cursorFill.color = Color.argb(255, 255, 193, 7)
+        toastBg.color = Color.argb(190, 0, 0, 0)
+        toastTextPaint.color = Color.WHITE
     }
 
     // Never consume touch events — input must pass through to the game.

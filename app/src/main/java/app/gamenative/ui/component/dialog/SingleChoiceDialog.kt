@@ -37,7 +37,6 @@ import app.gamenative.ui.component.ringSelectable
 import app.gamenative.ui.theme.DialogDefaultFocus
 import app.gamenative.ui.theme.PluviaTheme
 import app.gamenative.ui.theme.ThemedAlertDialog
-import app.gamenative.ui.util.DialogSound
 
 @Composable
 fun SingleChoiceDialog(
@@ -53,7 +52,6 @@ fun SingleChoiceDialog(
     if (!openDialog) {
         return
     }
-    DialogSound()
     val initialItem = remember { currentItem }
 
     ThemedAlertDialog(

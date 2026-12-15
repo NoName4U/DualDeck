@@ -21,7 +21,6 @@ import app.gamenative.R
 import app.gamenative.service.epic.EpicAuthClient
 import app.gamenative.service.epic.EpicConstants
 import app.gamenative.service.epic.EpicRedirectPage
-import app.gamenative.theme.ThemeManager
 import app.gamenative.ui.component.RingButton
 import app.gamenative.ui.component.RingTextButton
 import app.gamenative.ui.component.dialog.AuthWebViewDialog
@@ -92,7 +91,7 @@ class EpicOAuthActivity : ComponentActivity() {
         initialAuthUrl = authUrl
 
         setContent {
-            PluviaTheme(spec = ThemeManager.activeSpec.collectAsState().value) {
+            PluviaTheme {
                 AuthWebViewDialog(
                     isVisible = true,
                     url = authUrl,

@@ -13,7 +13,6 @@ import app.gamenative.R
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.lifecycle.lifecycleScope
-import app.gamenative.theme.ThemeManager
 import kotlinx.coroutines.launch
 import app.gamenative.service.rockstar.RockstarAuthManager
 import app.gamenative.service.rockstar.RockstarConstants
@@ -354,7 +353,7 @@ class RockstarOAuthActivity : ComponentActivity() {
         RockstarAuthManager.clearHandoffCookie()
 
         setContent {
-            PluviaTheme(spec = ThemeManager.activeSpec.collectAsState().value) {
+            PluviaTheme {
                 AuthWebViewDialog(
                     isVisible = true,
                     /* a page on the signin origin that is not the app itself */

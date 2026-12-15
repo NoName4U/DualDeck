@@ -97,7 +97,6 @@ import app.gamenative.ui.theme.themePanelLayers
 import app.gamenative.ui.theme.themedFocusRow
 import app.gamenative.ui.theme.themedPanelColor
 import app.gamenative.ui.theme.themedRowFocus
-import app.gamenative.ui.util.MenuSoundOnOpenChange
 import app.gamenative.ui.util.adaptivePanelWidth
 
 @Composable
@@ -107,7 +106,6 @@ fun GameOptionsPanel(
     options: List<AppMenuOption>,
     modifier: Modifier = Modifier,
 ) {
-    MenuSoundOnOpenChange(isOpen)
     val firstItemFocusRequester = remember { FocusRequester() }
 
     LaunchedEffect(isOpen) {

@@ -95,7 +95,6 @@ import app.gamenative.ui.component.RingIconButton
 import app.gamenative.ui.component.focusOnNavigationKey
 import app.gamenative.ui.component.focusRing
 import app.gamenative.ui.screen.PluviaScreen
-import app.gamenative.ui.screen.settings.ThemeManagerDialog
 import app.gamenative.ui.theme.MenuColorScope
 import app.gamenative.ui.theme.PluviaTheme
 import app.gamenative.ui.theme.ThemedDropdownMenu
@@ -104,7 +103,6 @@ import app.gamenative.ui.theme.themePanelLayers
 import app.gamenative.ui.theme.themedFocusRow
 import app.gamenative.ui.theme.themedPanelColor
 import app.gamenative.ui.theme.themedRowFocus
-import app.gamenative.ui.util.MenuSoundOnOpenChange
 import app.gamenative.ui.util.SteamIconImage
 import app.gamenative.ui.util.adaptivePanelWidth
 import app.gamenative.ui.util.shouldShowGamepadUI
@@ -295,7 +293,6 @@ fun SystemMenu(
     onAmazonLogoutClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    MenuSoundOnOpenChange(isOpen)
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
@@ -306,7 +303,6 @@ fun SystemMenu(
 
     var persona by remember { mutableStateOf<SteamFriend?>(null) }
     var selectedStatus by remember(persona) { mutableStateOf(persona?.state ?: EPersonaState.Online) }
-    var showThemeManager by rememberSaveable { mutableStateOf(false) }
     var showStatusPicker by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
@@ -342,14 +338,6 @@ fun SystemMenu(
     }
     BackHandler(enabled = isOpen && !showStatusPicker) {
         onDismiss()
-    }
-
-    if (showThemeManager) {
-        // Material pads small controls to a 48dp touch target; the focus outline is drawn on
-        // those padded bounds, so without this it is larger than the control it surrounds.
-        CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
-            ThemeManagerDialog(open = true, onDismiss = { showThemeManager = false })
-        }
     }
 
     val colorOnline = PluviaTheme.colors.statusInstalled
@@ -657,15 +645,6 @@ fun SystemMenu(
                             },
                             modifier = Modifier.focusProperties { up = rotateFocusRequester },
                             focusRequester = firstItemFocusRequester,
-                        )
-
-                        SystemMenuItem(
-                            text = stringResource(R.string.themes_title),
-                            icon = Icons.Default.Palette,
-                            onClick = {
-                                showThemeManager = true
-                                onDismiss()
-                            },
                         )
 
                         SystemMenuItem(

@@ -34,7 +34,6 @@ import app.gamenative.powercontrol.metrics.SystemMetricsSources
 import app.gamenative.powercontrol.metrics.ThermalHeadroom
 import app.gamenative.ui.data.PerformanceHudConfig
 import app.gamenative.ui.data.PerformanceHudSize
-import app.gamenative.ui.theme.ThemeViewColors
 import app.gamenative.utils.DateTimeUtils.formatRuntimeHours
 import java.util.ArrayDeque
 import java.util.Date
@@ -251,7 +250,7 @@ class PerformanceHudView(
         )
 
         backgroundDrawable.cornerRadius = appearance.cornerRadiusDp.dp.toFloat()
-        val panel = ThemeViewColors.darkPanel(Color.BLACK)
+        val panel = Color.BLACK
         backgroundDrawable.setColor(
             Color.argb(
                 (opacity * 255f).roundToInt(),

@@ -7,7 +7,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import app.gamenative.ui.component.PluviaSwitch
 import app.gamenative.ui.theme.PluviaTheme
-import app.gamenative.ui.util.UiSoundCues
 import app.gamenative.ui.component.settings.SettingsMenuLink
 import com.alorma.compose.settings.ui.base.internal.LocalSettingsGroupEnabled
 import com.alorma.compose.settings.ui.base.internal.SettingsTileColors
@@ -38,14 +37,7 @@ fun SettingsSwitchWithAction(
                 PluviaSwitch(
                     enabled = enabled,
                     checked = state,
-                    onCheckedChange = if (UiSoundCues.hooksEnabled) {
-                        { checked: Boolean ->
-                            UiSoundCues.toggle(checked)
-                            onCheckedChange(checked)
-                        }
-                    } else {
-                        onCheckedChange
-                    },
+                    onCheckedChange = onCheckedChange,
                     colors = PluviaTheme.switchColors(),
                 )
                 action?.invoke()
@@ -55,7 +47,6 @@ fun SettingsSwitchWithAction(
         tonalElevation = tonalElevation,
         shadowElevation = shadowElevation,
         onClick = {
-            UiSoundCues.toggle(!state)
             onCheckedChange(!state)
         },
     )

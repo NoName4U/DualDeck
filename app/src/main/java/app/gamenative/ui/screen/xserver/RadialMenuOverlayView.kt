@@ -9,7 +9,6 @@ import android.graphics.RectF
 import android.view.MotionEvent
 import android.view.View
 import app.gamenative.R
-import app.gamenative.ui.theme.ThemeViewColors
 import com.winlator.inputcontrols.RadialMenu
 import kotlin.math.cos
 import kotlin.math.min
@@ -86,10 +85,10 @@ internal class RadialMenuOverlayView(context: Context) : View(context) {
     }
 
     private fun resolveColors() {
-        selectionColor = ThemeViewColors.accent(secondaryColor)
-        sliceFillColor = ThemeViewColors.panel(scaledAlphaColor(primaryColor, 0.22f))
-        hubFillColor = ThemeViewColors.panel(scaledAlphaColor(primaryColor, 0.18f))
-        labelColor = ThemeViewColors.text(readableTextColor(primaryColor))
+        selectionColor = secondaryColor
+        sliceFillColor = scaledAlphaColor(primaryColor, 0.22f)
+        hubFillColor = scaledAlphaColor(primaryColor, 0.18f)
+        labelColor = readableTextColor(primaryColor)
     }
 
     fun setSelectedIndex(index: Int) {

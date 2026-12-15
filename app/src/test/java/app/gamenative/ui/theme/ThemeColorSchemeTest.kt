@@ -166,15 +166,4 @@ class ThemeColorSchemeTest {
         val colors = buildPluviaColors(spec, buildColorScheme(spec), 1f)
         assertEquals(0x30 / 255f, colors.bar.alpha, 0.01f)
     }
-
-    @Test
-    fun overlayColorsWithoutAThemeAreTheDefaults() {
-        for (c in listOf(0, 0xFFFFFFFF.toInt(), 0xD2282C34.toInt(), 0x80000000.toInt(), 0xFFFFC107.toInt())) {
-            assertEquals(c, ThemeViewColors.panel(c))
-            assertEquals(c, ThemeViewColors.darkPanel(c))
-            assertEquals(c, ThemeViewColors.accent(c))
-            assertEquals(c, ThemeViewColors.text(c))
-            assertEquals(c, ThemeViewColors.focus(c))
-        }
-    }
 }

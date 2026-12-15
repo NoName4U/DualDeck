@@ -7,7 +7,6 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.view.MotionEvent
 import android.view.View
-import app.gamenative.ui.theme.ThemeViewColors
 
 /**
  * Renders the split-trackpad keyboard ([ScKeyboard]) — left grid + right grid with both cursors + shift state.
@@ -45,10 +44,10 @@ class ScKeyboardOverlayView(context: Context) : View(context), ScKeyboardOverlay
     }
 
     private fun applyThemeColors() {
-        cell.color = ThemeViewColors.panel(Color.argb(210, 40, 44, 52))
-        cellHi.color = ThemeViewColors.accent(Color.argb(235, 33, 150, 243))
-        text.color = ThemeViewColors.text(Color.WHITE)
-        cursorFill.color = ThemeViewColors.focus(Color.argb(255, 255, 193, 7))
+        cell.color = Color.argb(210, 40, 44, 52)
+        cellHi.color = Color.argb(235, 33, 150, 243)
+        text.color = Color.WHITE
+        cursorFill.color = Color.argb(255, 255, 193, 7)
     }
     override fun onTouchEvent(event: MotionEvent?): Boolean = false
 

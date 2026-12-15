@@ -12,7 +12,6 @@ import androidx.compose.runtime.collectAsState
 import app.gamenative.service.ubisoft.UbisoftHelperConfig
 import app.gamenative.service.ubisoft.UbisoftLoginGate
 import app.gamenative.service.ubisoft.UbisoftWebLogin
-import app.gamenative.theme.ThemeManager
 import app.gamenative.ui.component.dialog.AuthWebViewDialog
 import app.gamenative.ui.theme.PluviaTheme
 import java.util.Locale
@@ -88,7 +87,7 @@ class UbisoftOAuthActivity : ComponentActivity() {
             return
         }
         setContent {
-            PluviaTheme(spec = ThemeManager.activeSpec.collectAsState().value) {
+            PluviaTheme {
                 AuthWebViewDialog(
                     isVisible = true,
                     url = loginUrl,
