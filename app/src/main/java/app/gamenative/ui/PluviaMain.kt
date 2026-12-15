@@ -132,7 +132,6 @@ import app.gamenative.utils.LaunchDependencies
 import app.gamenative.utils.LaunchSkip
 import app.gamenative.workshop.WorkshopManager
 import app.gamenative.workshop.compatibility.SlayTheSpireModTheSpireCompatibility
-import com.google.android.play.core.splitcompat.SplitCompat
 import com.winlator.container.Container
 import com.winlator.container.ContainerData
 import com.winlator.container.ContainerManager
@@ -1583,9 +1582,6 @@ fun PluviaMain(
                                 SnackbarManager.show(context.getString(R.string.back_press_exit_warning))
                             }
                         },
-                        onChat = {
-                            navController.navigate(PluviaScreen.Chat.route(it))
-                        },
                         onNavigateRoute = {
                             navController.navigate(it)
                         },
@@ -1602,27 +1598,6 @@ fun PluviaMain(
                         isSteamConnected = state.isSteamConnected,
                     )
                 }
-
-                /** Full Screen Chat **/
-                // Chat feature temporarily disabled - screen component removed
-                /* composable(
-                    route = "chat/{id}",
-                    arguments = listOf(
-                        navArgument(PluviaScreen.Chat.ARG_ID) {
-                            type = NavType.LongType
-                        },
-                    ),
-                ) {
-                    val id = it.arguments?.getLong(PluviaScreen.Chat.ARG_ID) ?: throw RuntimeException("Unable to get ID to chat")
-                    ChatScreen(
-                        friendId = id,
-                        onBack = {
-                            CoroutineScope(Dispatchers.Main).launch {
-                                navController.popBackStack()
-                            }
-                        },
-                    )
-                } */
 
                 /** Game Screen **/
                 composable(route = PluviaScreen.XServer.route) {
@@ -2123,9 +2098,6 @@ fun preLaunchApp(
         // Check if this is a Custom Game and validate executable selection before installing components
         // Skip the check if booting to container (Open Container menu option)
         val isCustomGame = gameSource == GameSource.CUSTOM_GAME
-
-        // set up Ubuntu file system — download required files and install
-        SplitCompat.install(context)
 
         if (!bootToContainer && !AnticheatGate.confirm(context, container, gameSource, useTemporaryOverride, setLoadingDialogVisible)) {
             if (useTemporaryOverride) {

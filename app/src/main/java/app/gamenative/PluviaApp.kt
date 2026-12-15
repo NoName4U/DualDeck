@@ -1,5 +1,6 @@
 package app.gamenative
 
+import android.app.Application
 import android.hardware.display.DisplayManager
 import android.os.Build
 import android.os.StrictMode
@@ -30,7 +31,6 @@ import app.gamenative.utils.downloader.ContainerFilesDownloader
 import java.io.File
 import javax.inject.Inject
 import kotlinx.coroutines.runBlocking
-import com.google.android.play.core.splitcompat.SplitCompatApplication
 
 // Add PostHog imports
 import com.winlator.container.Container
@@ -51,7 +51,7 @@ import kotlinx.coroutines.launch
 typealias NavChangedListener = NavController.OnDestinationChangedListener
 
 @HiltAndroidApp
-class PluviaApp : SplitCompatApplication() {
+class PluviaApp : Application() {
 
     @Inject lateinit var gogGameDao: GOGGameDao
     @Inject lateinit var amazonGameDao: AmazonGameDao

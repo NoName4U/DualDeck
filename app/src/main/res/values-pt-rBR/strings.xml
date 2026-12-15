@@ -126,7 +126,6 @@
     <string name="unity_mono_bleeding_edge">Unity Mono Bleeding Edge</string>
     <string name="denuvo">Denuvo</string>
     <string name="extreme">Extreme</string>
-    <string name="title_ubuntufs">Ubuntu FS</string>
     <string name="library_uninstall_failed">Falha na desinstalação: %1$s</string>
     <string name="epic_uninstall_error">Erro na desinstalação: %1$s</string>
     <string name="epic_dlc_no_download">Nenhum download disponível</string>

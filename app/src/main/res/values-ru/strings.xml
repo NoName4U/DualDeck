@@ -1236,7 +1236,6 @@ Ubuntu RootFs - releases.ubuntu.com/focal</string>
     <string name="tools_wine_processes_empty">Запущенные EXE не обнаружены.</string>
     <string name="template_percent">%1$d процент.</string>
     <string name="thumbstick_buttons_category">Кнопки джойстика</string>
-    <string name="title_ubuntufs">Ubuntu FS</string>
     <string name="toast_copied_size">Скопирован размер: %.2fx</string>
     <string name="toast_failed_log_save">Ошибка сохранения logcat в место назначения</string>
     <string name="toast_no_elements_to_copy">Нет других доступных элементов для копирования размера из</string>

@@ -11,8 +11,4 @@ sealed class PluviaScreen(val route: String) {
     // webview runtime destination; host is app.gamenative.html5.host.WebViewScreen
     data object WebView : PluviaScreen("webview")
     data object Settings : PluviaScreen("settings")
-    data object Chat : PluviaScreen("chat/{id}") {
-        fun route(id: Long) = "chat/$id"
-        const val ARG_ID = "id"
-    }
 }

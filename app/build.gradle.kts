@@ -98,10 +98,6 @@ android {
             ),
         )
 
-        ndk {
-            //abiFilters.addAll(listOf("arm64-v8a", "armeabi-v7a"))
-        }
-
         // Localization support - specify which languages to include
         resourceConfigurations += listOf(
             "en",      // English (default)
@@ -123,7 +119,6 @@ android {
             // TODO: Add more languages here using the ISO 639-1 locale code with regional qualifiers (e.g., "pt-rPT" for European Portuguese)
         )
 
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true
         }
@@ -187,8 +182,7 @@ android {
             excludes += "/META-INF/versions/9/OSGI-INF/MANIFEST.MF"
         }
         jniLibs {
-            // 'extractNativeLibs' was not enough to keep the jniLibs and
-            // the libs went missing after adding on-demand feature delivery
+            // Ship native libraries uncompressed-and-extracted; the launcher loads them by path.
             useLegacyPackaging = true
         }
     }
@@ -215,7 +209,6 @@ android {
         // the release-only lintVital pass fails on 150+ ExtraTranslation errors.
         disable += "ExtraTranslation"
     }
-    dynamicFeatures += setOf(":ubuntufs")
 
     // Configure Assets to be used in different variants
     sourceSets {
@@ -285,7 +278,6 @@ dependencies {
 
     // Chrome Custom Tabs for GOG OAuth
     implementation("androidx.browser:browser:1.8.0")
-    implementation("com.revenuecat.purchases:purchases:10.15.1")
     implementation("androidx.documentfile:documentfile:1.0.1")
 
     // JavaSteam
@@ -306,7 +298,6 @@ dependencies {
     implementation(libs.okhttp.dnsoverhttps)
 
     // Split Modules
-    implementation(libs.bundles.google)
 
 
     // Winlator
@@ -363,12 +354,6 @@ dependencies {
     // debugImplementation("com.squareup.leakcanary:leakcanary-android:3.0-alpha-8")
 
     // Testing
-    androidTestImplementation(platform(libs.androidx.compose.bom))
-    androidTestImplementation(libs.androidx.espresso.core)
-    androidTestImplementation(libs.androidx.junit)
-    androidTestImplementation(libs.androidx.room.testing)
-    androidTestImplementation(libs.androidx.runner)
-    androidTestImplementation(libs.androidx.ui.test.junit4)
     debugImplementation(libs.androidx.ui.test.manifest)
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)

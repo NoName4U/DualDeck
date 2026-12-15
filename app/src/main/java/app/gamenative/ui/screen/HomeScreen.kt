@@ -27,7 +27,6 @@ import app.gamenative.ui.theme.ThemeBackdrop
 @Composable
 fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel(),
-    onChat: (Long) -> Unit,
     onClickExit: () -> Unit,
     onClickPlay: (String, Boolean) -> Unit,
     onTestGraphics: (String) -> Unit,
@@ -93,7 +92,6 @@ private fun Preview_HomeScreenContent() {
             mutableStateOf(HomeDestination.Library)
         }
         HomeScreen(
-            onChat = {},
             onClickPlay = { _, _ -> },
             onTestGraphics = { },
             onPlayWithDiagnostics = { },

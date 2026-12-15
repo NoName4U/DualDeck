@@ -13,8 +13,7 @@ import timber.log.Timber
 
 /**
  * DualDeck's own menu music: one track, looped, while the app's menus are on screen. Quiet during
- * the launch intro, in games, with the app in the background, and while a music pack plays
- * instead. On by default; the sun popup on the bottom screen turns it off.
+ * the launch intro, in games and with the app in the background. On by default; the sun popup on the bottom screen turns it off.
  */
 object DualMenuMusic {
     private const val VOLUME = 0.5f
@@ -32,7 +31,6 @@ object DualMenuMusic {
     private var foreground = false
     private var gameRunning = false
     private var introPlaying = false
-    private var packMusic = false
 
     private val attributes = AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_GAME)
@@ -56,15 +54,12 @@ object DualMenuMusic {
     fun setGameRunning(value: Boolean) = main.post { gameRunning = value; reconcile() }
     fun setIntroPlaying(value: Boolean) = main.post { introPlaying = value; reconcile() }
 
-    /** True while a music pack's own menu music is on: that plays instead. */
-    fun setPackMusic(value: Boolean) = main.post { packMusic = value; reconcile() }
-
     private fun update() = main.post { reconcile() }
 
     private fun prefs(context: Context) =
         context.applicationContext.getSharedPreferences("dualdeck_dual_screen", Context.MODE_PRIVATE)
 
-    private fun shouldPlay() = enabled.value && foreground && !gameRunning && !introPlaying && !packMusic
+    private fun shouldPlay() = enabled.value && foreground && !gameRunning && !introPlaying
 
     private fun reconcile() {
         val ctx = context ?: return
@@ -76,7 +71,7 @@ object DualMenuMusic {
             player?.let { p -> runCatching { if (p.isPlaying) p.pause() } }
             abandonFocus(ctx)
             // Free the player in games and when turned off; keep it (and its place) otherwise.
-            if (!enabled.value || gameRunning || packMusic) release()
+            if (!enabled.value || gameRunning) release()
         }
     }
 

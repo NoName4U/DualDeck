@@ -78,23 +78,34 @@ fun NavigateSoundOnFocusGain(focused: Boolean) {
     }
 }
 
-/** Root hook: tells the cues whether the app is in the foreground, whether a game owns the screen, and about input. */
+/** Root hook: tells the cues and the menu music whether the app is in the foreground and whether a game owns the screen. */
 @Composable
 fun UiSoundLifecycle(gameRunning: Boolean) {
     SideEffect {
         if (UiSoundCues.gameRunning != gameRunning) {
             UiSoundCues.gameRunning = gameRunning
             if (!gameRunning) UiSoundCues.quiet()
+            app.gamenative.dualscreen.DualMenuMusic.setGameRunning(gameRunning)
         }
     }
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_START) UiSoundCues.foreground()
+            when (event) {
+                Lifecycle.Event.ON_START -> {
+                    UiSoundCues.foreground()
+                    app.gamenative.dualscreen.DualMenuMusic.setForeground(true)
+                }
+                Lifecycle.Event.ON_STOP -> app.gamenative.dualscreen.DualMenuMusic.setForeground(false)
+                else -> Unit
+            }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            app.gamenative.dualscreen.DualMenuMusic.setForeground(false)
+        }
     }
 
     // The input listeners exist only while sounds are on, so with sounds off no key or motion event reaches this code.

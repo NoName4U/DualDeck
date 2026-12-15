@@ -12,7 +12,6 @@ dagger-hilt = "2.55" # https://mvnrepository.com/artifact/com.google.dagger/hilt
 dataStore = "1.1.2" # https://mvnrepository.com/artifact/androidx.datastore/datastore-preferences
 androidx-work = "2.10.5" # https://mvnrepository.com/artifact/androidx.work/work-runtime-ktx
 espressoCore = "3.7.0" # https://mvnrepository.com/artifact/androidx.test.espresso/espresso-core
-feature-delivery = "2.1.0" # https://mvnrepository.com/artifact/com.google.android.play/feature-delivery
 haze = "1.5.4" # https://mvnrepository.com/artifact/dev.chrisbanes.haze/haze (1.6+ needs Compose 1.8 stable)
 hiltNavigationCompose = "1.2.0" # https://mvnrepository.com/artifact/androidx.hilt/hilt-navigation-compose
 javasteam = "1.8.0.1-26-SNAPSHOT" # https://github.com/joshuatam/JavaSteam/tree/gamenative-latest
@@ -80,7 +79,6 @@ brotli-dec = { group = "org.brotli", name = "dec", version.ref = "brotli-dec" }
 compose-settings-ui = { module = "com.github.alorma.compose-settings:ui-tiles", version.ref = "settings" }
 compose-settings-ui-extended = { module = "com.github.alorma.compose-settings:ui-tiles-extended", version.ref = "settings" }
 datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "dataStore" }
-feature-delivery = { module = "com.google.android.play:feature-delivery-ktx", version.ref = "feature-delivery" }
 haze = { module = "dev.chrisbanes.haze:haze", version.ref = "haze" }
 hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "dagger-hilt" }
 hilt-android-compiler = { module = "com.google.dagger:hilt-android-compiler", version.ref = "dagger-hilt" }
@@ -182,7 +180,4 @@ javasteam-dev = [
     "okhttp",
     "okhttp-coroutines",
     "okhttp-dnsoverhttps"
-]
-google = [
-    "feature-delivery",
 ]

@@ -96,12 +96,6 @@ object PrefManager {
         }
     }
 
-    fun clearPreferences() {
-        scope.launch {
-            dataStore.edit { it.clear() }
-        }
-    }
-
     /**
      * Clears only Steam account/session state while preserving app-wide settings.
      *
@@ -176,64 +170,6 @@ object PrefManager {
         get() = getPref(COMPONENT_MANIFEST_FETCHED_AT, 0L)
         set(value) {
             setPref(COMPONENT_MANIFEST_FETCHED_AT, value)
-        }
-
-    private val OPTIMIZE_DEVICE_ID = stringPreferencesKey("optimize_device_id")
-
-    @Volatile
-    private var optimizeDeviceIdCache: String? = null
-
-    /** Random id created once; Optimize outcome reports carry only its sha256. */
-    val optimizeDeviceId: String
-        get() = optimizeDeviceIdCache ?: synchronized(OPTIMIZE_DEVICE_ID) {
-            optimizeDeviceIdCache ?: getPref(OPTIMIZE_DEVICE_ID, "").ifEmpty {
-                java.util.UUID.randomUUID().toString().also { setPref(OPTIMIZE_DEVICE_ID, it) }
-            }.also { optimizeDeviceIdCache = it }
-        }
-
-    private val OPTIMIZE_LAST_ENTITLEMENT = stringPreferencesKey("optimize_last_entitlement")
-
-    /** The newest Optimize entitlement any game's request or outcome returned, as JSON; empty when none yet. */
-    var optimizeLastEntitlementJson: String
-        get() = getPref(OPTIMIZE_LAST_ENTITLEMENT, "")
-        set(value) {
-            setPref(OPTIMIZE_LAST_ENTITLEMENT, value)
-        }
-
-    private val OPTIMIZE_LAST_ENTITLEMENT_AT = longPreferencesKey("optimize_last_entitlement_at")
-
-    /** When [optimizeLastEntitlementJson] was received, epoch milliseconds; 0 when unknown. */
-    var optimizeLastEntitlementAt: Long
-        get() = getPref(OPTIMIZE_LAST_ENTITLEMENT_AT, 0L)
-        set(value) {
-            setPref(OPTIMIZE_LAST_ENTITLEMENT_AT, value)
-        }
-
-    private val OPTIMIZE_ACCOUNT_CHANGED_AT = longPreferencesKey("optimize_account_changed_at")
-
-    /** When the account last signed in, signed out or changed plan, epoch milliseconds; 0 when never seen. */
-    var optimizeAccountChangedAt: Long
-        get() = getPref(OPTIMIZE_ACCOUNT_CHANGED_AT, 0L)
-        set(value) {
-            setPref(OPTIMIZE_ACCOUNT_CHANGED_AT, value)
-        }
-
-    private val OPTIMIZE_LAST_PLAN = stringPreferencesKey("optimize_last_plan")
-
-    /** The account's plan as last refreshed, as an opaque key; empty when not seen yet. */
-    var optimizeLastPlan: String
-        get() = getPref(OPTIMIZE_LAST_PLAN, "")
-        set(value) {
-            setPref(OPTIMIZE_LAST_PLAN, value)
-        }
-
-    private val OPTIMIZE_LAST_RULES_VERSION = stringPreferencesKey("optimize_last_rules_version")
-
-    /** The newest Optimize rules build any game's answer carried; empty when none yet. */
-    var optimizeLastRulesVersion: String
-        get() = getPref(OPTIMIZE_LAST_RULES_VERSION, "")
-        set(value) {
-            setPref(OPTIMIZE_LAST_RULES_VERSION, value)
         }
 
     /* PICS */
@@ -1097,7 +1033,6 @@ object PrefManager {
             setPref(THEMED_LIBRARY_LAYOUT, value.ordinal)
         }
 
-    fun clearThemedLibraryLayout() = removePref(THEMED_LIBRARY_LAYOUT)
 
     private val LIBRARY_FILTER = intPreferencesKey("library_filter")
     var libraryFilter: EnumSet<AppFilter>
@@ -1297,24 +1232,6 @@ object PrefManager {
             setPref(START_SCREEN, value.ordinal)
         }
 
-    private val FRIENDS_LIST_HEADER = stringPreferencesKey("friends_list_header")
-    var friendsListHeader: Set<String>
-        get() {
-            val value = getPref(FRIENDS_LIST_HEADER, "[]")
-            return Json.decodeFromString<Set<String>>(value)
-        }
-        set(value) {
-            setPref(FRIENDS_LIST_HEADER, Json.encodeToString(value))
-        }
-
-    // NOTE: This should be removed once chat is considered stable.
-    private val ACK_CHAT_PREVIEW = booleanPreferencesKey("ack_chat_preview")
-    var ackChatPreview: Boolean
-        get() = getPref(ACK_CHAT_PREVIEW, false)
-        set(value) {
-            setPref(ACK_CHAT_PREVIEW, value)
-        }
-
     // Whether to open links internally with a webview or open externally with a user's browser.
     private val OPEN_WEB_LINKS_EXTERNALLY = booleanPreferencesKey("open_web_links_externally")
     var openWebLinksExternally: Boolean
@@ -1479,14 +1396,6 @@ object PrefManager {
             setPref(AMAZON_INSTALLED_GAMES_COUNT, value)
         }
 
-    // Cached recommendation JSON (single game) and timestamp
-    private val RECOMMENDATION_CACHE_JSON = stringPreferencesKey("recommendation_cache_json")
-    var recommendationCacheJson: String
-        get() = getPref(RECOMMENDATION_CACHE_JSON, "")
-        set(value) {
-            setPref(RECOMMENDATION_CACHE_JSON, value)
-        }
-
     private val FILE_DETECTION_RULES_FETCHED_AT = longPreferencesKey("file_detection_rules_fetched_at")
     var fileDetectionRulesFetchedAt: Long
         get() = getPref(FILE_DETECTION_RULES_FETCHED_AT, 0L)
@@ -1619,21 +1528,6 @@ object PrefManager {
         }
     }
 
-    // Custom Games root (additional paths). Default path is provided by the app at runtime and isn't stored here.
-    private val CUSTOM_GAME_PATHS = stringPreferencesKey("custom_game_paths")
-    var customGamePaths: Set<String>
-        get() {
-            val value = getPref(CUSTOM_GAME_PATHS, "[]")
-            return try {
-                Json.decodeFromString<Set<String>>(value)
-            } catch (e: Exception) {
-                emptySet()
-            }
-        }
-        set(value) {
-            setPref(CUSTOM_GAME_PATHS, Json.encodeToString(value))
-        }
-
     private val CUSTOM_GAME_MANUAL_FOLDERS = stringPreferencesKey("custom_game_manual_folders")
     var customGameManualFolders: Set<String>
         get() {
@@ -1762,14 +1656,6 @@ object PrefManager {
         get() = getPref(APP_LANGUAGE, "")
         set(value) = setPref(APP_LANGUAGE, value)
 
-    // Game compatibility cache (JSON string)
-    private val GAME_COMPATIBILITY_CACHE = stringPreferencesKey("game_compatibility_cache")
-    var gameCompatibilityCache: String
-        get() = getPref(GAME_COMPATIBILITY_CACHE, "{}")
-        set(value) {
-            setPref(GAME_COMPATIBILITY_CACHE, value)
-        }
-
     // HLTB cache (JSON string)
     private val HLTB_CACHE = stringPreferencesKey("hltb_cache")
     var hltbCache: String
@@ -1777,28 +1663,6 @@ object PrefManager {
         set(value) {
             setPref(HLTB_CACHE, value)
         }
-
-    // Device-wide game stats cache (JSON string)
-    private val DEVICE_GAME_STATS_CACHE = stringPreferencesKey("device_game_stats_cache")
-    var deviceGameStatsCache: String
-        get() = getPref(DEVICE_GAME_STATS_CACHE, "{}")
-        set(value) {
-            setPref(DEVICE_GAME_STATS_CACHE, value)
-        }
-
-    // GPU-wide game stats cache (JSON string)
-    private val GPU_GAME_STATS_CACHE = stringPreferencesKey("gpu_game_stats_cache")
-    var gpuGameStatsCache: String
-        get() = getPref(GPU_GAME_STATS_CACHE, "{}")
-        set(value) {
-            setPref(GPU_GAME_STATS_CACHE, value)
-        }
-
-    /* Security / Attestation */
-    private val KEY_ATTESTATION_AVAILABLE = booleanPreferencesKey("key_attestation_available")
-    var keyAttestationAvailable: Boolean
-        get() = getPref(KEY_ATTESTATION_AVAILABLE, false)
-        set(value) = setPref(KEY_ATTESTATION_AVAILABLE, value)
 
     private val GOG_AMAZON_PATH_MIGRATED = booleanPreferencesKey("gog_amazon_path_migrated")
     var gogAmazonPathMigrated: Boolean

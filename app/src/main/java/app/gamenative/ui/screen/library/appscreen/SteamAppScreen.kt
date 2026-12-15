@@ -84,7 +84,6 @@ import app.gamenative.store.StorePageResolver
 import app.gamenative.workshop.WorkshopManager
 import app.gamenative.NetworkMonitor
 import app.gamenative.service.SteamService.Companion.getInstalledApp
-import com.google.android.play.core.splitcompat.SplitCompat
 import com.winlator.container.Container
 import com.winlator.container.ContainerData
 import com.winlator.container.ContainerManager
@@ -139,9 +138,6 @@ private suspend fun installImageFsIfNeeded(
         ).await()
     }
     if (!SteamService.isImageFsInstalled(context)) {
-        withContext(Dispatchers.Main) {
-            SplitCompat.install(context)
-        }
         ImageFsInstaller.installIfNeededFuture(context, context.assets, container) { _ ->
             // no-op: dialog shows indeterminate progress
         }.get()
@@ -1433,9 +1429,6 @@ class SteamAppScreen : BaseAppScreen() {
                                     ).await()
                                 }
                                 if (!SteamService.isImageFsInstalled(context)) {
-                                    withContext(Dispatchers.Main) {
-                                        SplitCompat.install(context)
-                                    }
                                     ImageFsInstaller.installIfNeededFuture(context, context.assets, container) { progress ->
                                         // TODO: Update loading dialog progress
                                     }.get()
