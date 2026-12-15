@@ -151,6 +151,7 @@ fun NoExtractOutlinedTextField(
                 // keyboard dismissed by the system back key: A brings it back, enter still goes to the field
                 (event.key == Key.DirectionCenter || event.key == Key.ButtonA) && !view.isImeVisible() -> {
                     keyboardController?.show()
+                    app.gamenative.dualscreen.DualKeyboard.reveal()
                     true
                 }
                 else -> false
@@ -238,7 +239,8 @@ fun Modifier.onConfirmKey(action: () -> Unit): Modifier = onPreviewKeyEvent { ev
 }
 
 private fun View.isImeVisible(): Boolean =
-    ViewCompat.getRootWindowInsets(this)?.isVisible(WindowInsetsCompat.Type.ime()) == true
+    ViewCompat.getRootWindowInsets(this)?.isVisible(WindowInsetsCompat.Type.ime()) == true ||
+        app.gamenative.dualscreen.DualKeyboard.isShowing()
 
 /**
  * Grows the node that follows by [outset] on every side without changing this element's size or position; paired

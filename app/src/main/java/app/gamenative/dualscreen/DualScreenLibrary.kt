@@ -390,6 +390,7 @@ private class LibraryPresentation(
                             DualThemeProvider {
                                 Box(Modifier.fillMaxSize()) {
                                     DualScreenPane(onBack = { activity.onBackPressedDispatcher.onBackPressed() })
+                                    DualKeyboardPanel()
                                     DualZen.WindowEffect(window)
                                     DualZen.Overlay(showHint = false)
                                 }

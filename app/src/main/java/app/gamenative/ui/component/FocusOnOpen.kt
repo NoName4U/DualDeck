@@ -225,6 +225,8 @@ private fun View.windowHasOtherFocus(): Boolean {
     val focused = rootView.findFocus()
     // the compose view reports itself as a text editor while one of its text fields is focused
     if (focused != null && (focused !== this || focused.onCheckIsTextEditor())) return true
+    // a field typing with the bottom-screen keyboard holds focus the same way
+    if (app.gamenative.dualscreen.DualKeyboard.session.value != null) return true
     return ViewCompat.getRootWindowInsets(this)?.isVisible(WindowInsetsCompat.Type.ime()) == true
 }
 

@@ -325,6 +325,8 @@ class MainActivity : ComponentActivity() {
                 LocalCoilImageLoader provides imageLoader,
                 LocalSnackbarHostController provides snackbarController,
             ) {
+                // DualDeck: with the bottom screen on, text fields type with its keyboard.
+                app.gamenative.dualscreen.DualKeyboardHost(window) {
                 // DualDeck: the launch intro plays over the app while it loads underneath.
                 Box(Modifier.fillMaxSize()) {
                     // DualDeck's menu music waits for the intro to finish.
@@ -339,6 +341,7 @@ class MainActivity : ComponentActivity() {
                     }
                     app.gamenative.dualscreen.DualZen.WindowEffect(window)
                     app.gamenative.dualscreen.DualZen.Overlay(showHint = true)
+                }
                 }
             }
         }
