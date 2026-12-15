@@ -478,10 +478,6 @@ public class BionicProgramLauncherComponent extends GuestProgramLauncherComponen
             if (extensions != 0) {
                 (fexContainerConfig ? fexConfig : envVars).put("FEX_CODEMAPEXTENSIONS", String.valueOf(extensions));
             }
-            // Extra options from the code map server; not Config.json options the app knows, so environment only.
-            for (java.util.Map.Entry<String, String> option : FexCodeMaps.captureOptions().entrySet()) {
-                envVars.put(option.getKey(), option.getValue());
-            }
             if (gameStart && container != null) {
                 for (java.util.Map.Entry<String, String> option : RuntimeCapture.prepareLaunch(context, container).entrySet()) {
                     envVars.put(option.getKey(), option.getValue());

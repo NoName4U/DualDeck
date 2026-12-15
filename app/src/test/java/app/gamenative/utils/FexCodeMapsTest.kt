@@ -333,29 +333,6 @@ class FexCodeMapsTest {
     }
 
     @Test
-    fun `capture options keep only short printable FEX_CODEMAP options`() {
-        val options = linkedMapOf(
-            "FEX_CODEMAPSAMPLE" to "1",
-            "FEX_CODEMAP_X2" to "a b-c.d",
-            "FEX_CODEMAP" to "1", // the prefix alone
-            "FEX_TSOENABLED" to "0", // not a code map option
-            "fex_codemapsample" to "1", // lower case
-            "FEX_CODEMAPEXTENSIONS" to "255", // set by the app
-            "FEX_CODEMAPINDIRECTBRANCHES" to "1", // set by the app
-            "FEX_CODEMAPLONG" to "x".repeat(65),
-            "FEX_CODEMAPEMPTY" to "",
-            "FEX_CODEMAPCTRL" to "1\n2",
-            "FEX_CODEMAPUNICODE" to "\u00e9",
-        )
-        assertEquals(mapOf("FEX_CODEMAPSAMPLE" to "1", "FEX_CODEMAP_X2" to "a b-c.d"), FexCodeMaps.filterCaptureOptions(options))
-        assertEquals(mapOf("FEX_CODEMAPSAMPLE" to "1"), FexCodeMaps.parseCaptureOptions(JSONObject(mapOf("FEX_CODEMAPSAMPLE" to "1", "OTHER" to "1")).toString()))
-        assertEquals(emptyMap<String, String>(), FexCodeMaps.parseCaptureOptions(""))
-        assertEquals(emptyMap<String, String>(), FexCodeMaps.parseCaptureOptions("not json"))
-        val many = (0 until 40).associate { "FEX_CODEMAPN$it" to "1" }
-        assertEquals(16, FexCodeMaps.filterCaptureOptions(many).size)
-    }
-
-    @Test
     fun `file hashes are cached by path, size and modification time`() {
         val cache = File(tmp.root, "hashes/cache.json")
         val lib = tmp.newFile("game.dll").apply { writeBytes("abc".toByteArray()) }

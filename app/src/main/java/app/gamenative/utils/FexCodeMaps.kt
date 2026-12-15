@@ -123,56 +123,16 @@ object FexCodeMaps {
 
     fun codeMapDir(container: Container): File = File(container.rootDir, CODEMAP_DIR)
 
-    /** Whether FEX should record indirect branch targets: only once the server has shown it takes them. */
-    @JvmStatic
-    fun indirectBranchesEnabled(): Boolean = PrefManager.fexCodeMapIndirectAccepted
-
     /**
-     * The CodeMapExtensions mask for FEX: exactly the extension kinds the server has said it takes
-     * (bit kind - 1). 0 when there are none: FEX then writes no extension records.
+     * Whether FEX records indirect branch targets. Off: GameNative turned this on only once its code map
+     * server accepted them, and DualDeck sends code maps nowhere.
      */
     @JvmStatic
-    fun extensionsEnabled(): Int = PrefManager.fexCodeMapExtensions
+    fun indirectBranchesEnabled(): Boolean = false
 
-    private const val CAPTURE_OPTION_PREFIX = "FEX_CODEMAP"
-    private const val MAX_CAPTURE_OPTIONS = 16
-    private const val MAX_CAPTURE_OPTION_NAME = 64
-    private const val MAX_CAPTURE_OPTION_VALUE = 64
-
-    // Set by the app itself from the upload replies; a capture option never overrides them.
-    private val APP_CAPTURE_OPTIONS = setOf("FEX_CODEMAPINDIRECTBRANCHES", "FEX_CODEMAPEXTENSIONS")
-
-    /**
-     * Extra FEX options for a capture launch, from the server's last upload reply: only names that
-     * start with FEX_CODEMAP (upper case, digits, underscores) with short printable ASCII values.
-     */
+    /** The CodeMapExtensions mask for FEX (bit kind - 1). 0, for the same reason: FEX writes no extension records. */
     @JvmStatic
-    fun captureOptions(): Map<String, String> = parseCaptureOptions(PrefManager.fexCodeMapCaptureOptions)
-
-    internal fun parseCaptureOptions(stored: String): Map<String, String> {
-        if (stored.isEmpty()) return emptyMap()
-        val json = runCatching { JSONObject(stored) }.getOrNull() ?: return emptyMap()
-        return filterCaptureOptions(json.keys().asSequence().associateWith { json.optString(it) })
-    }
-
-    internal fun filterCaptureOptions(options: Map<String, String>): Map<String, String> =
-        options.filter { (name, value) -> isCaptureOption(name, value) }.entries.take(MAX_CAPTURE_OPTIONS)
-            .associate { it.key to it.value }
-
-    internal fun isCaptureOption(name: String, value: String): Boolean =
-        name.length in CAPTURE_OPTION_PREFIX.length + 1..MAX_CAPTURE_OPTION_NAME &&
-            name.startsWith(CAPTURE_OPTION_PREFIX) &&
-            name !in APP_CAPTURE_OPTIONS &&
-            name.all { it in 'A'..'Z' || it in '0'..'9' || it == '_' } &&
-            value.length in 1..MAX_CAPTURE_OPTION_VALUE &&
-            value.all { it.code in 0x20..0x7e }
-
-    /** Stores a reply's capture options (filtered); a reply without them clears the stored ones. */
-    private fun storeCaptureOptions(options: Map<String, String>?) {
-        val filtered = filterCaptureOptions(options.orEmpty())
-        val stored = if (filtered.isEmpty()) "" else JSONObject(filtered).toString()
-        if (stored != PrefManager.fexCodeMapCaptureOptions) PrefManager.fexCodeMapCaptureOptions = stored
-    }
+    fun extensionsEnabled(): Int = 0
 
     /**
      * Whether FEX records the blocks that ran (kind 1). This bit changes the code FEX generates, so the

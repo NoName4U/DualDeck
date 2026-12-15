@@ -1825,27 +1825,6 @@ object PrefManager {
         get() = getPref(WARN_BEFORE_EXIT, false)
         set(value) { setPref(WARN_BEFORE_EXIT, value) }
 
-    // Set once the code map server has answered an upload with its indirect branch count: from then on FEX
-    // records indirect branch targets (FexCodeMaps). A server that predates them refuses such maps.
-    private val FEX_CODE_MAP_INDIRECT_ACCEPTED = booleanPreferencesKey("fex_code_map_indirect_accepted")
-    var fexCodeMapIndirectAccepted: Boolean
-        get() = getPref(FEX_CODE_MAP_INDIRECT_ACCEPTED, false)
-        set(value) { setPref(FEX_CODE_MAP_INDIRECT_ACCEPTED, value) }
-
-    // The extension record kinds the code map server answered an upload with, as a mask (bit kind - 1):
-    // FEX writes those kinds the app also reads (FexCodeMaps). 0 until a server lists any.
-    private val FEX_CODE_MAP_EXTENSIONS = intPreferencesKey("fex_code_map_extensions")
-    var fexCodeMapExtensions: Int
-        get() = getPref(FEX_CODE_MAP_EXTENSIONS, 0)
-        set(value) { setPref(FEX_CODE_MAP_EXTENSIONS, value) }
-
-    // Extra FEX code map options from the code map server's last upload reply, as a JSON object of
-    // FEX environment variable name -> value (FexCodeMaps filters them). Empty until a server sends any.
-    private val FEX_CODE_MAP_CAPTURE_OPTIONS = stringPreferencesKey("fex_code_map_capture_options")
-    var fexCodeMapCaptureOptions: String
-        get() = getPref(FEX_CODE_MAP_CAPTURE_OPTIONS, "")
-        set(value) { setPref(FEX_CODE_MAP_CAPTURE_OPTIONS, value) }
-
     // FEX code caches: record which code FEX translated (FexCodeMaps), compile it into caches on the device and
     // load them (FexCodeCaches). Nothing leaves the device.
     private val FEX_CODE_CACHE_USE_ENABLED = booleanPreferencesKey("fex_code_cache_use_enabled")
