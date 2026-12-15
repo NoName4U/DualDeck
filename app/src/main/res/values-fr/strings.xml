@@ -319,7 +319,6 @@
     <string name="gamescope_look_cb_prot">Protanopie</string>
     <string name="gamescope_look_cb_trit">Tritanopie</string>
     <string name="screen_effects">Effets d’écran</string>
-    <string name="screen_effects_live_preview">Les modifications s’appliquent instantanément au jeu en cours.</string>
     <string name="screen_effects_color_adjustments">Réglages des couleurs</string>
     <string name="screen_effects_shader_toggles">Effets de shader</string>
     <string name="screen_effects_brightness">Luminosité</string>
@@ -336,7 +335,6 @@
     <string name="screen_effects_ntsc">NTSC</string>
     <string name="screen_effects_ntsc_description">Ajoute une distorsion rétro de TV composite, du débordement des couleurs et des lignes de balayage.</string>
     <string name="screen_effects_reset">Réinitialiser</string>
-    <string name="screen_effects_close">Fermer</string>
     <string name="quick_menu_tab_controller">Contrôles</string>
     <string name="quick_menu_tab_immersive">Immersif</string>
     <string name="immersive_passthrough">Passthrough</string>
@@ -1169,10 +1167,6 @@
     <string name="library_compatibility_unknown">Compatibilité inconnue</string>
 
     <!-- Best Config Compatibility Messages -->
-    <string name="best_config_exact_gpu_match">Configuration connue fonctionne sur votre appareil</string>
-    <string name="best_config_gpu_family_match">Configuration connue devrait fonctionner sur votre appareil</string>
-    <string name="best_config_fallback_match">Configuration connue pourrait fonctionner sur votre appareil</string>
-    <string name="best_config_compatibility_unknown">Aucune configuration connue</string>
 
     <!-- Best Config Toast Messages -->
     <string name="best_config_applied_successfully">Configuration appliquée avec succès</string>

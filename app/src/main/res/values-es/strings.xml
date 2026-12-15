@@ -326,7 +326,6 @@
     <string name="gamescope_look_cb_prot">Protanopía</string>
     <string name="gamescope_look_cb_trit">Tritanopía</string>
     <string name="screen_effects">Efectos de pantalla</string>
-    <string name="screen_effects_live_preview">Los cambios se aplican al instante al juego actual.</string>
     <string name="screen_effects_color_adjustments">Ajustes de color</string>
     <string name="screen_effects_shader_toggles">Efectos de shader</string>
     <string name="screen_effects_brightness">Brillo</string>
@@ -343,7 +342,6 @@
     <string name="screen_effects_ntsc">NTSC</string>
     <string name="screen_effects_ntsc_description">Añade distorsión retro de TV compuesta, sangrado y líneas de exploración.</string>
     <string name="screen_effects_reset">Restablecer</string>
-    <string name="screen_effects_close">Cerrar</string>
     <string name="quick_menu_tab_controller">Controles</string>
     <string name="performance_hud">HUD de rendimiento</string>
     <string name="performance_hud_description">Mostrar u ocultar la superposición en el juego.</string>
@@ -1163,10 +1161,6 @@
     <string name="library_compatibility_unknown">Compatibilidad desconocida</string>
 
     <!-- Best Config Compatibility Messages -->
-    <string name="best_config_exact_gpu_match">La configuración conocida funciona en tu GPU.</string>
-    <string name="best_config_gpu_family_match">La configuración conocida debería funcionar en tu GPU.</string>
-    <string name="best_config_fallback_match">La configuración conocida podría funcionar en tu GPU.</string>
-    <string name="best_config_compatibility_unknown">No hay configuración conocida.</string>
 
     <!-- Best Config Toast Messages -->
     <string name="best_config_applied_successfully">La mejor configuración se ha aplicado correctamente.</string>

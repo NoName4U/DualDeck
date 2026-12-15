@@ -314,7 +314,6 @@
     <string name="gamescope_look_cb_prot">Протанопія</string>
     <string name="gamescope_look_cb_trit">Тританопія</string>
     <string name="screen_effects">Ефекти екрана</string>
-    <string name="screen_effects_live_preview">Зміни миттєво застосовуються до поточної гри.</string>
     <string name="screen_effects_color_adjustments">Налаштування кольору</string>
     <string name="screen_effects_shader_toggles">Ефекти шейдерів</string>
     <string name="screen_effects_brightness">Яскравість</string>
@@ -331,7 +330,6 @@
     <string name="screen_effects_ntsc">NTSC</string>
     <string name="screen_effects_ntsc_description">Додає ретро-спотворення композитного ТВ, розтікання кольорів і рядки розгортки.</string>
     <string name="screen_effects_reset">Скинути</string>
-    <string name="screen_effects_close">Закрити</string>
     <string name="quick_menu_tab_controller">Контролер</string>
     <string name="performance_hud">HUD продуктивності</string>
     <string name="performance_hud_description">Показувати або приховувати ігрове накладання.</string>
@@ -1151,10 +1149,6 @@
     <string name="library_compatibility_unknown">Сумісність невідома</string>
 
     <!-- Best Config Compatibility Messages -->
-    <string name="best_config_exact_gpu_match">Відома конфігурація працює на вашому пристрої</string>
-    <string name="best_config_gpu_family_match">Відома конфігурація має працювати на вашому пристрої</string>
-    <string name="best_config_fallback_match">Відома конфігурація може працювати на вашому пристрої</string>
-    <string name="best_config_compatibility_unknown">Немає відомої конфігурації</string>
 
     <!-- Best Config Toast Messages -->
     <string name="best_config_applied_successfully">Конфігурацію успішно застосовано</string>

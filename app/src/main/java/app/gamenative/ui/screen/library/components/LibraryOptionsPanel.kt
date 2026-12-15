@@ -1,6 +1,5 @@
 package app.gamenative.ui.screen.library.components
 
-import android.content.res.Configuration
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
@@ -68,7 +67,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.gamenative.R
 import app.gamenative.data.SteamCollection
@@ -505,12 +503,6 @@ private fun CollectionFilterMessage(@StringRes messageRes: Int) {
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
     )
 }
-
-@Preview(uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL)
-@Preview(
-    uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL,
-    device = "spec:width=1920px,height=1080px,dpi=440,orientation=landscape"
-)
 
 private fun SortOption.icon(): ImageVector = when (this) {
     SortOption.INSTALLED_FIRST -> Icons.Default.Download

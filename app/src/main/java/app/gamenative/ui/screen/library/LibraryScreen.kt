@@ -78,7 +78,6 @@ import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -360,18 +359,7 @@ private fun LibraryScreenContent(
     val carouselListState = rememberLazyListState()
     val isViewWide = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     var savedPaneType by remember { mutableStateOf(PrefManager.libraryLayout) }
-    // While a theme is on, a layout picked by hand wins over the theme's and is kept apart from the no-theme
-    // preference; it is forgotten once no theme applies anything.
-    val themeSpec = PluviaTheme.spec
-    val themed = !themeSpec.isEmpty
-    var themedPaneType by remember(themed) {
-        mutableStateOf(if (themed) PrefManager.themedLibraryLayout else PaneType.UNDECIDED)
-    }
-    val currentPaneType = when {
-        !themed -> savedPaneType
-        themedPaneType != PaneType.UNDECIDED -> themedPaneType
-        else -> themeSpec.layout?.libraryLayout.toThemePaneType() ?: savedPaneType
-    }
+    val currentPaneType = savedPaneType
     // The Shelf keeps a sort of its own, recently played until one is picked there.
     val shelfShown = currentPaneType == PaneType.ROW
     // Initialize layout if undecided
@@ -1490,13 +1478,8 @@ private fun LibraryScreenContent(
                     showLayouts = dualClassicView,
                     currentView = currentPaneType,
                     onViewChanged = { newPaneType ->
-                        if (themed) {
-                            PrefManager.themedLibraryLayout = newPaneType
-                            themedPaneType = newPaneType
-                        } else {
-                            PrefManager.libraryLayout = newPaneType
-                            savedPaneType = newPaneType
-                        }
+                        PrefManager.libraryLayout = newPaneType
+                        savedPaneType = newPaneType
                     },
                     onClose = { onOptionsPanelToggle(false) },
                     onFilterChanged = onFilterChanged,
@@ -1514,13 +1497,8 @@ private fun LibraryScreenContent(
                 onSortOptionChanged = onSortOptionChanged,
                 currentView = currentPaneType,
                 onViewChanged = { newPaneType ->
-                    if (themed) {
-                        PrefManager.themedLibraryLayout = newPaneType
-                        themedPaneType = newPaneType
-                    } else {
-                        PrefManager.libraryLayout = newPaneType
-                        savedPaneType = newPaneType
-                    }
+                    PrefManager.libraryLayout = newPaneType
+                    savedPaneType = newPaneType
                 },
                 steamCollections = state.steamCollections,
                 selectedSteamCollectionIds = state.selectedSteamCollectionIds,
@@ -1819,28 +1797,4 @@ private fun FocusCheckboxRow(
         Checkbox(checked = checked, onCheckedChange = null)
         content()
     }
-}
-
-/***********
- * PREVIEW *
- ***********/
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Preview(uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL)
-@Preview(
-    uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL,
-    device = "spec:width=1080px,height=1920px,dpi=440,orientation=landscape",
-)
-@Preview(
-    uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL,
-    device = "id:pixel_tablet",
-)
-
-/** A theme's library layout; its "grid" is Steam's library grid of portrait covers. */
-private fun String?.toThemePaneType(): PaneType? = when (this?.lowercase()) {
-    "grid" -> PaneType.GRID_CAPSULE
-    "list" -> PaneType.LIST
-    "carousel" -> PaneType.CAROUSEL
-    "row" -> PaneType.ROW
-    else -> null
 }

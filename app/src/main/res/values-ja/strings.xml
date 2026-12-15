@@ -336,7 +336,6 @@
     <string name="gamescope_look_cb_prot">1型色覚</string>
     <string name="gamescope_look_cb_trit">3型色覚</string>
     <string name="screen_effects">画面効果</string>
-    <string name="screen_effects_live_preview">変更は現在のゲームに即座に適用されます。</string>
     <string name="screen_effects_upscaling">アップスケーリング</string>
     <string name="screen_effects_basic_scaling">基本スケーリング</string>
     <string name="screen_effects_color_adjustments">色の調整</string>
@@ -375,7 +374,6 @@
     <string name="screen_effects_ntsc">NTSC</string>
     <string name="screen_effects_ntsc_description">レトロなコンポジット TV のワーピング、ブリード、スキャンラインを追加します。</string>
     <string name="screen_effects_reset">リセット</string>
-    <string name="screen_effects_close">閉じる</string>
     <string name="quick_menu_tab_controller">コントローラー</string>
     <string name="quick_menu_tab_immersive">イマーシブ</string>
     <string name="immersive_passthrough">パススルー</string>
@@ -1383,10 +1381,6 @@
     <!-- Device game stats key/legend (for your device) -->
 
     <!-- Best Config Compatibility Messages -->
-    <string name="best_config_exact_gpu_match">既知の構成が GPU で動作する</string>
-    <string name="best_config_gpu_family_match">既知の構成は GPU で動作するはずです</string>
-    <string name="best_config_fallback_match">既知の構成は GPU で動作する可能性があります</string>
-    <string name="best_config_compatibility_unknown">既知の構成はありません</string>
 
     <!-- Best Config Toast Messages -->
     <string name="best_config_applied_successfully">構成が正常に適用されました</string>

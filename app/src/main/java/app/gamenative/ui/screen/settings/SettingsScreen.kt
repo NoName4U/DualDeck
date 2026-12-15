@@ -1,6 +1,5 @@
 package app.gamenative.ui.screen.settings
 
-import android.content.res.Configuration
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -27,7 +26,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Gamepad
 import androidx.compose.material.icons.filled.Info
@@ -57,14 +55,10 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.gamenative.PrefManager
 import app.gamenative.R
 import app.gamenative.enums.AppTheme
 import app.gamenative.ui.component.FocusOnOpen
@@ -475,28 +469,5 @@ private fun SettingsSection(
             // Section content
             content()
         }
-    }
-}
-
-@Preview(uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL)
-@Preview(
-    uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL,
-    device = "spec:width=1920px,height=1080px,dpi=440,orientation=landscape",
-)
-@Composable
-private fun Preview_SettingsScreen() {
-    val isPreview = LocalInspectionMode.current
-    if (!isPreview) {
-        val context = LocalContext.current
-        PrefManager.init(context)
-    }
-    PluviaTheme {
-        SettingsScreenContent(
-            appTheme = AppTheme.DAY,
-            paletteStyle = PaletteStyle.TonalSpot,
-            onAppTheme = { },
-            onPaletteStyle = { },
-            onBack = { },
-        )
     }
 }

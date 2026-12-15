@@ -296,7 +296,6 @@
     <string name="quick_menu_back">Geri</string>
     <string name="display_brightness">Ekran parlaklığı</string>
     <string name="screen_effects">Ekran efektleri</string>
-    <string name="screen_effects_live_preview">Değişiklikler geçerli oyuna anında uygulanır.</string>
     <string name="screen_effects_upscaling">Yükseltme</string>
     <string name="screen_effects_basic_scaling">Temel ölçekleme</string>
     <string name="screen_effects_color_adjustments">Renk ayarları</string>
@@ -335,7 +334,6 @@
     <string name="screen_effects_ntsc">NTSC</string>
     <string name="screen_effects_ntsc_description">Eski kompozit TV bükülmesi, taşma ve tarama çizgileri ekler.</string>
     <string name="screen_effects_reset">Sıfırla</string>
-    <string name="screen_effects_close">Kapat</string>
     <string name="quick_menu_tab_controller">Kontrolcü</string>
     <string name="quick_menu_tab_immersive">Sürükleyici</string>
     <string name="immersive_passthrough">Geçişli görüntü</string>
@@ -1228,10 +1226,6 @@
     <string name="library_family_shared">Aile paylaşımı</string>
     <string name="library_shared_short">Paylaşılan</string>
     <string name="library_compatibility_unknown">Bilinmiyor</string>
-    <string name="best_config_exact_gpu_match">Bilinen yapılandırma GPU’nuzda çalışıyor</string>
-    <string name="best_config_gpu_family_match">Bilinen yapılandırma GPU’nuzda çalışmalı</string>
-    <string name="best_config_fallback_match">Bilinen yapılandırma GPU’nuzda çalışabilir</string>
-    <string name="best_config_compatibility_unknown">Bilinen yapılandırma yok</string>
     <string name="best_config_applied_successfully">Yapılandırma uygulandı</string>
     <string name="best_config_known_config_invalid">Bilinen yapılandırma geçersiz</string>
     <string name="best_config_apply_failed">Yapılandırma uygulanamadı: %s</string>

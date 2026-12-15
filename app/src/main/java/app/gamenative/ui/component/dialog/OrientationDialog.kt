@@ -1,6 +1,5 @@
 package app.gamenative.ui.component.dialog
 
-import android.content.res.Configuration
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.rememberScrollState
@@ -16,9 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import app.gamenative.PrefManager
 import app.gamenative.R
 import app.gamenative.ui.component.RingCheckbox
@@ -93,15 +90,3 @@ fun OrientationDialog(
     )
 }
 
-@Preview(uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL)
-@Composable
-private fun Preview_ProfileDialog() {
-    val content = LocalContext.current
-    PrefManager.init(content)
-    PluviaTheme {
-        OrientationDialog(
-            openDialog = true,
-            onDismiss = {},
-        )
-    }
-}

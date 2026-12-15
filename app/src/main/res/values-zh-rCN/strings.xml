@@ -313,7 +313,6 @@
     <string name="gamescope_look_cb_prot">红色盲</string>
     <string name="gamescope_look_cb_trit">蓝色盲</string>
     <string name="screen_effects">屏幕效果</string>
-    <string name="screen_effects_live_preview">更改会立即应用到当前游戏。</string>
     <string name="screen_effects_color_adjustments">颜色调整</string>
     <string name="screen_effects_shader_toggles">着色器效果</string>
     <string name="screen_effects_brightness">亮度</string>
@@ -330,7 +329,6 @@
     <string name="screen_effects_ntsc">NTSC</string>
     <string name="screen_effects_ntsc_description">添加复古复合电视扭曲、色彩渗色和扫描线。</string>
     <string name="screen_effects_reset">重置</string>
-    <string name="screen_effects_close">关闭</string>
     <string name="quick_menu_tab_controller">控制器</string>
     <string name="performance_hud">性能 HUD</string>
     <string name="performance_hud_description">显示或隐藏游戏内叠加层。</string>
@@ -1137,10 +1135,6 @@
     <string name="library_shared_short">共享</string>
 
     <!-- 最佳配置兼容性消息 -->
-    <string name="best_config_exact_gpu_match">已知配置可在您的设备上运行</string>
-    <string name="best_config_gpu_family_match">已知配置应该在您的设备上运行</string>
-    <string name="best_config_fallback_match">已知配置可能在您的设备上运行</string>
-    <string name="best_config_compatibility_unknown">没有已知配置</string>
 
     <!-- 最佳配置提示消息 -->
     <string name="best_config_applied_successfully">配置已成功应用</string>

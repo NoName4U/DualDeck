@@ -100,8 +100,6 @@
     <string name="best_config_applied_with_defaults">Конфигурация применена, отсутствующие компоненты заменены значениями по умолчанию</string>
     <string name="best_config_apply_anyway">Применить всё равно</string>
     <string name="best_config_apply_failed">Ошибка применения конфигурации: %s</string>
-    <string name="best_config_exact_gpu_match">Известная конфигурация работает на вашем GPU</string>
-    <string name="best_config_fallback_match">Известная конфигурация может работать на вашем GPU</string>
     <string name="best_config_known_config_invalid">Известная конфигурация невалидна</string>
     <string name="best_config_missing_components_message">Следующие необходимые компоненты недоступны на этом устройстве:\n\n%1$s\n\nУстановите недостающие компоненты и повторите попытку.</string>
     <string name="best_config_missing_components_title">Конфигурация не применена</string>
@@ -868,7 +866,6 @@ Ubuntu RootFs - releases.ubuntu.com/focal</string>
     <string name="gamescope_look_cb_prot">Протанопия</string>
     <string name="gamescope_look_cb_trit">Тританопия</string>
     <string name="screen_effects">Эффекты экрана</string>
-    <string name="screen_effects_live_preview">Изменения мгновенно применяются к текущей игре.</string>
     <string name="screen_effects_color_adjustments">Настройка цвета</string>
     <string name="screen_effects_shader_toggles">Эффекты шейдеров</string>
     <string name="screen_effects_brightness">Яркость</string>
@@ -885,7 +882,6 @@ Ubuntu RootFs - releases.ubuntu.com/focal</string>
     <string name="screen_effects_ntsc">NTSC</string>
     <string name="screen_effects_ntsc_description">Добавляет ретро-искажение композитного ТВ, цветовые подтёки и строки развёртки.</string>
     <string name="screen_effects_reset">Сбросить</string>
-    <string name="screen_effects_close">Закрыть</string>
     <string name="quick_menu_tab_controller">Контроллер</string>
     <string name="performance_hud">HUD производительности</string>
     <string name="performance_hud_description">Показывать или скрывать игровое наложение.</string>

@@ -1,6 +1,5 @@
 package app.gamenative.ui.screen.settings
 
-import android.content.res.Configuration
 import android.os.storage.StorageManager
 import app.gamenative.ui.component.ThemedSlider
 import java.io.File
@@ -21,8 +20,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Login
-import androidx.compose.material.icons.filled.Logout
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.CircularProgressIndicator
@@ -37,7 +34,6 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import app.gamenative.BuildConfig
 import app.gamenative.R
@@ -57,7 +53,6 @@ import androidx.compose.ui.semantics.semantics
 import app.gamenative.ui.theme.PluviaTheme
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.tooling.preview.Preview
 import app.gamenative.ui.component.settings.SettingsListDropdown
 import app.gamenative.ui.component.settings.SettingsMultiListDropdown
 import app.gamenative.ui.component.ACHIEVEMENT_NOTIFICATION_POSITION
@@ -83,24 +78,16 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import app.gamenative.utils.LocaleHelper
-import app.gamenative.service.epic.EpicAuthManager
-import android.content.Context
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import kotlinx.coroutines.CoroutineScope
 import timber.log.Timber
 import app.gamenative.PluviaApp
 import app.gamenative.events.AndroidEvent
-import app.gamenative.ui.screen.auth.EpicOAuthActivity
 import app.gamenative.ui.screen.auth.GOGOAuthActivity
-import app.gamenative.ui.screen.auth.AmazonOAuthActivity
-import app.gamenative.service.amazon.AmazonAuthManager
 import app.gamenative.utils.PlatformOAuthHandlers
 import app.gamenative.utils.StorageUtils
-import app.gamenative.data.GameSource
 import app.gamenative.sync.FrontendSyncManager
-import app.gamenative.ui.util.PlatformAuthUiHelpers
 import app.gamenative.ui.util.SnackbarManager
 
 /** Icon button that triggers [FrontendSyncManager.resyncAll] and shows a spinner while syncing. */
@@ -428,7 +415,6 @@ fun SettingsGroupInterface(
             },
         )
 
-
         var showHiddenGamesByDefault by rememberSaveable { mutableStateOf(PrefManager.showHiddenGamesByDefault) }
         SettingsSwitch(
             colors = settingsTileColorsAlt(),
@@ -441,8 +427,6 @@ fun SettingsGroupInterface(
                 PluviaApp.events.emit(AndroidEvent.HiddenGamesSettingChanged(showHiddenGamesByDefault = it))
             },
         )
-
-
 
         var verboseBootProgress by rememberSaveable { mutableStateOf(PrefManager.verboseBootProgress) }
         SettingsSwitch(
@@ -874,7 +858,6 @@ fun SettingsGroupInterface(
 
 }
 
-
 @Composable
 private fun IconVariantCard(
     label: String,
@@ -917,20 +900,3 @@ private fun IconVariantCard(
     }
 }
 
-@Preview(uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL)
-@Composable
-private fun Preview_SettingsScreen() {
-    val isPreview = LocalInspectionMode.current
-    if (!isPreview) {
-        val context = LocalContext.current
-        PrefManager.init(context)
-    }
-    PluviaTheme {
-        SettingsGroupInterface(
-            appTheme = AppTheme.DAY,
-            paletteStyle = PaletteStyle.TonalSpot,
-            onAppTheme = { },
-            onPaletteStyle = { },
-        )
-    }
-}

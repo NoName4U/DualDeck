@@ -317,7 +317,6 @@
     <string name="gamescope_look_cb_prot">Protanopie</string>
     <string name="gamescope_look_cb_trit">Tritanopie</string>
     <string name="screen_effects">Efecte de ecran</string>
-    <string name="screen_effects_live_preview">Modificările se aplică instantaneu jocului curent.</string>
     <string name="screen_effects_color_adjustments">Ajustări de culoare</string>
     <string name="screen_effects_shader_toggles">Efecte shader</string>
     <string name="screen_effects_brightness">Luminozitate</string>
@@ -334,7 +333,6 @@
     <string name="screen_effects_ntsc">NTSC</string>
     <string name="screen_effects_ntsc_description">Adaugă distorsiune retro de televizor compozit, scurgere de culoare și linii de scanare.</string>
     <string name="screen_effects_reset">Resetează</string>
-    <string name="screen_effects_close">Închide</string>
     <string name="quick_menu_tab_controller">Controller</string>
     <string name="performance_hud">HUD de performanță</string>
     <string name="performance_hud_description">Afișează sau ascunde suprapunerea din joc.</string>
@@ -1150,10 +1148,6 @@
 	<string name="library_compatibility_unknown">Necunoscut</string>
 
 	<!-- Best Config Compatibility Messages -->
-	<string name="best_config_exact_gpu_match">Config cunoscut funcționează pe GPU-ul tău</string>
-	<string name="best_config_gpu_family_match">Config cunoscut ar trebui să funcționeze pe GPU-ul tău</string>
-	<string name="best_config_fallback_match">Config cunoscut poate funcționa pe GPU-ul tău</string>
-	<string name="best_config_compatibility_unknown">Nicio configurație cunoscută</string>
 
 	<!-- Best Config Toast Messages -->
 	<string name="best_config_applied_successfully">Configurația a fost aplicată cu succes</string>
