@@ -191,14 +191,14 @@ public abstract class GPUInformation {
     }
 
     /**
-     * Detects Adreno 710-, 720-, or 732-class GPUs.
+     * Detects the small-GMEM Adreno 710/720/722/732 family (722 is the Retroid Pocket Duo's GPU).
      *
      * @return true if the renderer string contains “adreno” and the exact model
-     *         number 710, or 720; false otherwise.
+     *         number 710, 720, 722 or 732; false otherwise.
      */
     public static boolean isAdreno710_720_732(Context context) {
         String r = getRenderer(context).toLowerCase(Locale.ENGLISH);
-        return r.contains("adreno") && r.matches(".*\\b(710|720|732)\\b.*");
+        return r.contains("adreno") && r.matches(".*\\b(710|720|722|732)\\b.*");
     }
 
     public static boolean isAdrenoGPU(Context context) {
