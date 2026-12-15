@@ -1543,36 +1543,3 @@ private fun applyVirtualPreset(
     view.invalidate()
 }
 
-/**
- * Get default bindings for an element type
- * Returns array of 4 bindings (Up, Right, Down, Left order for directional types)
- */
-private fun getDefaultBindingsForType(type: ControlElement.Type): List<com.winlator.inputcontrols.Binding> {
-    return when (type) {
-        ControlElement.Type.D_PAD -> listOf(
-            com.winlator.inputcontrols.Binding.GAMEPAD_DPAD_UP,
-            com.winlator.inputcontrols.Binding.GAMEPAD_DPAD_RIGHT,
-            com.winlator.inputcontrols.Binding.GAMEPAD_DPAD_DOWN,
-            com.winlator.inputcontrols.Binding.GAMEPAD_DPAD_LEFT
-        )
-        ControlElement.Type.STICK -> listOf(
-            com.winlator.inputcontrols.Binding.GAMEPAD_LEFT_THUMB_UP,
-            com.winlator.inputcontrols.Binding.GAMEPAD_LEFT_THUMB_RIGHT,
-            com.winlator.inputcontrols.Binding.GAMEPAD_LEFT_THUMB_DOWN,
-            com.winlator.inputcontrols.Binding.GAMEPAD_LEFT_THUMB_LEFT
-        )
-        ControlElement.Type.TRACKPAD -> listOf(
-            com.winlator.inputcontrols.Binding.MOUSE_MOVE_UP,
-            com.winlator.inputcontrols.Binding.MOUSE_MOVE_RIGHT,
-            com.winlator.inputcontrols.Binding.MOUSE_MOVE_DOWN,
-            com.winlator.inputcontrols.Binding.MOUSE_MOVE_LEFT
-        )
-        // BUTTON and RANGE_BUTTON get no defaults
-        else -> listOf(
-            com.winlator.inputcontrols.Binding.NONE,
-            com.winlator.inputcontrols.Binding.NONE,
-            com.winlator.inputcontrols.Binding.NONE,
-            com.winlator.inputcontrols.Binding.NONE
-        )
-    }
-}

@@ -7,8 +7,6 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Context.NOTIFICATION_SERVICE
 import android.content.Intent
-import android.media.AudioAttributes
-import android.media.RingtoneManager
 import androidx.core.app.NotificationCompat
 import androidx.core.net.toUri
 import app.gamenative.MainActivity
@@ -123,10 +121,6 @@ class NotificationHelper @Inject constructor(@ApplicationContext appContext: Con
             content = content,
             isSummary = false,
         )
-
-    /** Legacy single-notification helper. Defaults to the Steam service entry. */
-    fun createForegroundNotification(content: String): Notification =
-        createServiceNotification(NOTIFICATION_ID_STEAM, content)
 
     /**
      * Drives a live "Downloading <name> · X%" progress notification off [downloadInfo]'s existing

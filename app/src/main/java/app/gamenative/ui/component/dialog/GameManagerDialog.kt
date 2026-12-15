@@ -1,7 +1,6 @@
 package app.gamenative.ui.component.dialog
 
 import android.content.Context
-import android.content.res.Configuration
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -14,15 +13,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import app.gamenative.R
 import app.gamenative.data.DepotInfo
 import app.gamenative.data.ManifestInfo
 import app.gamenative.service.SteamService
 import app.gamenative.service.SteamService.Companion.INVALID_APP_ID
 import app.gamenative.ui.data.GameDisplayInfo
-import app.gamenative.ui.internal.fakeAppInfo
-import app.gamenative.ui.theme.PluviaTheme
 import app.gamenative.utils.SteamUtils
 import app.gamenative.utils.StorageUtils
 import kotlin.collections.orEmpty
@@ -306,33 +302,3 @@ fun GameManagerDialog(
     )
 }
 
-@Preview(uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL)
-@Composable
-fun Preview_GameManagerDialog() {
-    val fakeApp = fakeAppInfo(1)
-    val displayInfo = GameDisplayInfo(
-        name = fakeApp.name,
-        developer = fakeApp.developer,
-        releaseDate = fakeApp.releaseDate,
-        heroImageUrl = fakeApp.getHeroUrl(),
-        iconUrl = fakeApp.iconUrl,
-        gameId = fakeApp.id,
-        appId = "STEAM_${fakeApp.id}",
-        installLocation = null,
-        sizeOnDisk = null,
-        sizeFromStore = null,
-        lastPlayedText = null,
-        playtimeText = null,
-    )
-
-    PluviaTheme {
-        GameManagerDialog(
-            visible = true,
-            onGetDisplayInfo = {
-                return@GameManagerDialog displayInfo
-            },
-            onInstall = {},
-            onDismissRequest = {}
-        )
-    }
-}

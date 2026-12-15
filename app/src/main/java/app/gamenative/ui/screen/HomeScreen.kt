@@ -1,17 +1,13 @@
 package app.gamenative.ui.screen
 
-import android.content.res.Configuration
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.gamenative.ui.component.LocalBarBlur
@@ -77,28 +73,5 @@ fun HomeScreen(
         }
     } else {
         if (barBlur == null) content() else CompositionLocalProvider(LocalBarBlur provides barBlur, content)
-    }
-}
-
-@Preview(uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL)
-@Preview(
-    uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL,
-    device = "spec:width=1080px,height=1920px,dpi=440,orientation=landscape",
-)
-@Composable
-private fun Preview_HomeScreenContent() {
-    PluviaTheme {
-        var destination: HomeDestination by remember {
-            mutableStateOf(HomeDestination.Library)
-        }
-        HomeScreen(
-            onClickPlay = { _, _ -> },
-            onTestGraphics = { },
-            onPlayWithDiagnostics = { },
-            onLogout = {},
-            onNavigateRoute = {},
-            onClickExit = {},
-            onGoOnline = {},
-        )
     }
 }

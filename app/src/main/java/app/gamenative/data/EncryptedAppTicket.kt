@@ -32,8 +32,6 @@ data class EncryptedAppTicket(
     @ColumnInfo("timestamp")
     val timestamp: Long,
 ) {
-    // Helper to get EResult
-    fun getResult(): EResult = EResult.from(result)
     
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

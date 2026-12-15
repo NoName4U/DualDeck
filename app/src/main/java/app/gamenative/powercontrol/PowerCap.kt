@@ -46,6 +46,4 @@ object PowerCap {
         return table[(table.size - 1 - steps).coerceAtLeast(0)]
     }
 
-    /** How many entries of an ascending [table] lie above [cap]. */
-    fun stepsBelowTop(table: List<Long>, cap: Long): Int = table.count { it > cap }
 }

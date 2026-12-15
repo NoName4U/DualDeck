@@ -1,25 +1,14 @@
 package app.gamenative.utils
 
-import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlinx.coroutines.withContext
-import okhttp3.Call
-import okhttp3.Callback
 import okhttp3.Dns
 import okhttp3.Dispatcher
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
-import okhttp3.Response
 import okhttp3.dnsoverhttps.DnsOverHttps
 import timber.log.Timber
-import java.io.IOException
 import java.net.InetAddress
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 import java.util.concurrent.TimeUnit
 
 object Net {
@@ -84,41 +73,3 @@ object Net {
     }
 }
 
-/**
- * Runs the call and hands the response to [block] on the IO dispatcher. Cancelling the coroutine
- * cancels the call, so a wait for the server or a read that is stuck ends at once.
- */
-suspend fun <T> Call.executeCancellable(block: (Response) -> T): T {
-    val call = this
-    val response = suspendCancellableCoroutine { continuation ->
-        continuation.invokeOnCancellation { call.cancel() }
-        call.enqueue(
-            object : Callback {
-                override fun onFailure(call: Call, e: IOException) = continuation.resumeWithException(e)
-
-                override fun onResponse(call: Call, response: Response) {
-                    // Closed by the handler when cancellation wins the race, before or after this resume.
-                    continuation.resume(response) { _, value, _ -> value.close() }
-                }
-            },
-        )
-    }
-    return try {
-        withContext(Dispatchers.IO) {
-            val watcher = launch(start = CoroutineStart.UNDISPATCHED) {
-                try {
-                    awaitCancellation()
-                } finally {
-                    call.cancel()
-                }
-            }
-            try {
-                block(response)
-            } finally {
-                watcher.cancel()
-            }
-        }
-    } finally {
-        response.close()
-    }
-}

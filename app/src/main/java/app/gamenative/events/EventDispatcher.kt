@@ -54,9 +54,6 @@ class EventDispatcher {
             }
         }
     }
-    fun clearAllListeners() {
-        listeners.clear()
-    }
 
     inline fun <reified E : Event<T>, reified T> emit(event: E, noinline resultAggregator: ((Array<T>) -> T)? = null): T? {
         val eventClass = E::class

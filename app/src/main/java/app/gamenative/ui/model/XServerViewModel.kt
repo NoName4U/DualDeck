@@ -2,13 +2,11 @@ package app.gamenative.ui.model
 
 import androidx.lifecycle.ViewModel
 import app.gamenative.ui.data.XServerState
-import com.winlator.core.KeyValueSet
 import com.winlator.core.WineInfo
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import timber.log.Timber
 
 class XServerViewModel : ViewModel() {
     private val _xServerState = MutableStateFlow(XServerState())
@@ -19,19 +17,6 @@ class XServerViewModel : ViewModel() {
     //         currentState.copy(envVars = envVars)
     //     }
     // }
-
-    fun setDxwrapper(dxwrapper: String) {
-        _xServerState.update { currentState ->
-            currentState.copy(dxwrapper = dxwrapper)
-        }
-    }
-
-    fun setDxwrapperConfig(dxwrapperConfig: KeyValueSet?) {
-        _xServerState.update { currentState ->
-            Timber.i("Setting dxwrapperConfig to $dxwrapperConfig")
-            currentState.copy(dxwrapperConfig = dxwrapperConfig)
-        }
-    }
 
     // fun setShortcut(shortcut: Shortcut?) {
     //     _xServerState.update { currentState ->

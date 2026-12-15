@@ -1,26 +1,17 @@
 package app.gamenative.utils
 
 import android.content.Context
-import android.os.Build
-import app.gamenative.BuildConfig
 import app.gamenative.PrefManager
-import app.gamenative.data.GameSource
 import com.winlator.container.Container
 import com.winlator.contents.ContentsManager
-import com.winlator.core.GPUInformation
 import com.winlator.core.WineInfo
 import org.json.JSONArray
 import org.json.JSONObject
 import timber.log.Timber
 import java.io.ByteArrayOutputStream
-import java.io.IOException
 import java.io.File
-import java.io.FileInputStream
-import java.io.FileOutputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
-import java.security.MessageDigest
-import java.util.zip.GZIPOutputStream
 
 /**
  * FEX code maps: the list of guest blocks FEX compiled for one process, written with
@@ -133,13 +124,6 @@ object FexCodeMaps {
     /** The CodeMapExtensions mask for FEX (bit kind - 1). 0, for the same reason: FEX writes no extension records. */
     @JvmStatic
     fun extensionsEnabled(): Int = 0
-
-    /**
-     * Whether FEX records the blocks that ran (kind 1). This bit changes the code FEX generates, so the
-     * code caches are built with it too (see FexCodeCaches).
-     */
-    @JvmStatic
-    fun executedBlocksEnabled(): Boolean = (extensionsEnabled() and EXECUTED_BLOCKS_BIT) != 0
 
     /** Whether FEX records block run counts (kind 4): code run from a code cache records none. */
     fun runCountsEnabled(): Boolean = (extensionsEnabled() and extensionBit(EXTENSION_RUN_COUNTS)) != 0
@@ -343,9 +327,6 @@ object FexCodeMaps {
         files.forEach { it.delete() }
     }
 
-    /** Content hashes of the files code maps name, by host path, size and modification time (see [FexFileHashes]). */
-    private fun fileHashesFile(container: Container) = File(container.rootDir, ".gamenative/fex-codemap-file-hashes.json")
-
     private const val MAX_LIBRARY_HASHES = 512
 
     /**
@@ -370,34 +351,6 @@ object FexCodeMaps {
     /** Every (file id, block offset) this container has uploaded, as 12-byte records like the maps themselves. */
     internal fun sentBlocksFile(container: Container) = File(container.rootDir, ".gamenative/fex-codemap-sent.bin")
 
-    private fun readSentBlocks(container: Container): HashSet<Long> {
-        val set = HashSet<Long>()
-        val file = sentBlocksFile(container)
-        if (!file.isFile) return set
-        val bytes = file.readBytes()
-        val buf = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
-        while (buf.remaining() >= ENTRY_BYTES) {
-            set.add(blockKey(buf.long, buf.int))
-        }
-        // Duplicates from maps that overlapped only inflate the file; rewrite it with each block once.
-        val records = bytes.size / ENTRY_BYTES
-        if (records > set.size + set.size / 10) {
-            runCatching {
-                val out = ByteBuffer.allocate(set.size * ENTRY_BYTES).order(ByteOrder.LITTLE_ENDIAN)
-                val seen = HashSet<Long>(set.size)
-                buf.rewind()
-                while (buf.remaining() >= ENTRY_BYTES) {
-                    val fileId = buf.long
-                    val blockOffset = buf.int
-                    if (seen.add(blockKey(fileId, blockOffset))) out.putLong(fileId).putInt(blockOffset)
-                }
-                file.writeBytes(out.array())
-                Timber.tag(TAG).i("Compacted the sent-block file: $records -> ${seen.size} records")
-            }.onFailure { Timber.tag(TAG).w(it, "Could not compact the sent-block file") }
-        }
-        return set
-    }
-
     /** Keys of every block entry in a map (its records are skipped). */
     internal fun blockKeysOf(map: File): Set<Long> {
         val keys = HashSet<Long>()
@@ -407,37 +360,6 @@ object FexCodeMaps {
         return keys
     }
 
-    /**
-     * Appends the block entries of a delta map to the sent-block file (its records are skipped) and
-     * adds them to [sent], so the same pass does not send them again from another map.
-     */
-    private fun appendSentBlocks(container: Container, delta: File, sent: MutableSet<Long>) {
-        runCatching {
-            val out = ByteArrayOutputStream()
-            forEachRecord(delta.readBytes()) { fileId, blockOffset, _ ->
-                if (fileId != RESERVED_FILE_ID) {
-                    sent.add(blockKey(fileId, blockOffset))
-                    out.write(ByteBuffer.allocate(ENTRY_BYTES).order(ByteOrder.LITTLE_ENDIAN).putLong(fileId).putInt(blockOffset).array())
-                }
-            }
-            sentBlocksFile(container).apply { parentFile?.mkdirs() }.appendBytes(out.toByteArray())
-        }.onFailure { Timber.tag(TAG).w(it, "Could not update the sent-block file") }
-    }
-
-    /** Every indirect branch pair this container has uploaded, as 24-byte {site, target} records. */
-    internal fun sentPairsFile(container: Container) = File(container.rootDir, ".gamenative/fex-codemap-sent-indirect.bin")
-
-    private fun readSentPairs(container: Container): HashSet<Long> {
-        val set = HashSet<Long>()
-        val file = sentPairsFile(container)
-        if (!file.isFile) return set
-        val buf = ByteBuffer.wrap(file.readBytes()).order(ByteOrder.LITTLE_ENDIAN)
-        while (buf.remaining() >= PAIR_BYTES) {
-            set.add(pairKey(buf.long, buf.int, buf.long, buf.int))
-        }
-        return set
-    }
-
     /** Keys of every indirect branch pair in a map. */
     internal fun pairKeysOf(map: File): Set<Long> {
         val keys = HashSet<Long>()
@@ -445,19 +367,6 @@ object FexCodeMaps {
             if (fileId == RESERVED_FILE_ID && blockOffset == INDIRECT_BRANCH) keys.add(pairKey(raw))
         }
         return keys
-    }
-
-    private fun appendSentPairs(container: Container, delta: File, sent: MutableSet<Long>) {
-        runCatching {
-            val out = ByteArrayOutputStream()
-            forEachRecord(delta.readBytes()) { fileId, blockOffset, raw ->
-                if (fileId == RESERVED_FILE_ID && blockOffset == INDIRECT_BRANCH) {
-                    sent.add(pairKey(raw))
-                    out.write(raw, ENTRY_BYTES, PAIR_BYTES)
-                }
-            }
-            if (out.size() > 0) sentPairsFile(container).apply { parentFile?.mkdirs() }.appendBytes(out.toByteArray())
-        }.onFailure { Timber.tag(TAG).w(it, "Could not update the sent indirect branch file") }
     }
 
     private fun pairKey(record: ByteArray): Long {
@@ -472,23 +381,7 @@ object FexCodeMaps {
         return key * 1_000_003 + targetOffset.toLong().and(0xffffffffL)
     }
 
-    /**
-     * Every extension record this container has uploaded, as 20-byte {file id u64, offset u32, kind u32,
-     * bits u32} records. A later record with the same kind, file id and offset goes up again only
-     * when it has bits that were not sent.
-     */
-    internal fun sentExtensionsFile(container: Container) = File(container.rootDir, ".gamenative/fex-codemap-sent-ext.bin")
-
     private const val SENT_EXTENSION_BYTES = 20
-
-    private fun readSentExtensions(container: Container): HashMap<Long, Int> {
-        val sent = HashMap<Long, Int>()
-        val file = sentExtensionsFile(container)
-        if (!file.isFile) return sent
-        runCatching { addSentExtensions(sent, file.readBytes()) }
-            .onFailure { Timber.tag(TAG).w(it, "Could not read the sent extension file") }
-        return sent
-    }
 
     internal fun addSentExtensions(sent: MutableMap<Long, Int>, ledger: ByteArray) {
         val buf = ByteBuffer.wrap(ledger).order(ByteOrder.LITTLE_ENDIAN)
@@ -516,41 +409,6 @@ object FexCodeMaps {
         return out.toByteArray()
     }
 
-    private fun appendSentExtensions(container: Container, delta: File, sent: MutableMap<Long, Int>) {
-        runCatching {
-            val records = sentExtensionRecordsOf(delta.readBytes())
-            if (records.isEmpty()) return@runCatching
-            addSentExtensions(sent, records)
-            sentExtensionsFile(container).apply { parentFile?.mkdirs() }.appendBytes(records)
-        }.onFailure { Timber.tag(TAG).w(it, "Could not update the sent extension file") }
-    }
-
-    /**
-     * Every executed block (kind 1) this container has uploaded, as kind 1 records like the ones in
-     * the deltas: about 1 byte per block, at most [MAX_SENT_EXECUTED_BLOCKS] blocks.
-     */
-    internal fun sentExecutedBlocksFile(container: Container) = File(container.rootDir, ".gamenative/fex-codemap-sent-exec.bin")
-
-    private fun readSentExecutedBlocks(container: Container): FexExecutedBlocks.BlockSet {
-        val file = sentExecutedBlocksFile(container)
-        if (!file.isFile) return FexExecutedBlocks.BlockSet()
-        val bytes = runCatching { file.readBytes() }
-            .onFailure { Timber.tag(TAG).w(it, "Could not read the sent executed block file") }
-            .getOrNull() ?: return FexExecutedBlocks.BlockSet()
-        val sent = executedBlocksOf(bytes)
-        // Records of several uploads repeat page headers; rewrite the file as one run per file when that saves a quarter.
-        if (bytes.size > 64 * 1024) {
-            runCatching {
-                val compact = sent.encode()
-                if (compact.size < bytes.size * 3 / 4) {
-                    file.writeBytes(compact)
-                    Timber.tag(TAG).i("Compacted the sent executed block file: ${bytes.size} -> ${compact.size} B")
-                }
-            }.onFailure { Timber.tag(TAG).w(it, "Could not compact the sent executed block file") }
-        }
-        return sent
-    }
-
     /** The blocks of every kind 1 record in [map], OR-ed. Records that do not decode are skipped. */
     internal fun executedBlocksOf(map: ByteArray): FexExecutedBlocks.BlockSet {
         val set = FexExecutedBlocks.BlockSet()
@@ -559,19 +417,6 @@ object FexCodeMaps {
             parseExtension(raw)?.executed?.let { set.add(it) }
         }
         return set
-    }
-
-    private fun appendSentExecutedBlocks(container: Container, delta: File, sent: FexExecutedBlocks.BlockSet) {
-        runCatching {
-            val records = ByteArrayOutputStream()
-            forEachRecord(delta.readBytes()) { fileId, blockOffset, raw ->
-                if (fileId != RESERVED_FILE_ID || blockOffset != EXTENSION) return@forEachRecord
-                val executed = parseExtension(raw)?.executed ?: return@forEachRecord
-                sent.add(executed)
-                records.write(raw)
-            }
-            if (records.size() > 0) sentExecutedBlocksFile(container).apply { parentFile?.mkdirs() }.appendBytes(records.toByteArray())
-        }.onFailure { Timber.tag(TAG).w(it, "Could not update the sent executed block file") }
     }
 
     /** Flags and reasons are OR-ed; kind 8 counts (unsigned) keep the largest. */
@@ -772,27 +617,6 @@ object FexCodeMaps {
         }
     }
 
-    private fun sessionMeta(context: Context, container: Container, containerId: String, sessionLengthSec: Int?) = JSONObject().apply {
-        put("store", ContainerUtils.extractGameSourceFromContainerId(containerId).name)
-        put("gameId", runCatching { ContainerUtils.extractGameIdFromContainerId(containerId) }.getOrDefault(0))
-        put("gameName", runCatching { ContainerUtils.resolveGameName(containerId) }.getOrDefault("Unknown"))
-        put("fexVersion", container.fexCoreVersion)
-        put("deviceModel", Build.MODEL)
-        put("deviceManufacturer", Build.MANUFACTURER)
-        put("socName", HardwareUtils.getSOCName() ?: JSONObject.NULL)
-        put("gpuName", GPUInformation.getRenderer(context)?.takeIf { it.isNotBlank() } ?: "unknown")
-        put("androidVersion", Build.VERSION.RELEASE)
-        put("appVersion", BuildConfig.VERSION_NAME)
-        put("sessionLengthSec", sessionLengthSec ?: JSONObject.NULL)
-        val source = ContainerUtils.extractGameSourceFromContainerId(containerId)
-        runCatching {
-            val install = container.drives?.let { ContainerUtils.getADrivePath(it) }?.let { File(it) }
-            GameBuildIdentity.build(source, ContainerUtils.extractGameIdFromContainerId(containerId), install)
-        }.getOrNull()?.let { put("storeBuildId", it) }
-        container.dxWrapper?.takeIf { it.isNotEmpty() }?.let { put("dxWrapper", it.take(64)) }
-        container.graphicsDriver?.takeIf { it.isNotEmpty() }?.let { put("graphicsDriver", it.take(64)) }
-    }
-
     /** Puts the session's FEX preset and options into upload metadata; null for each one not known. */
     internal fun putSessionOptions(meta: JSONObject, fex: JSONObject?) {
         meta.put("fexPreset", fex?.optString("preset")?.takeIf { it.isNotEmpty() } ?: JSONObject.NULL)
@@ -854,19 +678,4 @@ object FexCodeMaps {
             .forEach { it.delete() }
     }
 
-    private fun gzipAndHash(source: File, target: File): String {
-        val digest = MessageDigest.getInstance("SHA-256")
-        FileInputStream(source).use { input ->
-            GZIPOutputStream(FileOutputStream(target)).use { output ->
-                val buffer = ByteArray(64 * 1024)
-                while (true) {
-                    val n = input.read(buffer)
-                    if (n < 0) break
-                    digest.update(buffer, 0, n)
-                    output.write(buffer, 0, n)
-                }
-            }
-        }
-        return digest.digest().joinToString("") { "%02x".format(it) }
-    }
 }

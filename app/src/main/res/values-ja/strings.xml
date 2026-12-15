@@ -191,10 +191,7 @@
     <string name="container_config_custom_resolution_title">カスタム解像度の設定</string>
     <string name="container_config_custom_resolution_separator">×</string>
     <string name="container_config_custom_resolution_error_nonzero">幅と高さは 0 より大きくなければなりません</string>
-    <string name="storage_info">ストレージ情報</string>
     <string name="duplicate">複製</string>
-    <string name="reconfigure">再構成</string>
-    <string name="content_info">コンテンツ情報</string>
     <string name="game_not_installed_title">ゲームがインストールされていません</string>
     <string name="game_not_installed_message">%s はインストールされていません。起動する前にゲームをインストールしてください。</string>
     <string name="intent_launch_failed">ゲームを起動できませんでした: 無効な起動ショートカット</string>
@@ -213,24 +210,15 @@
     <string name="discard">破棄</string>
     <string name="shortcuts">ショートカット</string>
     <string name="containers">コンテナ</string>
-    <string name="box64_rc_file">Box64 RCファイル</string>
     <string name="contents">コンテンツ</string>
     <string name="about">概要</string>
-    <string name="open_file">ファイルを開く</string>
-    <string name="download_file">ファイルをダウンロード</string>
     <string name="processor_affinity">プロセッサーのアフィニティ</string>
     <string name="faster_external_loading_title">外部ストレージからの高速読み込み</string>
     <string name="faster_external_loading_subtitle">外部ストレージからのゲーム起動を大幅に高速化できますが、一部のゲームで問題が発生する可能性があります</string>
     <string name="disable_epic_overlay_title">Epic オーバーレイを無効にする</string>
     <string name="disable_epic_overlay_subtitle">EOS オーバーレイと CEF レンダラーを無効にして、一部のゲームでのメモリ不足によるクラッシュを防ぎます</string>
-    <string name="bring_to_front">前面に移動</string>
-    <string name="end_process">プロセスを終了</string>
-    <string name="new_file">新しいファイル</string>
-    <string name="add_to_home_screen">ホーム画面に追加</string>
-    <string name="toggle_fullscreen">全画面表示の切り替え</string>
     <string name="toggle_orientation">方向の切り替え</string>
     <string name="task_manager">タスクマネージャー</string>
-    <string name="magnifier">拡大鏡</string>
     <string name="logs">ログ</string>
     <string name="exit_game">終了</string>
     <string name="exit">ゲームを終了する</string>
@@ -445,7 +433,6 @@
     <string name="performance_hud_cpu_temperature">CPU温度</string>
     <string name="performance_hud_gpu_temperature">GPU温度</string>
     <string name="performance_hud_bottleneck">制限要因</string>
-    <string name="touchpad_help">タッチパッドのヘルプ</string>
 
     <!-- Controller Binding Dialog -->
     <string name="bind_button">バインド: %1$s</string>

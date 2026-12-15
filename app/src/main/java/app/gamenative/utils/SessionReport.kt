@@ -12,7 +12,6 @@ import android.os.StatFs
 import android.os.SystemClock
 import android.view.Display
 import app.gamenative.BuildConfig
-import app.gamenative.PrefManager
 import app.gamenative.filedetect.GameFileDetection
 import app.gamenative.powercontrol.metrics.PowerTelemetry
 import app.gamenative.powercontrol.metrics.SessionPerfSampler
@@ -32,9 +31,6 @@ import timber.log.Timber
 
 object DeviceInfo {
 
-
-
-
     /** The device a run was recorded on, for a reader that has only the exported file. */
     fun exportProperties(context: Context): Map<String, Any> = buildMap {
         put("manufacturer", Build.MANUFACTURER)
@@ -48,7 +44,6 @@ object DeviceInfo {
     private val EXPORT_DEVICE_KEYS = setOf(
         "soc_model", "soc_manufacturer", "cpu_cores", "ram_total_mb", "screen_width_px", "screen_height_px", "screen_refresh_hz",
     )
-
 
     private fun systemProperty(name: String): String? = runCatching {
         val cls = Class.forName("android.os.SystemProperties")
@@ -213,15 +208,6 @@ object SessionReport {
 
     private fun configSourceValue(raw: String?): String =
         raw.orEmpty().ifEmpty { "none" }
-
-    /** config_source for game_launched; reads only this container's config file, "new_container" if none exists yet. */
-    fun launchConfigSource(context: Context, appId: String): String = try {
-        val file = File(com.winlator.xenvironment.ImageFs.find(context).rootDir, "home/${com.winlator.xenvironment.ImageFs.USER}-$appId/.container")
-        if (!file.exists()) "new_container" else configSourceValue(JSONObject(file.readText()).optString("configSource"))
-    } catch (e: Exception) {
-        Timber.w(e, "SessionReport: launch config source failed")
-        "unknown"
-    }
 
     fun configProperties(container: Container): Map<String, Any> = buildMap {
         try {

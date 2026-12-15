@@ -26,9 +26,6 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonColors
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.RadioButtonColors
-import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -171,26 +168,6 @@ fun RingCheckbox(
     Checkbox(
         checked = checked,
         onCheckedChange = onCheckedChange,
-        modifier = modifier.focusRing(source, CircleShape, width = RingWidth),
-        enabled = enabled,
-        colors = colors,
-        interactionSource = source,
-    )
-}
-
-@Composable
-fun RingRadioButton(
-    selected: Boolean,
-    onClick: (() -> Unit)?,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    colors: RadioButtonColors = RadioButtonDefaults.colors(),
-    interactionSource: MutableInteractionSource? = null,
-) {
-    val source = interactionSource ?: remember { MutableInteractionSource() }
-    RadioButton(
-        selected = selected,
-        onClick = onClick,
         modifier = modifier.focusRing(source, CircleShape, width = RingWidth),
         enabled = enabled,
         colors = colors,

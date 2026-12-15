@@ -18,9 +18,4 @@ class HomeViewModel : ViewModel() {
         }
     }
 
-    fun onConfirmExit(value: Boolean) {
-        _homeState.update { currentState ->
-            currentState.copy(confirmExit = value)
-        }
-    }
 }

@@ -6,7 +6,6 @@ import android.os.Looper
 import android.view.Choreographer
 import android.view.WindowManager
 import java.util.concurrent.Executors
-import app.gamenative.BuildConfig
 import app.gamenative.display.GameNativeDrm
 import app.gamenative.service.SteamService
 import com.winlator.container.Container
@@ -120,11 +119,6 @@ object LsfgVkManager {
             isDllAvailable()
 
     fun layerDir(context: Context, version: String): File = File(File(context.filesDir, LAYERS_DIR), version)
-
-    fun installedLayerVersions(context: Context): List<String> =
-        File(context.filesDir, LAYERS_DIR).listFiles().orEmpty()
-            .filter { it.isDirectory && LAYER_VERSION_RE.matches(it.name) && File(it, LIB_FILENAME).isFile }
-            .map { it.name }
 
     /** The layer build pinned to this container by a support card, or null for the bundled layer. */
     private fun pinnedLayer(context: Context, container: Container): Pair<String, File>? {

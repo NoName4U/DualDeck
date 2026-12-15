@@ -5,7 +5,6 @@ import android.annotation.SuppressLint
 import android.content.ComponentCallbacks2
 import android.content.Context
 import android.content.Intent
-import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.graphics.Color.TRANSPARENT
 import android.hardware.input.InputManager
@@ -95,7 +94,6 @@ class MainActivity : ComponentActivity() {
         private var currentOrientationChangeValue: Int = 0
         private var availableOrientations: EnumSet<Orientation> = EnumSet.of(Orientation.UNSPECIFIED)
 
-
         // Store pending launch request to be processed after UI is ready
         @Volatile
         private var pendingLaunchRequest: IntentLaunchManager.LaunchRequest? = null
@@ -116,10 +114,6 @@ class MainActivity : ComponentActivity() {
                 Timber.d("[IntentLaunch]: Setting pending launch request for app ${request?.appId}")
                 pendingLaunchRequest = request
             }
-        }
-
-        fun hasPendingLaunchRequest(): Boolean {
-            return pendingLaunchRequest != null
         }
 
         fun peekPendingLaunchRequest(): IntentLaunchManager.LaunchRequest? {

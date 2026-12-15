@@ -101,7 +101,6 @@ object TritonProtocol {
     )
 
     fun bleLizardOff(): ByteArray = bleSetting(SETTING_LIZARD_MODE, LIZARD_MODE_OFF)
-    fun bleImuEnable(): ByteArray = bleSetting(SETTING_IMU_MODE, IMU_RAW_ACCEL or IMU_RAW_GYRO)
 }
 
 /** Decoded controller state. Sticks/pads/triggers are raw s16; gyro/accel raw s16 (scale in mapper). */

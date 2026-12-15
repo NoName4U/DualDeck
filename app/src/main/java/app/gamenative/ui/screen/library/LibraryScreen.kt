@@ -39,7 +39,6 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.grid.LazyGridState
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -109,7 +108,6 @@ import app.gamenative.ui.enums.AppFilter
 import app.gamenative.ui.enums.LibraryTab
 import app.gamenative.ui.enums.PaneType
 import app.gamenative.ui.enums.SortOption
-import app.gamenative.ui.internal.fakeAppInfo
 import app.gamenative.ui.model.LibraryViewModel
 import app.gamenative.service.SteamService
 import app.gamenative.ui.component.dialog.state.GameManagerDialogState
@@ -406,7 +404,6 @@ private fun LibraryScreenContent(
         }
         shelfShownBefore = shelfShown
     }
-
 
     var isSystemMenuOpen by remember { mutableStateOf(false) }
     // Track previous overlay states to detect when they close
@@ -754,7 +751,6 @@ private fun LibraryScreenContent(
         kotlinx.coroutines.delay(100)
         if (inputModeManager.inputMode == InputMode.Keyboard) restoreFocus()
     }
-
 
     // Padding for the library *list* view (tab bar, grid, search bar) so content
     // never draws behind the display cutout. The window now opts in to
@@ -1801,7 +1797,6 @@ private fun libraryGamepadActions(
     )
 }
 
-
 /** A checkbox and its label as one D-pad stop: the whole row toggles and rings. */
 @Composable
 private fun FocusCheckboxRow(
@@ -1840,65 +1835,6 @@ private fun FocusCheckboxRow(
     uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL,
     device = "id:pixel_tablet",
 )
-@Composable
-private fun Preview_LibraryScreenContent() {
-    val sheetState = rememberModalBottomSheetState()
-    val context = LocalContext.current
-    PrefManager.init(context)
-    var state by remember {
-        mutableStateOf(
-            LibraryState(
-                appInfoList = List(15) { idx ->
-                    val item = fakeAppInfo(idx)
-                    LibraryItem(
-                        index = idx,
-                        appId = "${GameSource.STEAM.name}_${item.id}",
-                        name = item.name,
-                        iconHash = item.iconHash,
-                    )
-                },
-            ),
-        )
-    }
-    PluviaTheme {
-        LibraryScreenContent(
-            listState = rememberLazyGridState(),
-            state = state,
-            sheetState = sheetState,
-            onIsSearching = {},
-            onSearchQuery = {},
-            onFilterChanged = { },
-            onPageChange = { },
-            onModalBottomSheet = {
-                val currentState = state.modalBottomSheet
-                println("State: $currentState")
-                state = state.copy(modalBottomSheet = !currentState)
-            },
-            onClickPlay = { _, _ -> },
-            onTestGraphics = { },
-            onPlayWithDiagnostics = { },
-            onRefresh = { },
-            onNavigateRoute = {},
-            onLogout = {},
-            onGoOnline = {},
-            onSourceToggle = {},
-            onAddCustomGameFolder = {},
-            onSortOptionChanged = {},
-            onSteamCollectionToggle = {},
-            onClearSteamCollections = {},
-            onCuratedListToggle = {},
-            onClearCuratedLists = {},
-            onOptionsPanelToggle = { isOpen ->
-                state = state.copy(isOptionsPanelOpen = isOpen)
-            },
-            onTabChanged = { tab ->
-                state = state.copy(currentTab = tab)
-            },
-            onPreviousTab = {},
-            onNextTab = {},
-        )
-    }
-}
 
 /** A theme's library layout; its "grid" is Steam's library grid of portrait covers. */
 private fun String?.toThemePaneType(): PaneType? = when (this?.lowercase()) {

@@ -52,9 +52,6 @@ object HomeRowGeometry {
 
     private val PART_BY_NAME: Map<String, Part> = PART_CLASSES.mapKeys { it.key.substringAfter('_') }
 
-    /** The part a readable class names, in `module_Name` or CSS Loader's bare `Name` spelling. */
-    fun partOf(readable: String): Part? = PART_CLASSES[readable] ?: PART_BY_NAME[readable]
-
     /** A resting declaration of the theme, `var()` resolved. */
     data class Decl(val value: String, val important: Boolean)
 

@@ -8,13 +8,11 @@ import android.os.Build
 import android.os.Environment
 import android.provider.Settings
 import androidx.core.content.ContextCompat
-import app.gamenative.PluviaApp
 import app.gamenative.PrefManager
 import app.gamenative.data.AppInfo
 import app.gamenative.data.GameSource
 import app.gamenative.data.LibraryItem
 import app.gamenative.enums.Marker
-import app.gamenative.events.AndroidEvent
 import app.gamenative.service.DownloadService
 import app.gamenative.service.SteamService
 import app.gamenative.service.SteamService.Companion.INVALID_APP_ID
@@ -25,7 +23,6 @@ import java.io.File
 import kotlin.math.abs
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import org.json.JSONObject
 import timber.log.Timber
 import kotlin.collections.component1
 import kotlin.collections.component2
@@ -119,37 +116,6 @@ object CustomGameScanner {
             roots.add(File(DownloadService.baseDataDirPath, "CustomGames").absolutePath)
             return roots.toList()
         }
-
-    /**
-     * Ensures the default CustomGames folder exists by creating it if it doesn't.
-     * This should be called when the library screen loads to guarantee the folder exists
-     * even if there are no custom games yet.
-     *
-     * This function explicitly creates the folder using the same logic as defaultRootPath
-     * to ensure it exists regardless of whether scanning happens.
-     */
-    fun ensureDefaultFolderExists() {
-        Timber.tag("CustomGameScanner").d("Ensuring default CustomGames folder exists")
-
-        try {
-            // Use the same logic as defaultRootPath to ensure consistency
-            val defaultPath = defaultRootPath
-            val folder = File(defaultPath)
-
-            if (!folder.exists()) {
-                val created = folder.mkdirs()
-                if (created) {
-                    Timber.tag("CustomGameScanner").d("Created default CustomGames folder: $defaultPath")
-                } else {
-                    Timber.tag("CustomGameScanner").w("Failed to create default CustomGames folder: $defaultPath")
-                }
-            } else {
-                Timber.tag("CustomGameScanner").d("Default CustomGames folder already exists: $defaultPath")
-            }
-        } catch (e: Exception) {
-            Timber.tag("CustomGameScanner").e(e, "Error ensuring default CustomGames folder exists")
-        }
-    }
 
     /**
      * Attempts to locate a suitable icon file for a Custom Game.

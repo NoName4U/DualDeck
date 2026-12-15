@@ -66,11 +66,3 @@ object AdaptivePadding {
     }
 }
 
-object AdaptiveHeroHeight {
-    @Composable
-    fun get(): Dp = when (rememberWindowWidthClass()) {
-        WindowWidthClass.COMPACT -> 200.dp
-        WindowWidthClass.MEDIUM -> 300.dp
-        WindowWidthClass.EXPANDED -> 420.dp
-    }
-}

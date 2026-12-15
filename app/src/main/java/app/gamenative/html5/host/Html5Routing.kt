@@ -22,13 +22,6 @@ object Html5Routing {
         ContainerUtils.resolveRuntime(context, appId) == Container.RUNTIME_WEBVIEW &&
             WebViewScreenViewModel.slugFromAppId(appId) != null
 
-    // both lookups read container configs, so composables resolve them on IO; wine until resolved.
-    @Composable
-    fun rememberIsHtml5App(context: Context, appId: String): Boolean =
-        produceState(false, appId) {
-            value = withContext(Dispatchers.IO) { isHtml5App(context, appId) }
-        }.value
-
     // re-resolves on LibraryInstallStatusChanged, which applyToContainerGated emits after a runtime change.
     @Composable
     fun rememberRuntime(context: Context, appId: String, gameId: Int): String {

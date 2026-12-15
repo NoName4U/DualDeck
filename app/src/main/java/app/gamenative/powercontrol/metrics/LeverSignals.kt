@@ -98,9 +98,6 @@ object CpuClusterLayout {
         }
     }
 
-    /** device.cpu_clusters: [{cores: [..], kind}]. */
-    fun toWire(layout: List<CpuClusterKind>): List<Map<String, Any>> = layout.map { mapOf("cores" to it.cores, "kind" to it.kind) }
-
     private fun readCapacities(): Map<Int, Long> {
         val dirs = File("/sys/devices/system/cpu").listFiles { f -> f.name.matches(Regex("cpu\\d+")) } ?: return emptyMap()
         val out = HashMap<Int, Long>()

@@ -16,14 +16,11 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -35,7 +32,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Storage
@@ -66,8 +62,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import app.gamenative.R
 import app.gamenative.ui.component.RingFilledTonalButton
 import app.gamenative.ui.component.RingIconButton
@@ -76,7 +70,6 @@ import app.gamenative.ui.component.dialog.dialogScrollKeys
 import app.gamenative.ui.component.focusOnOpen
 import app.gamenative.ui.component.focusRing
 import app.gamenative.ui.theme.ThemedAlertDialog
-import app.gamenative.ui.theme.ThemedDialogSurface
 import com.skydoves.landscapist.ImageOptions
 import com.skydoves.landscapist.coil.CoilImage
 import app.gamenative.data.GameSource
@@ -639,53 +632,6 @@ fun ContainerStorageManagerContent(
                         )
                     }
                 }
-            }
-        }
-    }
-}
-
-@Composable
-fun ContainerStorageManagerDialog(
-    visible: Boolean,
-    onDismissRequest: () -> Unit,
-    state: ContainerStorageManagerUiState = rememberContainerStorageManagerUiState(),
-) {
-    if (!visible) return
-
-    ContainerStorageManagerTransientUi(state)
-
-    Dialog(
-        onDismissRequest = {
-            if (!state.isMoving) {
-                onDismissRequest()
-            }
-        },
-        properties = DialogProperties(usePlatformDefaultWidth = false),
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(16.dp)
-                .statusBarsPadding(),
-            contentAlignment = Alignment.Center,
-        ) {
-            ThemedDialogSurface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .fillMaxHeight(0.96f)
-                    .widthIn(max = 1100.dp),
-                shape = RoundedCornerShape(24.dp),
-                color = MaterialTheme.colorScheme.surface,
-                tonalElevation = 6.dp,
-            ) {
-                ContainerStorageManagerContent(
-                    state = state,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(PluviaTheme.colors.surfacePanel)
-                        .padding(20.dp),
-                    onDismissRequest = onDismissRequest,
-                )
             }
         }
     }

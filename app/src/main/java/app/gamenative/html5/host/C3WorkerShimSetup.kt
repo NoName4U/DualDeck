@@ -37,17 +37,6 @@ class C3WorkerShimSetup(
         saveSyncService.pullInstallToOpfs(appId)
     }
 
-    // exit flush, bounded by timeoutMs: a partial flush beats blocking webView.destroy() forever.
-    // test-only single-shot form; prod uses kickOffExitFlush + awaitFlush so the wait parks off Main.
-    fun flushOnExit(webView: WebView, timeoutMs: Long = DEFAULT_FLUSH_TIMEOUT_MS) {
-        runCatching {
-            webView.evaluateJavascript(EXIT_FLUSH_JS, null)
-            if (!flushController.awaitFlush(timeoutMs)) {
-                Timber.tag(TAG).w("flush timeout waiting for markFlushDone (%dms)", timeoutMs)
-            }
-        }.onFailure { Timber.tag(TAG).w(it, "exit flush failed") }
-    }
-
     // MUST be called on Main.
     fun kickOffExitFlush(webView: WebView) {
         runCatching { webView.evaluateJavascript(EXIT_FLUSH_JS, null) }

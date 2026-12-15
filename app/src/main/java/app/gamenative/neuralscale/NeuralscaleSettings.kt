@@ -254,9 +254,6 @@ object NeuralscaleSettings {
         return container.getExtra(FPS_LIMITER_TARGET, "").trim().toIntOrNull()?.takeIf { it > 0 } ?: 0
     }
 
-    @JvmStatic
-    fun backendId(container: Container?): String = backendIdFor(backend(container))
-
     private fun backendIdFor(backend: String): String =
         if (backend == BACKEND_OFF) "" else backend
 

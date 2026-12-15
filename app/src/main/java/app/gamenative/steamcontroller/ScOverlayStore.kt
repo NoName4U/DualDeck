@@ -46,12 +46,6 @@ object ScOverlayStore {
         return ScOverlayLayout()
     }
 
-    /** The stored layout for exactly [key] (no fallback), or null if none — for the editor's initial state. */
-    fun rawFor(context: Context, key: String): ScOverlayLayout? {
-        val p = prefs(context)
-        return if (has(p, key)) read(p, key) else null
-    }
-
     fun save(context: Context, key: String, layout: ScOverlayLayout) {
         val l = layout.clamped()
         prefs(context).edit()

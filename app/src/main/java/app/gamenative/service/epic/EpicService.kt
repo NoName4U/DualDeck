@@ -8,8 +8,6 @@ import android.os.IBinder
 import app.gamenative.data.DownloadInfo
 import app.gamenative.data.EpicCredentials
 import app.gamenative.data.EpicGame
-import app.gamenative.data.LaunchInfo
-import app.gamenative.data.LibraryItem
 import app.gamenative.data.EpicGameToken
 import app.gamenative.utils.MarkerUtils
 import app.gamenative.enums.Marker
@@ -336,12 +334,6 @@ class EpicService : Service() {
             }
         }
 
-        fun getEpicGameByAppName(appName: String): EpicGame? {
-            return runBlocking(Dispatchers.IO) {
-                getInstance()?.epicManager?.getGameByAppName(appName)
-            }
-        }
-
         fun getDLCForGame(appId: Int): List<EpicGame> {
             return runBlocking(Dispatchers.IO) {
                 getInstance()?.epicManager?.getDLCForTitle(appId) ?: emptyList()
@@ -351,7 +343,6 @@ class EpicService : Service() {
         suspend fun updateEpicGame(game: EpicGame) {
             getInstance()?.epicManager?.updateGame(game)
         }
-
 
         fun isGameInstalled(context: Context, appId: Int): Boolean {
             val game = getEpicGameOf(appId) ?: return false
@@ -670,21 +661,6 @@ class EpicService : Service() {
         // CLOUD SAVES HELPERS
         // ==========================================================================
 
-        /**
-         * Get the Epic account ID from stored credentials
-         */
-        fun getAccountId(): String? {
-            return try {
-                val context = getInstance()?.applicationContext ?: return null
-                val credentialsResult = kotlinx.coroutines.runBlocking(Dispatchers.IO) {
-                    EpicAuthManager.getStoredCredentials(context)
-                }
-                credentialsResult.getOrNull()?.accountId
-            } catch (e: Exception) {
-                Timber.tag("Epic").e(e, "Failed to get account ID")
-                null
-            }
-        }
     }
 
     private lateinit var notificationHelper: NotificationHelper

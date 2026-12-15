@@ -16,9 +16,4 @@ object WorkshopCompatibilityRegistry {
     fun get(source: GameSource, gameId: String): WorkshopCompatibilityOverride? =
         overridesProvider()[source to gameId]
 
-    internal fun setOverridesProviderForTests(
-        provider: (() -> Map<Pair<GameSource, String>, WorkshopCompatibilityOverride>)?,
-    ) {
-        overridesProvider = provider ?: { overrides }
-    }
 }

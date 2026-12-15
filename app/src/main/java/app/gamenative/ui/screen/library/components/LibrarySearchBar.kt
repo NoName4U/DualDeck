@@ -29,7 +29,6 @@ import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -56,24 +55,20 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onInterceptKeyBeforeSoftKeyboard
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.InterceptPlatformTextInput
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.PlatformTextInputMethodRequest
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.gamenative.PrefManager
 import app.gamenative.R
 import app.gamenative.ui.component.LocalBarBlur
 import app.gamenative.ui.component.focusRing
 import app.gamenative.ui.component.ringClickable
 import app.gamenative.ui.component.themedBar
 import app.gamenative.ui.component.themedHeaderOrNull
-import app.gamenative.ui.data.LibraryState
 import app.gamenative.ui.theme.PluviaTheme
 import app.gamenative.ui.theme.scaleAlpha
 import kotlinx.coroutines.launch
@@ -321,48 +316,6 @@ private fun SearchBarInput(
                     modifier = Modifier.size(16.dp),
                 )
             }
-        }
-    }
-}
-
-/***********
- * PREVIEW *
- ***********/
-
-@Preview(uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES or android.content.res.Configuration.UI_MODE_TYPE_NORMAL)
-@Composable
-private fun Preview_LibrarySearchBar() {
-    val context = LocalContext.current
-    PrefManager.init(context)
-    PluviaTheme {
-        Surface {
-            LibrarySearchBar(
-                isVisible = true,
-                searchQuery = "Balatro",
-                resultCount = 5,
-                onScrollToTop = { },
-                onSearchQuery = { },
-                onDismiss = { },
-            )
-        }
-    }
-}
-
-@Preview(uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES or android.content.res.Configuration.UI_MODE_TYPE_NORMAL)
-@Composable
-private fun Preview_LibrarySearchBar_Empty() {
-    val context = LocalContext.current
-    PrefManager.init(context)
-    PluviaTheme {
-        Surface {
-            LibrarySearchBar(
-                isVisible = true,
-                searchQuery = "",
-                resultCount = 0,
-                onScrollToTop = { },
-                onSearchQuery = { },
-                onDismiss = { },
-            )
         }
     }
 }

@@ -32,20 +32,16 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.core.content.FileProvider
-import androidx.core.net.toUri
 import app.gamenative.PluviaApp
-import app.gamenative.PrefManager
 import app.gamenative.R
 import app.gamenative.data.GameSource
 import app.gamenative.data.FavoritesManager
 import app.gamenative.data.LibraryItem
 import app.gamenative.data.StoreDetailsRepository
 import app.gamenative.data.withoutTitleOnlyDescription
-import app.gamenative.events.AndroidEvent
 import app.gamenative.mods.ModContainerResolver
 import app.gamenative.mods.NexusModManager
 import app.gamenative.html5.Html5OptInService
-import app.gamenative.html5.host.Html5Routing
 import app.gamenative.ui.component.dialog.ContainerConfigDialog
 import app.gamenative.ui.component.dialog.Html5DialogOptions
 import app.gamenative.ui.component.dialog.ExportFilesDialog
@@ -64,12 +60,10 @@ import app.gamenative.ui.theme.PluviaTheme
 import app.gamenative.ui.theme.ThemedAlertDialog
 import app.gamenative.ui.util.ContainerConfigTransfer
 import app.gamenative.ui.util.SnackbarManager
-import app.gamenative.utils.BestConfigService
 import app.gamenative.utils.CloudSaveBackupManager
 import app.gamenative.utils.ContainerUtils
 import app.gamenative.utils.SessionReport
 import app.gamenative.utils.DiagnosticsLog
-import app.gamenative.utils.ManifestInstaller
 import app.gamenative.utils.createPinnedShortcut
 import app.gamenative.store.StorePageLaunchResult
 import app.gamenative.store.StorePageLauncher
@@ -80,10 +74,7 @@ import java.io.File
 import kotlin.text.Charsets
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -103,81 +94,6 @@ internal fun canShowUpdatePending(
     isInstalled: Boolean,
     isDownloading: Boolean,
 ): Boolean = isInstalled && !isDownloading
-
-internal suspend fun installMissingComponentsForConfig(
-    context: Context,
-    gameId: Int,
-    configJson: kotlinx.serialization.json.JsonObject,
-    matchType: String,
-    matchedGpu: String = "",
-    preserveConfigValues: Boolean = false,
-): Boolean {
-    val missingRequests = BestConfigService.resolveMissingManifestInstallRequests(
-        context = context,
-        configJson = configJson,
-        matchType = matchType,
-        matchedGpu = matchedGpu,
-        preserveConfigValues = preserveConfigValues,
-    )
-    if (missingRequests.isEmpty()) return true
-    val parentContext = currentCoroutineContext()
-    val progressJob = SupervisorJob(parentContext[Job])
-    val progressScope = CoroutineScope(parentContext + progressJob)
-
-    try {
-        withContext(Dispatchers.Main.immediate) {
-            BaseAppScreen.showKnownConfigInstallState(
-                gameId,
-                KnownConfigInstallState(
-                    visible = true,
-                    progress = -1f,
-                    label = missingRequests.first().entry.name,
-                ),
-            )
-        }
-
-        for (request in missingRequests) {
-            val label = request.entry.id
-            withContext(Dispatchers.Main.immediate) {
-                BaseAppScreen.showKnownConfigInstallState(
-                    gameId,
-                    KnownConfigInstallState(
-                        visible = true,
-                        progress = -1f,
-                        label = label,
-                    ),
-                )
-            }
-            val result = ManifestInstaller.installManifestEntry(
-                context = context,
-                entry = request.entry,
-                isDriver = request.isDriver,
-                contentType = request.contentType,
-                onProgress = { progress ->
-                    val clamped = progress.coerceIn(0f, 1f)
-                    progressScope.launch(Dispatchers.Main.immediate) {
-                        BaseAppScreen.showKnownConfigInstallState(
-                            gameId,
-                            KnownConfigInstallState(
-                                visible = true,
-                                progress = clamped,
-                                label = label,
-                            ),
-                        )
-                    }
-                },
-            )
-            SnackbarManager.show(result.message)
-            if (!result.success) return false
-        }
-        return true
-    } finally {
-        progressJob.cancel()
-        withContext(NonCancellable + Dispatchers.Main.immediate) {
-            BaseAppScreen.hideKnownConfigInstallState(gameId)
-        }
-    }
-}
 
 abstract class BaseAppScreen {
     companion object {

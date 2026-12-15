@@ -91,10 +91,5 @@ internal object CustomGameCache {
         }
     }
 
-    /**
-     * Gets the current cache (without rebuilding).
-     * Returns null if cache is not built yet.
-     */
-    fun getCache(): Map<Int, String>? = appIdCache
 }
 

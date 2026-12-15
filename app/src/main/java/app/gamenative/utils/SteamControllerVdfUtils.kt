@@ -906,8 +906,6 @@ object SteamControllerProfileImporter {
     private fun readDelayMs(settings: VdfObject?, key: String): Long =
         settings?.getString(key)?.toLongOrNull()?.coerceIn(0, 5000) ?: 0L
 
-    private class Quad(val prio: Int, val activator: Activator, val output: ScOutput, val type: String)
-
     /** Look up a named input across both schema variants and resolve it to a [Binding]. */
     private fun extractInput(group: VdfObject, name: String): Binding? {
         group.getObject("inputs")?.objectEntries()

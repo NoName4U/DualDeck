@@ -2,7 +2,6 @@ package app.gamenative
 
 import android.content.Context
 import android.content.pm.ActivityInfo
-import androidx.compose.runtime.mutableStateOf
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.Preferences
@@ -130,9 +129,6 @@ object PrefManager {
 
     fun getFloat(key: String, defaultValue: Float): Float =
         getPref(floatPreferencesKey(key), defaultValue)
-
-    fun setFloat(key: String, value: Float): Unit =
-        setPref(floatPreferencesKey(key), value)
 
     @Suppress("SameParameterValue")
     private fun <T> getPref(key: Preferences.Key<T>, defaultValue: T): T = runBlocking {
@@ -689,7 +685,6 @@ object PrefManager {
             setPref(EPIC_OFFLINE_MODE, value)
         }
 
-
     private val USE_LEGACY_DRM = booleanPreferencesKey("use_legacy_drm")
     var useLegacyDRM: Boolean
         get() = getPref(USE_LEGACY_DRM, false)
@@ -920,7 +915,6 @@ object PrefManager {
             setPref(EXEC_ARGS, value)
         }
 
-
     /* Recent Crash Flag */
     private val RECENTLY_CRASHED = booleanPreferencesKey("recently_crashed")
     var recentlyCrashed: Boolean
@@ -1032,7 +1026,6 @@ object PrefManager {
         set(value) {
             setPref(THEMED_LIBRARY_LAYOUT, value.ordinal)
         }
-
 
     private val LIBRARY_FILTER = intPreferencesKey("library_filter")
     var libraryFilter: EnumSet<AppFilter>
@@ -1415,7 +1408,6 @@ object PrefManager {
             setPref(SHOW_HIDDEN_GAMES_BY_DEFAULT, value)
         }
 
-
     // Show dialog when adding custom game folder
     private val SHOW_ADD_CUSTOM_GAME_DIALOG = booleanPreferencesKey("show_add_custom_game_dialog")
     var showAddCustomGameDialog: Boolean
@@ -1423,7 +1415,6 @@ object PrefManager {
         set(value) {
             setPref(SHOW_ADD_CUSTOM_GAME_DIALOG, value)
         }
-
 
     // Import the custom game as a Steam game
     private val IMPORT_CUSTOM_GAME_AS_STEAM_GAME = booleanPreferencesKey("import_custom_game_as_steam_game")

@@ -5,7 +5,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,20 +27,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.tooling.preview.Preview
 import app.gamenative.R
-import app.gamenative.ui.theme.PluviaTheme
 import app.gamenative.ui.util.AchievementNotification
 import app.gamenative.ui.util.AchievementNotificationManager
 import com.skydoves.landscapist.ImageOptions
 import com.skydoves.landscapist.coil.CoilImage
 import kotlinx.coroutines.delay
 import app.gamenative.PrefManager
-
 
 internal val ACHIEVEMENT_NOTIFICATION_POSITION: Map<String, Int> = mapOf(
     "top_left" to R.string.achievement_position_top_left,
@@ -131,32 +125,3 @@ private fun AchievementNotificationContent(notification: AchievementNotification
     }
 }
 
-@Preview(showBackground = true)
-@Composable
-private fun Preview_AchievementOverlay() {
-    PluviaTheme {
-        Box(modifier = Modifier.fillMaxSize()) {
-            AchievementNotificationContent(
-                AchievementNotification(
-                    name = "Real boy : They all lived happily ever after",
-                    iconUrl = "https://steamcdn-a.akamaihd.net/steamcommunity/public/images/apps/12345/abc.jpg",
-                )
-            )
-        }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun Preview_AchievementOverlay_NoIcon() {
-    PluviaTheme {
-        Box(modifier = Modifier.fillMaxSize()) {
-            AchievementNotificationContent(
-                AchievementNotification(
-                    name = "First Blood",
-                    iconUrl = null,
-                )
-            )
-        }
-    }
-}

@@ -1,9 +1,7 @@
 package app.gamenative.utils
 
-import android.app.ActivityManager
 import android.content.Context
 import android.os.Build
-import androidx.compose.ui.graphics.Color
 import app.gamenative.BuildConfig
 import app.gamenative.PrefManager
 import app.gamenative.R
@@ -17,15 +15,9 @@ import com.winlator.core.envvars.EnvVars
 import com.winlator.fexcore.FEXCorePresetManager
 import com.winlator.winhandler.WinHandler
 import java.util.Locale
-import java.util.concurrent.ConcurrentHashMap
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.Request
-import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 import timber.log.Timber
 
@@ -45,7 +37,6 @@ object BestConfigService {
         val matchedDeviceId: Int?,
         val matchedStore: String,
     ) {
-        fun toMatch() = BestConfigMatch(matchType, matchedDeviceId?.takeIf { it > 0 }, matchedGpu.takeIf { it.isNotBlank() && it != "null" })
     }
 
     /** Which server row a known config came from; persisted per container for game_exited. */
@@ -64,14 +55,6 @@ object BestConfigService {
             }
         }
     }
-
-    /**
-     * Compatibility message with text and color.
-     */
-    data class CompatibilityMessage(
-        val text: String,
-        val color: Color,
-    )
 
     data class ManifestInstallRequest(
         val entry: ManifestEntry,
@@ -108,27 +91,6 @@ object BestConfigService {
             matchedDeviceId = jsonResponse.optInt("matchedDeviceId", -1).takeIf { it > 0 },
             matchedStore = jsonResponse.optString("matchedStore").takeIf { it.isNotEmpty() && it != "null" } ?: gameStore,
         )
-    }
-
-    fun getCompatibilityMessage(context: Context, matchType: String?): CompatibilityMessage {
-        return when (matchType) {
-            "exact_gpu_match" -> CompatibilityMessage(
-                text = context.getString(R.string.best_config_exact_gpu_match),
-                color = Color.Green
-            )
-            "gpu_family_match" -> CompatibilityMessage(
-                text = context.getString(R.string.best_config_gpu_family_match),
-                color = Color.Green
-            )
-            "fallback_match" -> CompatibilityMessage(
-                text = context.getString(R.string.best_config_fallback_match),
-                color = Color.Yellow
-            )
-            else -> CompatibilityMessage(
-                text = context.getString(R.string.best_config_compatibility_unknown),
-                color = Color.Gray
-            )
-        }
     }
 
     /**

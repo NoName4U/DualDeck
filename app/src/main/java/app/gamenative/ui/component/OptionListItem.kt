@@ -1,6 +1,5 @@
 package app.gamenative.ui.component
 
-import android.content.res.Configuration
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -10,24 +9,18 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.SortByAlpha
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -40,7 +33,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.gamenative.ui.theme.PluviaTheme
 
@@ -266,48 +258,3 @@ fun OptionSectionHeader(
     )
 }
 
-@Preview(uiMode = Configuration.UI_MODE_NIGHT_YES)
-@Composable
-private fun Preview_OptionListItem() {
-    PluviaTheme {
-        Surface(color = MaterialTheme.colorScheme.surface) {
-            Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                OptionSectionHeader(text = "Sort By")
-                OptionRadioItem(
-                    text = "Installed First",
-                    selected = true,
-                    onClick = {},
-                    icon = Icons.Default.Download
-                )
-                OptionRadioItem(
-                    text = "Name (A-Z)",
-                    selected = false,
-                    onClick = {},
-                    icon = Icons.Default.SortByAlpha
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                OptionSectionHeader(text = "Filter By Type")
-                OptionListItem(
-                    text = "Games",
-                    selected = true,
-                    onClick = {},
-                )
-                OptionListItem(
-                    text = "Applications",
-                    selected = false,
-                    onClick = {},
-                )
-                OptionListItem(
-                    text = "Tools",
-                    selected = true,
-                    onClick = {},
-                )
-            }
-        }
-    }
-}

@@ -262,8 +262,6 @@ object RockstarCloudApi {
         return RockstarCloudManifest(rockstarId, bytesUsed, files)
     }
 
-    internal fun parseXmlForTest(xml: String): Element = parseXml(xml, "test")
-
     private fun formBody(form: String): RequestBody = form.toRequestBody(FORM_TYPE)
 
     private fun postXml(host: String, path: String, form: String, http: OkHttpClient = client): Element {

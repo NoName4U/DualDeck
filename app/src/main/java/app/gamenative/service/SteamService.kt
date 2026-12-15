@@ -12,7 +12,6 @@ import android.os.IBinder
 import android.util.Base64
 import app.gamenative.ui.data.Achievement
 import app.gamenative.ui.util.GameInviteNotificationManager
-import app.gamenative.ui.util.SnackbarManager
 import app.gamenative.service.PicsAppInfo.resolveAppKeyValues
 import app.gamenative.service.callback.GameInviteCallback
 import app.gamenative.service.cloud.CloseSyncTracker
@@ -1129,9 +1128,6 @@ class SteamService : Service(), IChallengeUrlChanged {
             }
         }
 
-        suspend fun getActivePreferredCopy(appId: Int): PreferredCopyOption? =
-            selectActivePreferredCopy(appId, getPreferredCopyOptions(appId))
-
         /**
          * Resolves the active preferred copy. Prefers the in-memory lender map; only
          * falls back to [PrefManager.preferredFamilyLenders] (sync DataStore read) when
@@ -1410,29 +1406,6 @@ class SteamService : Service(), IChallengeUrlChanged {
 
         fun getDownloadableDlcAppsOf(appId: Int): List<SteamApp>? {
             return runBlocking(Dispatchers.IO) { instance?.appDao?.findDownloadableDLCApps(appId) }
-        }
-
-        /**
-         * Java-friendly accessor for the AppIDs of every DLC the current
-         * user owns for [appId]. Combines the visible (depot-bearing) and
-         * hidden DLC sets returned by [SteamAppDao]; both are licence-gated
-         * so the result is "DLCs this account can legally use", regardless
-         * of whether they're installed on disk.
-         *
-         * Returns an empty array (never null) if no DLCs are owned or the
-         * service isn't ready -- safe to call from any launch path without
-         * a null-check on the Java side.
-         */
-        @JvmStatic
-        fun getOwnedDlcAppIdsOf(appId: Int): IntArray {
-            val visible = getDownloadableDlcAppsOf(appId).orEmpty()
-            val hidden  = getHiddenDlcAppsOf(appId).orEmpty()
-            if (visible.isEmpty() && hidden.isEmpty()) return IntArray(0)
-            val ids = LinkedHashSet<Int>(visible.size + hidden.size)
-            visible.forEach { ids.add(it.id) }
-            hidden.forEach { ids.add(it.id) }
-            ids.remove(appId)
-            return ids.toIntArray()
         }
 
         fun getHiddenDlcAppsOf(appId: Int): List<SteamApp>? {
@@ -2391,11 +2364,6 @@ class SteamService : Service(), IChallengeUrlChanged {
             }
         }
 
-        fun isSteamInstallable(context: Context): Boolean {
-            val imageFs = ImageFs.find(context)
-            return File(imageFs.filesDir, "steam.tzst").exists()
-        }
-
         fun isFileInstallable(context: Context, filename: String): Boolean {
             val imageFs = ImageFs.find(context)
             return File(imageFs.filesDir, filename).exists()
@@ -3250,7 +3218,6 @@ class SteamService : Service(), IChallengeUrlChanged {
             }
         }
 
-
         fun getWindowsLaunchInfos(appId: Int): List<LaunchInfo> {
             return getAppInfoOf(appId)?.let { appInfo ->
                 // by file type, since configOS was unreliable and configArch was even more unreliable
@@ -4025,72 +3992,6 @@ class SteamService : Service(), IChallengeUrlChanged {
             withContext(Dispatchers.IO) {
                 instance?.steamUnlockedBranchDao?.getSteamUnlockedBranches(appId) ?: emptyList()
             }
-
-        suspend fun checkDlcOwnershipViaPICSBatch(dlcAppIds: Set<Int>): Set<Int> {
-            if (dlcAppIds.isEmpty()) return emptySet()
-
-            val steamApps = instance?._steamApps ?: return emptySet()
-
-            try {
-                // Step 1: Get access tokens for all DLC appIds at once
-                val tokens = steamApps.picsGetAccessTokens(
-                    appIds = dlcAppIds.toList(),
-                    packageIds = emptyList(),
-                ).await()
-
-                Timber.d("Access tokens response:")
-                Timber.d("  - Granted tokens: ${tokens.appTokens.keys}")
-                Timber.d("  - Denied tokens: ${tokens.appTokensDenied}")
-
-                // Step 2: Filter to only appIds that have tokens (we own them)
-                val ownedAppIds = tokens.appTokens.keys.filter { it in dlcAppIds }.toSet()
-
-                Timber.d("Owned appIds (from tokens): $ownedAppIds")
-
-                if (ownedAppIds.isEmpty()) {
-                    Timber.w("No owned DLCs found via access tokens")
-                    return emptySet()
-                }
-
-                // Step 3: Create PICSRequests for all owned appIds
-                val picsRequests = ownedAppIds.map { appId ->
-                    val token = tokens.appTokens[appId] ?: return@map null
-                    PICSRequest(id = appId, accessToken = token)
-                }.filterNotNull()
-
-                Timber.d("Created ${picsRequests.size} PICS requests")
-
-                if (picsRequests.isEmpty()) return emptySet()
-
-                // Step 4: Query PICS for all apps at once (batch them)
-                // Note: Steam has limits, so you might need to chunk if > 100 apps
-                val chunkSize = 100
-                val allOwnedAppIds = mutableSetOf<Int>()
-
-                picsRequests.chunked(chunkSize).forEach { chunk ->
-                    Timber.d("Querying PICS chunk with ${chunk.size} apps")
-                    val callback = steamApps.picsGetProductInfo(
-                        apps = chunk,
-                        packages = emptyList(),
-                    ).await()
-
-                    // Collect all appIds that returned results
-                    callback.results.forEach { picsCallback ->
-                        val returnedAppIds = picsCallback.apps.keys
-                        Timber.d("  PICS result: ${returnedAppIds.size} apps returned")
-                        allOwnedAppIds.addAll(picsCallback.apps.keys)
-                    }
-                }
-
-                Timber.i("Final owned DLC appIds: $allOwnedAppIds")
-                Timber.i("Total owned: ${allOwnedAppIds.size} out of ${dlcAppIds.size} checked")
-
-                return allOwnedAppIds
-            } catch (e: Exception) {
-                Timber.e(e, "Failed to check DLC ownership via PICS batch for ${dlcAppIds.size} appIds")
-                return emptySet()
-            }
-        }
 
         suspend fun fetchAchievementsForDisplay(appId: Int): List<Achievement>? {
             if (!isConnected) return null

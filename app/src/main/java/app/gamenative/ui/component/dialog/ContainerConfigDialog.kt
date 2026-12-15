@@ -1,37 +1,23 @@
 package app.gamenative.ui.component.dialog
 
-import android.widget.Spinner
-import android.widget.ArrayAdapter
-import android.content.res.Configuration
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.focusGroup
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ViewList
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Save
-import androidx.compose.material.icons.outlined.AddCircleOutline
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -49,7 +35,6 @@ import app.gamenative.ui.component.requestFocusAfterLayout
 import app.gamenative.ui.component.NoExtractOutlinedTextField
 import app.gamenative.ui.component.focusRing
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Slider
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Tab
@@ -66,7 +51,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
@@ -83,15 +67,11 @@ import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.compose.ui.tooling.preview.Preview
 import app.gamenative.BuildConfig
 import app.gamenative.data.GameSource
 import app.gamenative.R
@@ -101,15 +81,10 @@ import app.gamenative.ui.theme.ThemedExposedDropdownMenu
 import app.gamenative.ui.theme.hasMenuFocusFill
 import app.gamenative.ui.util.SnackbarManager
 import app.gamenative.ui.component.dialog.state.MessageDialogState
-import app.gamenative.ui.component.settings.SettingsCPUList
-import app.gamenative.ui.component.settings.SettingsCenteredLabel
-import app.gamenative.ui.component.settings.SettingsListDropdown
 import app.gamenative.ui.components.rememberCustomGameFolderPicker
 import app.gamenative.ui.components.requestPermissionsForPath
 import app.gamenative.ui.theme.MenuColorScope
 import app.gamenative.ui.theme.PluviaTheme
-import app.gamenative.ui.theme.settingsTileColors
-import app.gamenative.ui.theme.settingsTileColorsAlt
 import app.gamenative.utils.CustomGameScanner
 import app.gamenative.utils.ContainerUtils
 import app.gamenative.utils.ManifestComponentHelper
@@ -120,12 +95,8 @@ import app.gamenative.utils.ManifestInstaller
 import app.gamenative.service.SteamService
 import app.gamenative.service.download.SteamDownloadMode
 import app.gamenative.utils.ManifestComponentHelper.VersionOptionList
-import app.gamenative.utils.ManifestRepository
 import app.gamenative.utils.PaddingUtils
 import com.winlator.contents.ContentProfile
-import com.alorma.compose.settings.ui.SettingsGroup
-import app.gamenative.ui.component.settings.SettingsMenuLink
-import app.gamenative.ui.component.settings.SettingsSwitch
 import com.winlator.box86_64.Box86_64Preset
 import com.winlator.box86_64.Box86_64PresetManager
 import com.winlator.container.Container
@@ -135,10 +106,6 @@ import com.winlator.core.StringUtils
 import com.winlator.core.envvars.EnvVars
 import com.winlator.core.DefaultVersion
 import com.winlator.core.GPUHelper
-import com.winlator.core.WineInfo
-import com.winlator.core.WineInfo.MAIN_WINE_VERSION
-import com.winlator.core.WineThemeManager
-import com.winlator.fexcore.FEXCoreManager
 import com.winlator.fexcore.FEXCorePreset
 import com.winlator.fexcore.FEXCorePresetManager
 import kotlinx.coroutines.Dispatchers
@@ -149,7 +116,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.Locale
-import kotlin.math.roundToInt
 
 /**
  * Gets the component title for Win Components settings group.
@@ -1514,59 +1480,6 @@ fun ContainerConfigDialog(
                     }
                 }
             }
-        )
-    }
-}
-
-@Preview(uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL)
-@Composable
-private fun Preview_ContainerConfigDialog() {
-    PluviaTheme {
-        val previewConfig = ContainerData(
-            name = "Preview Container",
-            screenSize = "854x480",
-            envVars = "ZINK_DESCRIPTORS=lazy ZINK_DEBUG=compact",
-            graphicsDriver = "vortek",
-            graphicsDriverVersion = "",
-            graphicsDriverConfig = "",
-            dxwrapper = "dxvk",
-            dxwrapperConfig = "",
-            audioDriver = "alsa",
-            wincomponents = "direct3d=1,directsound=1,directinput8=0,directinput=0,directmusic=0,directshow=0,directplay=0,vcrun2010=1,wmdecoder=1,opengl=0",
-            drives = "",
-            execArgs = "",
-            executablePath = "",
-            installPath = "",
-            showFPS = false,
-            launchRealSteam = false,
-            launchBionicSteam = false,
-            allowSteamUpdates = false,
-            steamType = Container.STEAM_TYPE_HEADLESS,
-            cpuList = "0,1,2,3",
-            cpuListWoW64 = "0,1,2,3",
-            wow64Mode = true,
-            startupSelection = 1,
-            box86Version = DefaultVersion.BOX86,
-            box64Version = DefaultVersion.BOX64,
-            box86Preset = Box86_64Preset.COMPATIBILITY,
-            box64Preset = Box86_64Preset.COMPATIBILITY,
-            desktopTheme = WineThemeManager.DEFAULT_DESKTOP_THEME,
-            containerVariant = "glibc",
-            wineVersion = MAIN_WINE_VERSION.identifier(),
-            emulator = "FEXCore",
-            fexcoreVersion = DefaultVersion.FEXCORE,
-            fexcoreTSOMode = "Fast",
-            fexcoreX87Mode = "Fast",
-            fexcoreMultiBlock = "Disabled",
-            language = "english",
-        )
-        ContainerConfigDialog(
-            visible = true,
-            default = false,
-            title = stringResource(R.string.container_config_title),
-            initialConfig = previewConfig,
-            onDismissRequest = {},
-            onSave = {},
         )
     }
 }

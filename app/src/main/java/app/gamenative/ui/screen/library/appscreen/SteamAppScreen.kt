@@ -4,7 +4,6 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
@@ -38,7 +37,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.content.ContextCompat
 import app.gamenative.BuildConfig
 import app.gamenative.PrefManager
@@ -87,14 +85,12 @@ import app.gamenative.service.SteamService.Companion.getInstalledApp
 import com.winlator.container.Container
 import com.winlator.container.ContainerData
 import com.winlator.container.ContainerManager
-import com.winlator.fexcore.FEXCoreManager
 import com.winlator.xenvironment.ImageFsInstaller
 import java.nio.file.Paths
 import kotlin.io.path.pathString
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import app.gamenative.ui.component.dialog.GameManagerDialog
@@ -106,10 +102,6 @@ import app.gamenative.ui.component.dialog.state.GameManagerDialogState
 import app.gamenative.ui.util.SnackbarManager
 import app.gamenative.ui.util.SteamSaveTransfer
 import app.gamenative.utils.ContainerUtils.getContainer
-import app.gamenative.utils.CustomGameScanner
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.jsonObject
-import org.json.JSONObject
 import timber.log.Timber
 import java.io.File
 
@@ -2167,17 +2159,3 @@ private fun preferredCopyOptionLabel(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Preview(uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL)
-@Composable
-private fun Preview_SteamChangeBranchDialog() {
-    PluviaTheme {
-        SteamChangeBranchDialog(
-            availableBranches = listOf("beta", "experimental", "public"),
-            currentBranch = "public",
-            onCheckPassword = { emptyList() },
-            onConfirm = {},
-            onDismissRequest = {},
-        )
-    }
-}

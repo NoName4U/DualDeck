@@ -1,6 +1,5 @@
 package app.gamenative.ui.screen.login
 
-import android.content.Context
 import app.gamenative.ui.component.RingButton
 import app.gamenative.ui.component.RingIconButton
 import app.gamenative.ui.component.RingTextButton
@@ -30,12 +29,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -48,7 +45,6 @@ import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -79,7 +75,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -88,8 +83,6 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.tooling.preview.PreviewParameter
-import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -97,7 +90,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import app.gamenative.Constants
 import app.gamenative.data.GameSource
 import app.gamenative.service.store.StoreAdapters
 import app.gamenative.service.store.StoreGames
@@ -112,7 +104,6 @@ import app.gamenative.ui.component.LoadingScreen
 import app.gamenative.ui.data.UserLoginState
 import app.gamenative.ui.enums.ConnectionState
 import app.gamenative.ui.model.UserLoginViewModel
-import app.gamenative.ui.theme.PluviaTheme
 
 /**
  * Modifier that allows D-pad up/down and B-button to escape focus from a text field,
@@ -968,81 +959,3 @@ private data class LoginPreviewData(
     val loginState: UserLoginState = UserLoginState(),
 )
 
-private class UserLoginPreview : PreviewParameterProvider<LoginPreviewData> {
-    override val values = sequenceOf(
-        LoginPreviewData(ConnectionState.CONNECTED),
-        LoginPreviewData(ConnectionState.CONNECTED, UserLoginState(loginScreen = LoginScreen.QR, qrCode = "Hello World!")),
-        LoginPreviewData(ConnectionState.CONNECTED, UserLoginState(loginScreen = LoginScreen.QR, isQrFailed = true)),
-        LoginPreviewData(ConnectionState.CONNECTING),
-        LoginPreviewData(ConnectionState.DISCONNECTED),
-    )
-}
-
-@Preview(uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL)
-@Composable
-private fun Preview_UserLoginScreen(
-    @PreviewParameter(UserLoginPreview::class) previewData: LoginPreviewData,
-) {
-    val snackBarHostState = remember { SnackbarHostState() }
-
-    PluviaTheme {
-        Surface {
-            UserLoginScreenContent(
-                snackBarHostState = snackBarHostState,
-                connectionState = previewData.connectionState,
-                userLoginState = previewData.loginState,
-                onUsername = { },
-                onPassword = { },
-                onRememberSession = { },
-                onCredentialLogin = { },
-                onTwoFactorLogin = { },
-                onQrRetry = { },
-                onSetTwoFactor = { },
-                onUseGuardTotp = { },
-                onShowLoginScreen = { },
-                onRetryConnection = { },
-                onContinueOffline = { },
-                onLaunchGog = { },
-                onLaunchEpic = { },
-                onLaunchAmazon = { },
-            )
-        }
-    }
-}
-
-@Preview(
-    name = "UserLoginScreen - Landscape (Pixel 7)",
-    widthDp = 915,
-    heightDp = 412,
-    uiMode = Configuration.UI_MODE_NIGHT_NO or Configuration.UI_MODE_TYPE_NORMAL,
-)
-@Composable
-private fun Preview_UserLoginScreen_Landscape(
-    @PreviewParameter(UserLoginPreview::class) previewData: LoginPreviewData,
-) {
-    val snackBarHostState = remember { SnackbarHostState() }
-
-    PluviaTheme {
-        Surface {
-            UserLoginScreenContent(
-                snackBarHostState = snackBarHostState,
-                connectionState = previewData.connectionState,
-                userLoginState = previewData.loginState,
-                onUsername = { },
-                onPassword = { },
-                onRememberSession = { },
-                onCredentialLogin = { },
-                onTwoFactorLogin = { },
-                onQrRetry = { },
-                onSetTwoFactor = { },
-                onUseGuardTotp = { },
-                onShowLoginScreen = { },
-                onRetryConnection = { },
-                onContinueOffline = { },
-                onLaunchGog = { },
-                onLaunchEpic = { },
-                onLaunchAmazon = { },
-            )
-        }
-    }
-}

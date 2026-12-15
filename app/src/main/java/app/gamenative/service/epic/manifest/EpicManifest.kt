@@ -434,10 +434,6 @@ data class ChunkDataList(
         return guidMap[guid.lowercase()]?.let { elements[it] }
     }
 
-    fun getChunkByGuidNum(guidNum: Pair<ULong, ULong>): ChunkInfo? {
-        return guidIntMap[guidNum]?.let { elements[it] }
-    }
-
     companion object {
         fun read(buffer: ByteBuffer, manifestVersion: Int): ChunkDataList {
             val cdl = ChunkDataList(manifestVersion = manifestVersion)

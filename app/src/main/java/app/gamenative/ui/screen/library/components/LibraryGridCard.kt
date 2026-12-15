@@ -42,9 +42,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Face4
 import androidx.compose.material3.Card
@@ -594,35 +592,6 @@ private fun CapsuleFallbackBackdrop(
                         ),
                     ),
                 ),
-        )
-    }
-}
-
-@Composable
-private fun RecRatingPill(rating: Int, modifier: Modifier = Modifier) {
-    val color = when {
-        rating >= 70 -> Color(0xFF4CAF50)
-        rating >= 40 -> Color(0xFFB9A074)
-        else -> Color(0xFFE57373)
-    }
-    Row(
-        modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(Color.Black.copy(alpha = 0.55f))
-            .padding(horizontal = 6.dp, vertical = 3.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            imageVector = Icons.Rounded.Star,
-            contentDescription = null,
-            tint = color,
-            modifier = Modifier.size(12.dp),
-        )
-        Text(
-            text = "$rating%",
-            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-            color = Color.White,
-            modifier = Modifier.padding(start = 3.dp),
         )
     }
 }

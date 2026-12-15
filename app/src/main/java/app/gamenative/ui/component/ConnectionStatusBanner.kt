@@ -40,11 +40,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.gamenative.R
 import app.gamenative.ui.enums.ConnectionState
-import app.gamenative.ui.theme.PluviaTheme
 
 // shared with SteamUtils.awaitSteamLogin so banner UI and intent-launch await fall back to offline together.
 const val TIMEOUT_SHOW_OFFLINE_OPTION_SECONDS = 5
@@ -222,63 +220,3 @@ private fun ConnectionIcon(connectionState: ConnectionState) {
     }
 }
 
-@Preview
-@Composable
-private fun Preview_ConnectionStatusBanner_Connecting() {
-    PluviaTheme {
-        ConnectionStatusBanner(
-            connectionState = ConnectionState.CONNECTING,
-            connectionMessage = "Reconnecting to Steam...",
-            timeoutSeconds = 3,
-            onContinueOffline = {},
-            onRetry = {},
-            onDismiss = {},
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun Preview_ConnectionStatusBanner_Connecting_WithTimeout() {
-    PluviaTheme {
-        ConnectionStatusBanner(
-            connectionState = ConnectionState.CONNECTING,
-            connectionMessage = "Reconnecting to Steam...",
-            timeoutSeconds = 8,
-            onContinueOffline = {},
-            onRetry = {},
-            onDismiss = {},
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun Preview_ConnectionStatusBanner_Disconnected() {
-    PluviaTheme {
-        ConnectionStatusBanner(
-            connectionState = ConnectionState.DISCONNECTED,
-            connectionMessage = "Connection lost",
-            timeoutSeconds = 0,
-            onContinueOffline = {},
-            onRetry = {},
-            onDismiss = {},
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun Preview_ConnectionStatusBanner_Connected() {
-    PluviaTheme {
-        // Should not be visible
-        ConnectionStatusBanner(
-            connectionState = ConnectionState.CONNECTED,
-            connectionMessage = null,
-            timeoutSeconds = 0,
-            onContinueOffline = {},
-            onRetry = {},
-            onDismiss = {},
-        )
-    }
-}

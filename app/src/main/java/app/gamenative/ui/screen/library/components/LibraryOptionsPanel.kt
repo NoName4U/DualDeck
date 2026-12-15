@@ -1,7 +1,6 @@
 package app.gamenative.ui.screen.library.components
 
 import android.content.res.Configuration
-import android.view.KeyEvent
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
@@ -67,13 +66,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import app.gamenative.PrefManager
 import app.gamenative.R
 import app.gamenative.data.SteamCollection
 import app.gamenative.ui.component.OptionListItem
@@ -515,60 +511,6 @@ private fun CollectionFilterMessage(@StringRes messageRes: Int) {
     uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL,
     device = "spec:width=1920px,height=1080px,dpi=440,orientation=landscape"
 )
-@Composable
-private fun Preview_LibraryOptionsPanel() {
-    val context = LocalContext.current
-    PrefManager.init(context)
-    PluviaTheme {
-        Surface(modifier = Modifier.fillMaxSize()) {
-            Box(modifier = Modifier.fillMaxSize()) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(32.dp),
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        "Game Library",
-                        style = MaterialTheme.typography.headlineLarge,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
-                    )
-                }
-
-                LibraryOptionsPanel(
-                    isOpen = true,
-                    onDismiss = { },
-                    selectedFilters = EnumSet.of(AppFilter.GAME),
-                    onFilterChanged = { },
-                    currentSortOption = SortOption.INSTALLED_FIRST,
-                    onSortOptionChanged = { },
-                    currentView = PaneType.GRID_HERO,
-                    onViewChanged = { },
-                    steamCollections = listOf(
-                        SteamCollection(id = "fav", name = "Favorites", appIds = setOf(440, 570)),
-                        SteamCollection(id = "rpg", name = "RPGs", appIds = setOf(292030)),
-                    ),
-                    selectedSteamCollectionIds = setOf("fav"),
-                    steamCollectionCounts = mapOf("fav" to 2, "rpg" to 1),
-                    skippedDynamicCollections = true,
-                    isSteamConnected = true,
-                    hasSteamCredentials = true,
-                    isOffline = false,
-                    onSteamCollectionToggle = { },
-                    onClearSteamCollections = { },
-                    curatedLists = listOf(
-                        SteamCollection(id = "curated:4-3", name = "4:3 games", appIds = setOf(730, 240)),
-                    ),
-                    selectedCuratedListIds = emptySet(),
-                    curatedListCounts = mapOf("curated:4-3" to 2),
-                    onCuratedListToggle = { },
-                    onClearCuratedLists = { },
-                )
-            }
-        }
-    }
-}
 
 private fun SortOption.icon(): ImageVector = when (this) {
     SortOption.INSTALLED_FIRST -> Icons.Default.Download

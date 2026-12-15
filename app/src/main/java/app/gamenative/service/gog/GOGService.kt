@@ -32,7 +32,6 @@ import javax.inject.Inject
 import kotlinx.coroutines.*
 import timber.log.Timber
 
-
 /**
  * GOG Service - thin abstraction layer that delegates to managers.
  *
@@ -292,10 +291,6 @@ class GOGService : Service() {
             return runBlocking(Dispatchers.IO) {
                 getInstance()?.gogManager?.getGameFromDbById(gameId)
             }
-        }
-
-        suspend fun updateGOGGame(game: GOGGame) {
-            getInstance()?.gogManager?.updateGame(game)
         }
 
         fun isGameInstalled(gameId: String): Boolean {

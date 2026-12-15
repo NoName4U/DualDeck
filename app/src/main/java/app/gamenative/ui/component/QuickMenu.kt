@@ -88,8 +88,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -102,13 +100,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.gamenative.PluviaApp
 import app.gamenative.PrefManager
 import app.gamenative.R
 import app.gamenative.data.GyroSettings
-import app.gamenative.display.GameNativeDrm
 import app.gamenative.neuralscale.NeuralscaleSettings
 import app.gamenative.neuralscale.NeuralScalePayload
 import app.gamenative.powercontrol.PowerManager
@@ -133,7 +129,6 @@ import com.winlator.renderer.VulkanRenderer
 import com.winlator.winhandler.ProcessInfo
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.io.File
 import kotlin.math.roundToInt
 
 object QuickMenuAction {
@@ -3177,32 +3172,3 @@ private fun QuickMenuItemRow(
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF000000)
-@Composable
-private fun Preview_QuickMenu() {
-    PluviaTheme {
-        Box(modifier = Modifier.fillMaxSize()) {
-            QuickMenu(
-                isVisible = true,
-                onDismiss = {},
-                onItemSelected = { false },
-                hasPhysicalController = false,
-            )
-        }
-    }
-}
-
-@Preview(showBackground = true, backgroundColor = 0xFF000000)
-@Composable
-private fun Preview_QuickMenu_WithController() {
-    PluviaTheme {
-        Box(modifier = Modifier.fillMaxSize()) {
-            QuickMenu(
-                isVisible = true,
-                onDismiss = {},
-                onItemSelected = { false },
-                hasPhysicalController = true,
-            )
-        }
-    }
-}

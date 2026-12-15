@@ -1,11 +1,8 @@
 package app.gamenative.data.gog
 
-import android.content.Context
 import app.gamenative.utils.Net
 import java.io.File
 import java.util.zip.GZIPInputStream
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import okhttp3.Request
 import timber.log.Timber
@@ -45,41 +42,8 @@ object GogMapRepository {
         return s.replace(Regex("\\s+"), " ").trim()
     }
 
-    suspend fun getMap(context: Context): GogMap? = withContext(Dispatchers.IO) {
-        cached?.let { return@withContext it }
-
-        val file = File(context.filesDir, CACHE_FILE)
-        val fresh = file.exists() && (System.currentTimeMillis() - file.lastModified()) in 0..CACHE_TTL_MS
-        if (fresh) {
-            parse(file.readText())?.let { cached = it; return@withContext it }
-        }
-
-        download(file)?.let { cached = it; return@withContext it }
-
-        // Stale cache is better than nothing if the network is down.
-        if (file.exists()) {
-            parse(file.readText())?.let { cached = it; return@withContext it }
-        }
-        null
-    }
-
-    fun steamGogId(map: GogMap, appId: Int): String? = map.steam[appId.toString()]
-
-    fun epicGogId(map: GogMap, namespace: String): String? = map.epic[namespace]
-
-    fun titleGogId(map: GogMap, name: String): String? = map.title[normalizeTitle(name)]
-
-    fun cachedMap(): GogMap? = cached
-
     @Volatile
     private var steamReverse: Map<String, String>? = null
-
-    fun steamAppIdForGog(gogId: String): String? {
-        val reverse = steamReverse
-            ?: cached?.steam?.entries?.associate { (appId, gid) -> gid to appId }?.also { steamReverse = it }
-            ?: return null
-        return reverse[gogId]
-    }
 
     private fun download(file: File): GogMap? {
         return try {

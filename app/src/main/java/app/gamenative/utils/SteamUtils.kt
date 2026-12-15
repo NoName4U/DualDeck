@@ -567,7 +567,6 @@ object SteamUtils {
         return info.arguments.trim()
     }
 
-
     private fun normalizeLaunchExe(path: String): String = path.replace('\\', '/').trim().trim('/')
 
     private fun sanitizeColdClientArgumentText(value: String): String =
@@ -1284,7 +1283,6 @@ object SteamUtils {
         }
     }
 
-
     /**
      * Restores the original executable files from their .original.exe backups
      * if they exist. Does not error if backup files are not found.
@@ -1617,23 +1615,6 @@ object SteamUtils {
                 }
             }
         }
-    }
-
-    private fun convertToWindowsPath(unixPath: String): String {
-        // Find the drive_c component and convert everything after to Windows semantics
-        val marker = "/drive_c/"
-        val idx = unixPath.indexOf(marker)
-        val tail = if (idx >= 0) {
-            unixPath.substring(idx + marker.length)
-        } else if (unixPath.contains("drive_c/")) {
-            val i = unixPath.indexOf("drive_c/")
-            unixPath.substring(i + "drive_c/".length)
-        } else {
-            // Fallback: best-effort replacement of leading wineprefix
-            unixPath
-        }
-        val windowsTail = tail.replace('/', '\\')
-        return "C:" + if (windowsTail.startsWith("\\")) windowsTail else "\\" + windowsTail
     }
 
     /**

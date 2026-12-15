@@ -36,14 +36,6 @@ import org.json.JSONObject
 import timber.log.Timber
 
 /**
- * Data class to hold size information from gogdl info command
- */
-data class GameSizeInfo(
-    val downloadSize: Long,
-    val diskSize: Long,
-)
-
-/**
  * Unified manager for GOG game and library operations.
  *
  * Responsibilities:

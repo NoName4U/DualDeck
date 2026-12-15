@@ -1,6 +1,5 @@
 package app.gamenative.ui.component.dialog
 
-import android.content.res.Configuration
 import android.os.Bundle
 import android.view.ViewGroup
 import android.webkit.WebChromeClient
@@ -24,14 +23,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import app.gamenative.R
 import app.gamenative.ui.component.RingIconButton
-import app.gamenative.ui.theme.PluviaTheme
 import app.gamenative.utils.redactUrlForLogging
 import timber.log.Timber
 
@@ -194,15 +191,3 @@ fun AuthWebViewDialog(
     }
 }
 
-@Preview(uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL)
-@Preview
-@Composable
-private fun Preview_AuthWebView() {
-    PluviaTheme {
-        AuthWebViewDialog(
-            isVisible = true,
-            url = "https://auth.gog.com/auth?client_id=46899977096215655&redirect_uri=https%3A%2F%2Fembed.gog.com%2Fon_login_success%3Forigin%3Dclient&response_type=code&layout=galaxy",
-            onDismissRequest = {},
-        )
-    }
-}

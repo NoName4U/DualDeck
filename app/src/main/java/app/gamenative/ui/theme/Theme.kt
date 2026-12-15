@@ -741,14 +741,6 @@ object PluviaTheme {
     @ReadOnlyComposable
     fun toggleColor(default: Color): Color = LocalPluviaColors.current.toggle ?: default
 
-    /**
-     * Brush for an "on" switch track, slider fill or progress fill the app draws itself: the theme's switch-on fill
-     * (gradients kept), else its accent gradient, else its flat toggle color, else [default].
-     */
-    @Composable
-    @ReadOnlyComposable
-    fun toggleBrush(default: Color): Brush = toggleFill ?: SolidColor(default)
-
     /** Theme fill for "on" toggles and progress the app draws itself, or null without one. */
     val toggleFill: Brush?
         @Composable
@@ -815,18 +807,6 @@ object PluviaTheme {
     @Composable
     @ReadOnlyComposable
     fun sliderThumbColor(default: Color): Color = LocalThemeSpec.current.controls?.sliderThumb.toColor() ?: default
-
-    /** Fill of a secondary button the app draws itself: the theme's button fill (gradients kept) or [buttonColor]. */
-    @Composable
-    @ReadOnlyComposable
-    fun buttonBrush(default: Color): Brush =
-        LocalThemeSpec.current.controls?.buttonFill?.let { themeFillBrush(it, LocalDensity.current.density) } ?: SolidColor(buttonColor(default))
-
-    /** Fill of a focused secondary button, or [default] without a theme one. */
-    @Composable
-    @ReadOnlyComposable
-    fun buttonFocusBrush(default: Brush?): Brush? =
-        LocalThemeSpec.current.controls?.buttonFocusFill?.let { themeFillBrush(it, LocalDensity.current.density) } ?: default
 
     /** Text on a focused secondary button. */
     @Composable

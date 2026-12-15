@@ -1,6 +1,5 @@
 package app.gamenative.ui.screen.library.components
 
-import android.content.res.Configuration
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -21,7 +20,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
@@ -40,11 +38,8 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInteropFilter
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.gamenative.PrefManager
-import app.gamenative.data.GameSource
-import app.gamenative.data.LibraryItem
 import app.gamenative.service.DownloadService
 import app.gamenative.service.amazon.AmazonService
 import app.gamenative.service.epic.EpicService
@@ -53,7 +48,6 @@ import app.gamenative.ui.enums.AppFilter
 import app.gamenative.ui.component.Scrollbar
 import app.gamenative.ui.data.LibraryState
 import app.gamenative.ui.enums.PaneType
-import app.gamenative.ui.internal.fakeAppInfo
 import app.gamenative.ui.theme.PluviaTheme
 import app.gamenative.ui.util.AdaptivePadding
 import app.gamenative.ui.util.WindowWidthClass
@@ -363,44 +357,6 @@ internal fun LibraryListPane(
                     }
                 }
             }
-        }
-    }
-}
-
-/***********
- * PREVIEW *
- ***********/
-
-@Preview(uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL)
-@Preview(device = "spec:width=1920px,height=1080px,dpi=440") // Odin2 Mini
-@Composable
-private fun Preview_LibraryListPane() {
-    val context = LocalContext.current
-    PrefManager.init(context)
-    val state = remember {
-        LibraryState(
-            appInfoList = List(15) { idx ->
-                val item = fakeAppInfo(idx)
-                LibraryItem(
-                    index = idx,
-                    appId = "${GameSource.STEAM.name}_${item.id}",
-                    name = item.name,
-                    iconHash = item.iconHash,
-                    isShared = idx % 2 == 0,
-                )
-            },
-        )
-    }
-    PluviaTheme {
-        Surface {
-            LibraryListPane(
-                listState = LazyGridState(2),
-                state = state,
-                currentLayout = PaneType.GRID_HERO,
-                onPageChange = { },
-                onNavigate = { },
-                onRefresh = { },
-            )
         }
     }
 }

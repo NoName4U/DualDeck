@@ -41,6 +41,4 @@ object AmazonArtwork {
     fun layoutHeroFromProductJson(productJson: String): String =
         resolveLayoutHeroUrl(detailsFromProductJson(productJson))
 
-    fun appHeroFromProductJson(productJson: String): String =
-        resolveAppHeroUrl(detailsFromProductJson(productJson))
 }

@@ -27,7 +27,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Icon
@@ -37,7 +36,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
@@ -57,10 +55,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import app.gamenative.PrefManager
 import app.gamenative.R
 import app.gamenative.ui.component.LocalBarBlur
 import app.gamenative.ui.component.focusRing
@@ -762,62 +758,3 @@ private fun TabIcon(
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF1A1A1A)
-@Composable
-private fun Preview_LibraryTabBar() {
-    PluviaTheme {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-        ) {
-            LibraryTabBar(
-                currentTab = LibraryTab.ALL,
-                tabs = LibraryTab.visibleEntries,
-                tabCounts = mapOf(
-                    LibraryTab.ALL to 42,
-                    LibraryTab.STEAM to 30,
-                    LibraryTab.GOG to 8,
-                    LibraryTab.EPIC to 4,
-                    LibraryTab.LOCAL to 3,
-                ),
-                onTabSelected = {},
-                onOptionsClick = {},
-                onSearchClick = {},
-                onAddGameClick = {},
-                onMenuClick = {},
-                onNavigateDownToGrid = {},
-            )
-        }
-    }
-}
-
-@Preview(showBackground = true, backgroundColor = 0xFF1A1A1A)
-@Composable
-private fun Preview_LibraryTabBar_Steam() {
-    PluviaTheme {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-        ) {
-            LibraryTabBar(
-                currentTab = LibraryTab.STEAM,
-                tabs = LibraryTab.visibleEntries,
-                tabCounts = mapOf(
-                    LibraryTab.ALL to 42,
-                    LibraryTab.STEAM to 30,
-                    LibraryTab.GOG to 8,
-                    LibraryTab.EPIC to 4,
-                    LibraryTab.LOCAL to 3,
-                ),
-                onTabSelected = {},
-                onOptionsClick = {},
-                onSearchClick = {},
-                onAddGameClick = {},
-                onMenuClick = {},
-                onNavigateDownToGrid = {},
-            )
-        }
-    }
-}

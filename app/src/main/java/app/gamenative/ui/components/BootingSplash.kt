@@ -7,9 +7,6 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import android.net.Uri
-import android.view.ViewGroup
-import androidx.annotation.OptIn
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -17,35 +14,20 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.VolumeOff
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
-import android.os.SystemClock
 import androidx.compose.foundation.BorderStroke
-import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.SkipNext
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material3.Button
-import androidx.compose.material3.TextButton
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import app.gamenative.ui.component.focusRing
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.ui.text.font.FontFamily
-import app.gamenative.PrefManager
 import app.gamenative.utils.LaunchSkip
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -70,29 +52,14 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.viewinterop.AndroidView
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.media3.common.MediaItem
-import androidx.media3.common.MimeTypes
-import androidx.media3.common.Player
-import androidx.media3.common.util.UnstableApi
-import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.ui.AspectRatioFrameLayout
-import androidx.media3.ui.PlayerView
 import app.gamenative.R
 import app.gamenative.ui.theme.BrandGradient
 import app.gamenative.ui.theme.PluviaTheme
 import com.skydoves.landscapist.ImageOptions
 import com.skydoves.landscapist.coil.CoilImage
-import java.io.File
 import kotlin.math.sin
 import kotlin.random.Random
 
@@ -547,49 +514,3 @@ private fun ProgressBar(
     }
 }
 
-
-@Preview(name = "BootingSplash - Indeterminate")
-@Composable
-fun BootingSplashPreview() {
-    PluviaTheme {
-        BootingSplash(visible = true)
-    }
-}
-
-@Preview(name = "BootingSplash - 50% Progress")
-@Composable
-fun BootingSplashProgressPreview() {
-    PluviaTheme {
-        BootingSplash(
-            visible = true,
-            text = "Loading game files...",
-            progress = 0.5f,
-        )
-    }
-}
-
-@Preview(name = "BootingSplash - Dark", device = "spec:width=1920px,height=1080px,dpi=440")
-@Composable
-fun BootingSplashLandscapePreview() {
-    PluviaTheme {
-        BootingSplash(
-            visible = true,
-            text = "Preparing container...",
-            progress = -1f,
-        )
-    }
-}
-
-@Preview(name = "BootingSplash - Skip button")
-@Composable
-private fun SplashSkipButtonPreview() {
-    PluviaTheme {
-        Box(
-            modifier = Modifier
-                .background(Color(0xFF101418))
-                .padding(24.dp),
-        ) {
-            SplashSkipButton(onSkip = {})
-        }
-    }
-}

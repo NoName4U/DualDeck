@@ -1,13 +1,10 @@
 package app.gamenative.ui.component.dialog
 
-import android.content.res.Configuration
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Gamepad
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -23,7 +20,6 @@ import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.gamenative.ui.component.focusOnOpen
 import app.gamenative.ui.component.focusRing
@@ -131,27 +127,3 @@ fun MessageDialog(
     }
 }
 
-@Preview(uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL)
-@Composable
-private fun Preview_MessageDialog() {
-    PluviaTheme {
-        MessageDialog(
-            visible = true,
-            icon = Icons.Default.Gamepad,
-            title = "Title",
-            message = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed " +
-                "do eiusmod tempor incididunt ut labore et dolore magna aliqua. " +
-                "Ut enim ad minim veniam, quis nostrud exercitation ullamco " +
-                "laboris nisi ut aliquip ex ea commodo consequat. Duis aute " +
-                "irure dolor in reprehenderit in voluptate velit esse cillum " +
-                "dolore eu fugiat nulla pariatur. Excepteur sint occaecat " +
-                "cupidatat non proident, sunt in culpa qui officia deserunt " +
-                "mollit anim id est laborum.",
-            onDismissRequest = {},
-            onDismissClick = {},
-            onConfirmClick = {},
-            onActionClick = {},
-            actionBtnText = "Action",
-        )
-    }
-}

@@ -37,7 +37,6 @@
     <string name="add_custom_game_dialog_title">Добавить пользовательскую игру</string>
     <string name="add_custom_game_dont_show_again">Не показывать этот диалог снова</string>
     <string name="add_drive">Добавить диск</string>
-    <string name="add_to_home_screen">Добавить на главный экран</string>
     <string name="adjust_size">Отрегулировать размер</string>
     <string name="allowed_orientations">Разрешённые ориентации</string>
     <string name="amazon_login_cancel">Отмена</string>
@@ -119,7 +118,6 @@
     <string name="bottomsheet_drag_handle_content_description">Ручка перетаскивания</string>
     <string name="box64_preset">Предустановка Box64</string>
     <string name="box64_presets">Предустановки Box64</string>
-    <string name="box64_rc_file">Файл Box64 RC</string>
     <string name="box64_version">Версия Box64</string>
     <string name="box86_64_env_var_help__avx">AVX и AVX2 реализованы вместе с расширениями BMI1, BMI2, ADX, FMA, F16C и RDANDR!&lt;br /&gt;&lt;br /&gt; &lt;b&gt;0&lt;/b&gt; : Отключить расширение AVX&lt;br /&gt; &lt;b&gt;1&lt;/b&gt; : включить AVX, BMI1, F16C и расширение VAES.&lt;br /&gt; &lt;b&gt;2&lt;/b&gt; : Всё 1 плюс включить AVX2, BMI2, FMA, ADX, VPCLMULQDQ и RDRAND.&lt;br /&gt;
 </string>
@@ -141,7 +139,6 @@
     <string name="box86_64_env_var_help__maxcpu">Максимальное количество CPUs, представленных программам box64</string>
     <string name="box86_64_env_var_help__mmap32">Принудительно выделять всю память в адресных пространствах 32bit</string>
     <string name="box86_64_env_var_help__unityplayer">Обнаружить UnityPlayer.dll и применить настройки strongmem</string>
-    <string name="bring_to_front">На передний план</string>
     <string name="button_a">Кнопка A</string>
     <string name="button_b">Кнопка B</string>
     <string name="button_home">Home / Guide / PS</string>
@@ -209,7 +206,6 @@
     <string name="container_config_unsaved_changes_title">Несохранённые изменения</string>
     <string name="container_variant">Вариант контейнера</string>
     <string name="containers">Контейнеры</string>
-    <string name="content_info">Информация о контенте</string>
     <string name="contents">Содержание</string>
     <string name="contents_manager">Менеджер контента</string>
     <string name="continue_action">Продолжить</string>
@@ -258,7 +254,6 @@
     <string name="done">Готово</string>
     <string name="download">Загрузить</string>
     <string name="download_failed_try_again">Ошибка загрузки. Пожалуйста, попробуйте снова.</string>
-    <string name="download_file">Загрузить файл</string>
     <string name="download_preparing">Подготовка загрузки...</string>
     <string name="download_verifying_files_progress">Проверка файлов (%1$d/%2$d)</string>
     <string name="download_verifying_files">Проверка файлов...</string>
@@ -321,7 +316,6 @@
     <string name="enable_directinput_api">Включить API DirectInput</string>
     <string name="enable_strict_shader_math">Включить строгую математику шейдеров</string>
     <string name="enable_xinput_api">Включить API XInput</string>
-    <string name="end_process">Завершить процесс</string>
     <string name="environment_variables">Переменные окружения</string>
     <string name="library_download_error">Ошибка загрузки: %1$s</string>
     <string name="library_download_start_failed">Ошибка при запуске загрузки: %1$s</string>
@@ -675,7 +669,6 @@ Ubuntu RootFs - releases.ubuntu.com/focal</string>
     <string name="m3c_dropdown_menu_expanded">Развёрнуто</string>
     <string name="m3c_dropdown_menu_toggle">Переключить выпадающее меню</string>
     <string name="m3c_snackbar_dismiss">Закрыть</string>
-    <string name="magnifier">Лупа</string>
     <string name="main_app_running_message">Вы уже вошли на другом устройстве и играете в %s.
 Вы всё ещё можете играть в эту игру, но это отключит другой сеанс от Steam.</string>
     <string name="main_app_running_other_device">Вы уже вошли на другом устройстве (%1$s) и играете в %2$s (%3$s), и это сохранение ещё не в облаке.
@@ -804,7 +797,6 @@ Ubuntu RootFs - releases.ubuntu.com/focal</string>
     <string name="offscreen_rendering_mode">Режим рендеринга вне экрана</string>
     <string name="ok">ОК</string>
     <string name="open">Открыть</string>
-    <string name="open_file">Открыть файл</string>
     <string name="opengl">OpenGL</string>
     <string name="physx">PhysX</string>
     <string name="options">Настройки</string>
@@ -948,7 +940,6 @@ Ubuntu RootFs - releases.ubuntu.com/focal</string>
     <string name="range_type_subtitle">Какой набор клавиш циклически перебирать</string>
     <string name="range_visible_segments">Видимые сегменты</string>
     <string name="range_visible_segments_subtitle">Количество сегментов ключей, показанных одновременно: %1$d</string>
-    <string name="reconfigure">Переконфигурировать</string>
     <string name="release_date">Дата выпуска</string>
     <string name="remove">Удалить</string>
     <string name="remove_content">Удалить контент?</string>
@@ -1171,7 +1162,6 @@ Ubuntu RootFs - releases.ubuntu.com/focal</string>
     <string name="steam_update_title">Обновление</string>
     <string name="steam_verify_files_message">Пожалуйста, убедитесь, что ваши сохранения загружены в облако или скопированы, поскольку они могут быть перезаписаны.</string>
     <string name="steam_verify_files_title">Проверить файлы</string>
-    <string name="storage_info">Информация о хранилище</string>
     <string name="summary_collapsed_preference_list">%1$s, %2$s</string>
     <string name="switch_role">Переключить</string>
     <string name="sync_error_title">Ошибка синхронизации</string>
@@ -1239,12 +1229,10 @@ Ubuntu RootFs - releases.ubuntu.com/focal</string>
     <string name="toast_copied_size">Скопирован размер: %.2fx</string>
     <string name="toast_failed_log_save">Ошибка сохранения logcat в место назначения</string>
     <string name="toast_no_elements_to_copy">Нет других доступных элементов для копирования размера из</string>
-    <string name="toggle_fullscreen">Переключить полноэкранный режим</string>
     <string name="toggle_orientation">Переключить ориентацию</string>
     <string name="tooltip_description">подсказка</string>
     <string name="tooltip_label">показать подсказку</string>
     <string name="total_playtime">Общее время игры: %s часов</string>
-    <string name="touchpad_help">Справка сенсорной панели</string>
     <string name="touchscreen_mode">Режим сенсорного экрана</string>
     <string name="touchscreen_mode_description">Для визуальных романов и игр RTS</string>
     <string name="two_factor_enter_code">Введите 5-значный код</string>

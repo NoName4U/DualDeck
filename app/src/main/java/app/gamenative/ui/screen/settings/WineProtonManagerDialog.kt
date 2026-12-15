@@ -56,8 +56,6 @@ import androidx.compose.ui.unit.dp
 import app.gamenative.R
 import app.gamenative.service.SteamService
 import app.gamenative.utils.Net
-import com.winlator.core.StringUtils
-import com.winlator.container.ContainerManager
 import com.winlator.contents.ContentProfile
 import com.winlator.contents.ContentsManager
 import kotlinx.coroutines.Dispatchers
@@ -66,7 +64,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
-import okhttp3.OkHttpClient
 import okhttp3.Request
 import timber.log.Timber
 import java.io.File
@@ -74,7 +71,6 @@ import java.io.IOException
 import java.net.SocketTimeoutException
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -191,7 +187,6 @@ fun WineProtonManagerDialog(open: Boolean, onDismiss: () -> Unit) {
                 filenameLower.contains("proton") -> ContentProfile.ContentType.CONTENT_TYPE_PROTON
                 else -> null
             }
-
 
             if (detectedType == null) {
                 statusMessage = ctx.getString(R.string.wine_proton_filename_error)
@@ -1136,10 +1131,3 @@ private fun detectBinaryVariant(installDir: File): String {
     }
 }
 
-@androidx.compose.ui.tooling.preview.Preview
-@Composable
-private fun WineProtonManagerDialogPreview() {
-    MaterialTheme {
-        WineProtonManagerDialog(open = true, onDismiss = {})
-    }
-}

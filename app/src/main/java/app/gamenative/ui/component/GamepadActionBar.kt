@@ -1,6 +1,5 @@
 package app.gamenative.ui.component
 
-import android.content.res.Configuration
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
@@ -31,11 +30,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.gamenative.PrefManager
@@ -233,34 +230,4 @@ object LibraryActions {
     val refresh = GamepadAction(GamepadButton.RB, R.string.action_refresh)
     val play = GamepadAction(GamepadButton.A, R.string.run_app)
     val details = GamepadAction(GamepadButton.X, R.string.action_details)
-}
-
-@Preview(uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL)
-@Preview(
-    uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL,
-    device = "spec:width=1920px,height=1080px,dpi=440,orientation=landscape",
-)
-@Composable
-private fun Preview_GamepadActionBar() {
-    val context = LocalContext.current
-    PrefManager.init(context)
-    PluviaTheme {
-        Surface(modifier = Modifier.fillMaxWidth()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(200.dp),
-            ) {
-                GamepadActionBar(
-                    actions = listOf(
-                        LibraryActions.select,
-                        LibraryActions.options,
-                        LibraryActions.search,
-                        LibraryActions.addGame,
-                    ),
-                    modifier = Modifier.align(Alignment.BottomCenter),
-                )
-            }
-        }
-    }
 }

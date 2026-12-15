@@ -20,6 +20,4 @@ object GameDownloadNative {
         loaded = true
     }
 
-    @JvmStatic
-    fun isLoaded(): Boolean = loaded
 }

@@ -69,11 +69,6 @@ object EaCrypto {
             init(Cipher.DECRYPT_MODE, SecretKeySpec(key, "AES"), IvParameterSpec(ByteArray(16)))
         }.doFinal(data)
 
-    fun ooaEncrypt(key: ByteArray, data: ByteArray): ByteArray =
-        Cipher.getInstance("AES/CBC/PKCS5Padding").apply {
-            init(Cipher.ENCRYPT_MODE, SecretKeySpec(key, "AES"), IvParameterSpec(ByteArray(16)))
-        }.doFinal(data)
-
     /** EARtPLaunchCode: date-derived handshake value the game expects in its environment. */
     fun rtpHandshake(): Long {
         val cal = Calendar.getInstance(TimeZone.getTimeZone("UTC"))

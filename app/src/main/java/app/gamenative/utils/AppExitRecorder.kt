@@ -182,19 +182,6 @@ object AppExitRecorder {
         }
     }
 
-    /** Stored records newer than [sinceMs], newest first, at most [limit]. */
-    fun recentExits(context: Context, sinceMs: Long, limit: Int = 5): List<JSONObject> =
-        readAll(context)
-            .filter { it.optLong("timestamp") > sinceMs }
-            .sortedByDescending { it.optLong("timestamp") }
-            .take(limit)
-
-    fun newestHardExit(context: Context, sinceMs: Long): JSONObject? =
-        recentExits(context, sinceMs, MAX_RECORDS).firstOrNull { it.optBoolean("hard") }
-
-    fun traceFor(context: Context, exit: JSONObject): File? =
-        exit.optString("trace").takeIf { it.isNotEmpty() }?.let { File(dir(context), it) }?.takeIf { it.exists() }
-
     private fun readAll(context: Context): List<JSONObject> = try {
         val file = exitsFile(context)
         if (!file.exists()) emptyList()

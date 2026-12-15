@@ -1,25 +1,14 @@
 package app.gamenative.ui.screen.library.components
 
-import android.content.res.Configuration
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.padding
 import app.gamenative.R
 import androidx.compose.ui.draw.alpha
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.runtime.LaunchedEffect
@@ -31,11 +20,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
-import app.gamenative.PrefManager
 import app.gamenative.data.GameSource
 import app.gamenative.data.LibraryItem
 import app.gamenative.ui.enums.PaneType
@@ -43,16 +30,8 @@ import app.gamenative.ui.icons.Amazon
 import app.gamenative.ui.icons.Ea
 import app.gamenative.ui.icons.Steam
 import app.gamenative.ui.icons.Ubisoft
-import app.gamenative.ui.internal.fakeAppInfo
-import app.gamenative.ui.theme.PluviaTheme
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Face4
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 
 /**
  * Library app item that displays a game in either list or grid view.
@@ -186,79 +165,5 @@ fun GameSourceIcon(
             GameSource.UBISOFT -> rememberVectorPainter(Icons.Filled.Ubisoft) to "Ubisoft"
         }
         Icon(painter = painter, contentDescription = description, modifier = Modifier.size(iconSize.dp).alpha(0.7f))
-    }
-}
-
-/***********
- * PREVIEW *
- ***********/
-
-@Preview(uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL)
-@Composable
-private fun Preview_AppItem() {
-    PrefManager.init(LocalContext.current)
-    PluviaTheme {
-        Surface {
-            LazyColumn(
-                modifier = Modifier.padding(16.dp),
-            ) {
-                items(
-                    items = List(5) { idx ->
-                        val item = fakeAppInfo(idx)
-                        LibraryItem(
-                            index = idx,
-                            appId = "${GameSource.STEAM.name}_${item.id}",
-                            name = item.name,
-                            iconHash = item.iconHash,
-                            isShared = idx % 2 == 0,
-                            gameSource = GameSource.STEAM,
-                        )
-                    },
-                    itemContent = {
-                        AppItem(
-                            appInfo = it,
-                            onClick = {},
-                        )
-                    },
-                )
-            }
-        }
-    }
-}
-
-@Preview(device = "spec:width=1920px,height=1080px,dpi=440")
-@Composable
-private fun Preview_AppItemGrid() {
-    PrefManager.init(LocalContext.current)
-    PluviaTheme {
-        Surface {
-            Column {
-                val appInfoList = List(4) { idx ->
-                    val item = fakeAppInfo(idx)
-                    LibraryItem(
-                        index = idx,
-                        appId = "${GameSource.STEAM.name}_${item.id}",
-                        name = item.name,
-                        iconHash = item.iconHash,
-                        isShared = idx % 2 == 0,
-                        gameSource = GameSource.CUSTOM_GAME,
-                    )
-                }
-
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(4),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    contentPadding = PaddingValues(20.dp),
-                ) {
-                    items(items = appInfoList, key = { it.index }) { item ->
-                        AppItem(
-                            appInfo = item,
-                            onClick = { },
-                            paneType = PaneType.GRID_HERO,
-                        )
-                    }
-                }
-            }
-        }
     }
 }

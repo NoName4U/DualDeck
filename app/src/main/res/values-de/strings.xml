@@ -197,10 +197,7 @@
     <string name="container_config_custom_resolution_title">Eigene Auflösung festlegen</string>
     <string name="container_config_custom_resolution_separator">x</string>
     <string name="container_config_custom_resolution_error_nonzero">Breite und Höhe müssen größer als 0 sein</string>
-    <string name="storage_info">Speicherinformation</string>
     <string name="duplicate">Duplizieren</string>
-    <string name="reconfigure">Neu konfigurieren</string>
-    <string name="content_info">Inhaltsinfo</string>
     <string name="game_not_installed_title">Spiel nicht installiert</string>
     <string name="game_not_installed_message">%s ist nicht installiert. Bitte installiere das Spiel, bevor du es startest.</string>
     <string name="intent_launch_failed">Spiel konnte nicht gestartet werden: ungültige Startverknüpfung</string>
@@ -219,22 +216,13 @@
     <string name="discard">Verwerfen</string>
     <string name="shortcuts">Verknüpfungen</string>
     <string name="containers">Container</string>
-    <string name="box64_rc_file">Box64 RCFile</string>
     <string name="contents">Inhalte</string>
     <string name="about">Über</string>
-    <string name="open_file">Datei öffnen</string>
-    <string name="download_file">Datei herunterladen</string>
     <string name="processor_affinity">Prozessor-Zuweisung</string>
-    <string name="bring_to_front">In den Vordergrund bringen</string>
-    <string name="end_process">Prozess beenden</string>
-    <string name="new_file">Neue Datei</string>
-    <string name="add_to_home_screen">Zum Startbildschirm hinzufügen</string>
-    <string name="toggle_fullscreen">Vollbild umschalten</string>
     <string name="toggle_orientation">Ausrichtung wechseln</string>
     <string name="task_manager">Task-Manager</string>
     <string name="tools_wine_processes_running_hint">%1$d aktiv, tippe/klicke auf einen Prozess, um ihn zu schließen</string>
     <string name="tools_wine_processes_empty">Keine laufenden EXE-Dateien erkannt.</string>
-    <string name="magnifier">Lupe</string>
     <string name="logs">Logs</string>
     <string name="exit_game">Beenden</string>
     <string name="exit">Spiel beenden</string>
@@ -374,7 +362,6 @@
     <string name="performance_hud_cpu_temperature">CPU-Temperatur</string>
     <string name="performance_hud_gpu_temperature">GPU-Temperatur</string>
     <string name="performance_hud_bottleneck">Limitierender Faktor</string>
-    <string name="touchpad_help">Touchpad-Hilfe</string>
     <!-- Controller Binding Dialog -->
     <string name="bind_button">Belege: %1$s</string>
     <string name="current_binding">Aktuell: %1$s</string>

@@ -207,10 +207,7 @@
     <string name="container_config_custom_resolution_title">Setează rezoluție personalizată</string>
     <string name="container_config_custom_resolution_separator">x</string>
     <string name="container_config_custom_resolution_error_nonzero">Lățimea și înălțimea trebuie să fie mai mari decât 0</string>
-    <string name="storage_info">Informații stocare</string>
     <string name="duplicate">Duplică</string>
-    <string name="reconfigure">Reconfigurează</string>
-    <string name="content_info">Informații conținut</string>
     <string name="game_not_installed_title">Joc neinstalat</string>
     <string name="game_not_installed_message">%s nu este instalat. Instalează jocul înainte de a-l porni.</string>
     <string name="intent_launch_failed">Nu s-a putut lansa jocul: comandă rapidă de lansare invalidă</string>
@@ -229,22 +226,13 @@
     <string name="discard">Renunță</string>
     <string name="shortcuts">Scurtături</string>
     <string name="containers">Containere</string>
-    <string name="box64_rc_file">Fișier RC Box64</string>
     <string name="contents">Conținut</string>
     <string name="about">Despre</string>
-    <string name="open_file">Deschide fișier</string>
-    <string name="download_file">Descarcă fișier</string>
     <string name="processor_affinity">Afiinitate procesor</string>
-    <string name="bring_to_front">Adu în față</string>
-    <string name="end_process">Închide procesul</string>
-    <string name="new_file">Fișier nou</string>
-    <string name="add_to_home_screen">Adaugă pe ecranul principal</string>
-    <string name="toggle_fullscreen">Comută pe ecran complet</string>
     <string name="toggle_orientation">Comută orientarea</string>
     <string name="task_manager">Manager de activități</string>
     <string name="tools_wine_processes_running_hint">%1$d în execuție, atinge/clic pe un proces pentru a-l închide</string>
     <string name="tools_wine_processes_empty">Niciun EXE în execuție detectat.</string>
-    <string name="magnifier">Lupă</string>
     <string name="logs">Loguri</string>
     <string name="exit_game">Ieșire</string>
     <string name="exit">Ieșire din joc</string>
@@ -384,7 +372,6 @@
     <string name="performance_hud_cpu_temperature">Temperatura CPU</string>
     <string name="performance_hud_gpu_temperature">Temperatura GPU</string>
     <string name="performance_hud_bottleneck">Factor limitativ</string>
-    <string name="touchpad_help">Ajutor touchpad</string>
 
     <!-- Controller Binding Dialog -->
     <string name="bind_button">Asociere: %1$s</string>

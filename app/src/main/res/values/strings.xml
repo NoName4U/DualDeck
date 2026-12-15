@@ -195,10 +195,7 @@
     <string name="container_config_custom_resolution_title">Set Custom Resolution</string>
     <string name="container_config_custom_resolution_separator">x</string>
     <string name="container_config_custom_resolution_error_nonzero">Width and height must be greater than 0</string>
-    <string name="storage_info">Storage Info</string>
     <string name="duplicate">Duplicate</string>
-    <string name="reconfigure">Reconfigure</string>
-    <string name="content_info">Content Info</string>
     <string name="game_not_installed_title">Game Not Installed</string>
     <string name="game_not_installed_message">%s is not installed. Please install the game first before launching.</string>
     <string name="intent_launch_failed">Could not launch game: invalid launch shortcut</string>
@@ -227,24 +224,15 @@
     <string name="discard">Discard</string>
     <string name="shortcuts">Shortcuts</string>
     <string name="containers">Containers</string>
-    <string name="box64_rc_file">Box64 RCFile</string>
     <string name="contents">Contents</string>
     <string name="about">About</string>
-    <string name="open_file">Open File</string>
-    <string name="download_file">Download File</string>
     <string name="processor_affinity">Processor Affinity</string>
     <string name="faster_external_loading_title">Faster loading from external storage</string>
     <string name="faster_external_loading_subtitle">Can significantly speed up game boot from external storage, but may cause issues in some games</string>
     <string name="disable_epic_overlay_title">Disable Epic Overlay</string>
     <string name="disable_epic_overlay_subtitle">Disables the EOS overlay and CEF renderer to prevent memory exhaustion crashes in certain games</string>
-    <string name="bring_to_front">Bring to Front</string>
-    <string name="end_process">End Process</string>
-    <string name="new_file">New File</string>
-    <string name="add_to_home_screen">Add to Home Screen</string>
-    <string name="toggle_fullscreen">Toggle Fullscreen</string>
     <string name="toggle_orientation">Toggle Orientation</string>
     <string name="task_manager">Task Manager</string>
-    <string name="magnifier">Magnifier</string>
     <string name="logs">Logs</string>
     <string name="exit_game">Exit</string>
     <string name="exit">Exit Game</string>
@@ -429,7 +417,6 @@
     <string name="performance_hud_cpu_temperature">CPU temperature</string>
     <string name="performance_hud_gpu_temperature">GPU temperature</string>
     <string name="performance_hud_bottleneck">Limiting factor</string>
-    <string name="touchpad_help">Touchpad Help</string>
 
     <!-- Controller Binding Dialog -->
     <string name="bind_button">Bind: %1$s</string>

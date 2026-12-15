@@ -239,10 +239,6 @@ object PowerManager {
 
     private val driverReady = java.util.concurrent.CountDownLatch(1)
 
-    /** Waits up to [timeoutMs] for [initialize] to pick the driver; false when it has not. Not for the main thread. */
-    internal fun awaitDriver(timeoutMs: Long = DRIVER_WAIT_MS): Boolean =
-        ::driver.isInitialized || (driverReady.await(timeoutMs, java.util.concurrent.TimeUnit.MILLISECONDS) && ::driver.isInitialized)
-
     private fun initializeDriver(context: Context) {
         appContext = context.applicationContext
         driver = when {
@@ -283,7 +279,6 @@ object PowerManager {
             stopPowerControl()
         }
     }
-
 
     // ========================================
     // General Settings
@@ -1836,64 +1831,6 @@ object PowerManager {
         PowerCap.PERFORMANCE -> PServerDriver.CpuCluster.PERFORMANCE
         PowerCap.PRIME -> PServerDriver.CpuCluster.PRIME
         else -> null
-    }
-
-    /** The domains a power setting can cap on this device: each with at least two operating points. */
-    fun powerCapDomains(): Set<String> {
-        if (!awaitDriver()) return emptySet()
-        val pserver = powerCapDriver() ?: return emptySet()
-        return PowerCap.DOMAINS.filter { domain ->
-            val cluster = cpuDomain(domain)
-            if (cluster != null) {
-                runCatching { pserver.readClusterPowerState(cluster) }.getOrNull()?.let { it.tableKhz.size >= 2 } == true
-            } else {
-                pserver.isGpuSupported() && pserver.getNumGpuPowerLevels() >= 2
-            }
-        }.toSet()
-    }
-
-    /**
-     * What the device's power control can cap, for the Optimize request: per domain its cores, operating points in
-     * MHz (ascending), the cap in force and how far below the top that is. Null without a driver that caps clusters.
-     */
-    fun powerControlCapability(containerDir: File?): JSONObject? {
-        if (!awaitDriver()) return null
-        val pserver = powerCapDriver() ?: return null
-        val domains = org.json.JSONArray()
-        for (domain in PowerCap.DOMAINS) {
-            val cluster = cpuDomain(domain)
-            val entry = if (cluster != null) {
-                val state = runCatching { pserver.readClusterPowerState(cluster) }.getOrNull() ?: continue
-                if (state.tableKhz.size < 2) continue
-                val max = state.maxKhz ?: state.tableKhz.last()
-                JSONObject()
-                    .put("domain", domain)
-                    .put("cores", org.json.JSONArray(state.cores))
-                    .put("table_mhz", org.json.JSONArray(state.tableKhz.map { it / 1000 }))
-                    .put("max_mhz", max / 1000)
-                    .put("steps_below_top", PowerCap.stepsBelowTop(state.tableKhz, max))
-            } else {
-                val (table, level) = runCatching { pserver.readGpuPowerState() }.getOrNull() ?: continue
-                if (table.size < 2) continue
-                val index = level.coerceIn(0, table.size - 1)
-                JSONObject()
-                    .put("domain", domain)
-                    .put("table_mhz", org.json.JSONArray(table.map { it / 1000 }))
-                    .put("max_mhz", table[table.size - 1 - index] / 1000)
-                    .put("steps_below_top", index)
-            }
-            domains.put(entry)
-        }
-        if (domains.length() == 0) return null
-        return JSONObject()
-            .put("profile_enabled", profileEnabledFor(containerDir))
-            .put("domains", domains)
-    }
-
-    private fun profileEnabledFor(dir: File?): Boolean {
-        val file = dir?.let { File(it, ".config/.power-profile") }
-        val profile = runCatching { file?.takeIf { it.isFile }?.let { json.decodeFromString<PowerProfile>(it.readText()) } }.getOrNull()
-        return (profile ?: getDriverDefaultProfile()).enablePowerControl
     }
 
     private fun containerPowerCap(dir: File): Map<String, Int>? = runCatching {

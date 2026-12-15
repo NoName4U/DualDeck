@@ -160,10 +160,7 @@
     <string name="container_config_custom_resolution_title">Definir resolução personalizada</string>
     <string name="container_config_custom_resolution_separator">x</string>
     <string name="container_config_custom_resolution_error_nonzero">A largura e a altura devem ser maiores que 0</string>
-    <string name="storage_info">Info de armazenamento</string>
     <string name="duplicate">Duplicar</string>
-    <string name="reconfigure">Reconfigurar</string>
-    <string name="content_info">Info de Conteúdo</string>
     <string name="game_not_installed_title">Jogo Não instalado</string>
     <string name="game_not_installed_message">%s não está instalado. Por favor instale o jogo primeiro antes de iniciar.</string>
     <string name="intent_launch_failed">Não foi possível iniciar o jogo: atalho de inicialização inválido</string>
@@ -182,22 +179,13 @@
     <string name="discard">Descartar</string>
     <string name="shortcuts">Atalhos</string>
     <string name="containers">Contêiner</string>
-    <string name="box64_rc_file">Box64 RCFile</string>
     <string name="contents">Conteúdos</string>
     <string name="about">Sobre</string>
-    <string name="open_file">Abrir Arquivo</string>
-    <string name="download_file">Download de Arquivo</string>
     <string name="processor_affinity">Afinidade do Processador</string>
-    <string name="bring_to_front">Trazer para Frente</string>
-    <string name="end_process">Encerrar Processo</string>
-    <string name="new_file">Novo Arquivo</string>
-    <string name="add_to_home_screen">Adicionar para tela Inicial</string>
-    <string name="toggle_fullscreen">Alternar Tela Cheia</string>
     <string name="toggle_orientation">Alternar Orientação</string>
     <string name="task_manager">Gerenciador de tarefas</string>
     <string name="tools_wine_processes_running_hint">%1$d em execução, toque/clique em um processo para fechá-lo</string>
     <string name="tools_wine_processes_empty">Nenhum EXE em execução detectado.</string>
-    <string name="magnifier">Lupa</string>
     <string name="logs">Logs</string>
     <string name="exit_game">Sair</string>
     <string name="exit">Sair do Jogo</string>
@@ -337,7 +325,6 @@
     <string name="performance_hud_cpu_temperature">Temperatura da CPU</string>
     <string name="performance_hud_gpu_temperature">Temperatura da GPU</string>
     <string name="performance_hud_bottleneck">Fator limitante</string>
-    <string name="touchpad_help">Ajuda Touchpad</string>
 
     <!-- Controller Binding Dialog -->
     <string name="bind_button">Vincular: %1$s</string>

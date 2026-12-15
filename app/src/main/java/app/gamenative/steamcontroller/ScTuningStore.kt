@@ -33,10 +33,6 @@ object ScTuningStore {
     fun deadzone(context: Context): Int =
         prefs(context).getInt(KEY_DEADZONE, DEFAULT_DEADZONE).coerceIn(MIN_DEADZONE, MAX_DEADZONE)
 
-    fun setDeadzone(context: Context, value: Int) {
-        prefs(context).edit().putInt(KEY_DEADZONE, value.coerceIn(MIN_DEADZONE, MAX_DEADZONE)).apply()
-    }
-
     fun smoothing(context: Context): Int =
         prefs(context).getInt(KEY_SMOOTHING, DEFAULT_SMOOTHING).coerceIn(MIN_SMOOTHING, MAX_SMOOTHING)
 

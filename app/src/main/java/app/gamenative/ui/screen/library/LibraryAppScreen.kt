@@ -50,7 +50,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -80,8 +79,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
@@ -107,8 +104,6 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -166,7 +161,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.gamenative.NetworkMonitor
 import app.gamenative.PrefManager
@@ -174,7 +168,6 @@ import app.gamenative.R
 import app.gamenative.dualscreen.dualPageBackground
 import app.gamenative.data.LibraryItem
 import app.gamenative.data.StoreGameDetails
-import app.gamenative.service.SteamService
 import app.gamenative.ui.component.GamepadAction
 import app.gamenative.ui.component.GamepadActionBar
 import app.gamenative.ui.component.GamepadButton
@@ -189,8 +182,6 @@ import app.gamenative.ui.data.AppMenuOption
 import app.gamenative.ui.data.DownloadDisplayDetails
 import app.gamenative.ui.data.GameDisplayInfo
 import app.gamenative.ui.data.developerAndYear
-import app.gamenative.ui.enums.AppOptionMenuType
-import app.gamenative.ui.internal.fakeAppInfo
 import app.gamenative.ui.screen.library.appscreen.AmazonAppScreen
 import app.gamenative.ui.screen.library.appscreen.CustomGameAppScreen
 import app.gamenative.ui.screen.library.appscreen.EpicAppScreen
@@ -219,43 +210,6 @@ import kotlinx.coroutines.launch
 import timber.log.Timber
 
 // https://partner.steamgames.com/doc/store/assets/libraryassets#4
-
-@Composable
-private fun SkeletonText(
-    modifier: Modifier = Modifier,
-    lines: Int = 1,
-    lineHeight: Int = 16,
-) {
-    val infiniteTransition = rememberInfiniteTransition(label = "skeleton")
-    val alpha by infiniteTransition.animateFloat(
-        initialValue = 0.1f,
-        targetValue = 0.25f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1500, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "alpha",
-    )
-
-    val color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha)
-
-    Column(modifier = modifier) {
-        repeat(lines) { index ->
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth(if (index == lines - 1) 0.7f else 1f)
-                    .height(lineHeight.dp)
-                    .background(
-                        color = color,
-                        shape = RoundedCornerShape(4.dp),
-                    ),
-            )
-            if (index < lines - 1) {
-                Spacer(modifier = Modifier.height(4.dp))
-            }
-        }
-    }
-}
 
 @Composable
 private fun PrimaryActionButton(
@@ -1008,8 +962,6 @@ fun AppScreen(
         onBack = onBack,
     )
 }
-
-
 
 @Composable
 internal fun AppScreenContent(
@@ -1923,7 +1875,6 @@ private fun AppDetailsColumn(
             Spacer(modifier = Modifier.height(16.dp))
         }
 
-
         if (displayInfo.storeDetails.hasOverview) {
             StoreDetailsSection(
                 details = displayInfo.storeDetails,
@@ -2645,72 +2596,5 @@ private fun AchievementsDialog(
     }
     detailAchievement?.let { ach ->
         AchievementDetailDialog(ach) { detailAchievement = null }
-    }
-}
-
-
-/***********
- * PREVIEW *
- ***********/
-
-@Preview(uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL)
-@Preview(
-    device = "spec:width=1920px,height=1080px,dpi=440",
-    uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL,
-) // Odin2 Mini
-@Composable
-private fun Preview_AppScreen() {
-    val context = LocalContext.current
-    PrefManager.init(context)
-    val intent = Intent(context, SteamService::class.java)
-    context.startForegroundService(intent)
-    var isDownloading by remember { mutableStateOf(false) }
-    val fakeApp = fakeAppInfo(1)
-    val displayInfo = GameDisplayInfo(
-        name = fakeApp.name,
-        developer = fakeApp.developer,
-        releaseDate = fakeApp.releaseDate,
-        heroImageUrl = fakeApp.getHeroUrl(),
-        iconUrl = fakeApp.iconUrl,
-        gameId = fakeApp.id,
-        appId = "STEAM_${fakeApp.id}",
-        installLocation = null,
-        sizeOnDisk = null,
-        sizeFromStore = null,
-        lastPlayedText = null,
-        playtimeText = null,
-        storeDetails = StoreGameDetails(
-            description = "Explore a rich world, discover its secrets, and make every play session your own.",
-            reviewPercentage = 92,
-            reviewCount = 12_438,
-            tags = listOf("Adventure", "Story Rich", "Controller"),
-            screenshots = listOf(fakeApp.getHeroUrl()),
-        ),
-    )
-    PluviaTheme {
-        Surface {
-            AppScreenContent(
-                displayInfo = displayInfo,
-                downloadDisplayDetails = DownloadDisplayDetails(
-                    isInstalled = false,
-                    isValidToDownload = true,
-                    isDownloading = isDownloading,
-                    downloadProgress = .50f,
-                    hasPartialDownload = false,
-                    isUpdatePending = false,
-                ),
-                downloadInfo = null,
-                onDownloadInstallClick = { isDownloading = !isDownloading },
-                onPauseResumeClick = { },
-                onDeleteDownloadClick = { },
-                onUpdateClick = { },
-                optionsMenu = AppOptionMenuType.entries.map {
-                    AppMenuOption(
-                        optionType = it,
-                        onClick = { },
-                    )
-                },
-            )
-        }
     }
 }

@@ -160,10 +160,7 @@
     <string name="container_config_custom_resolution_title">Angiv brugerdefineret opløsning</string>
     <string name="container_config_custom_resolution_separator">x</string>
     <string name="container_config_custom_resolution_error_nonzero">Bredde og højde skal være større end 0</string>
-    <string name="storage_info">Lagerinformation</string>
     <string name="duplicate">Duplikér</string>
-    <string name="reconfigure">Konfigurér igen</string>
-    <string name="content_info">Indholdsinfo</string>
     <string name="game_not_installed_title">Spillet er ikke installeret</string>
     <string name="game_not_installed_message">%s er ikke installeret. Installér spillet før du starter det.</string>
     <string name="intent_launch_failed">Kunne ikke starte spillet: ugyldig startgenvej</string>
@@ -182,22 +179,13 @@
     <string name="discard">Forkast</string>
     <string name="shortcuts">Genveje</string>
     <string name="containers">Containere</string>
-    <string name="box64_rc_file">Box64 RCFile</string>
     <string name="contents">Indhold</string>
     <string name="about">Om</string>
-    <string name="open_file">Åbn fil</string>
-    <string name="download_file">Download fil</string>
     <string name="processor_affinity">Processor-tilknytning</string>
-    <string name="bring_to_front">Bring i forgrunden</string>
-    <string name="end_process">Afslut proces</string>
-    <string name="new_file">Ny fil</string>
-    <string name="add_to_home_screen">Føj til startskærm</string>
-    <string name="toggle_fullscreen">Skift fuldskærm</string>
     <string name="toggle_orientation">Skift orientering</string>
     <string name="task_manager">Jobliste</string>
     <string name="tools_wine_processes_running_hint">%1$d kører, tryk/klik på en proces for at lukke den</string>
     <string name="tools_wine_processes_empty">Ingen kørende EXE-filer fundet.</string>
-    <string name="magnifier">Forstørrelsesglas</string>
     <string name="logs">Logfiler</string>
     <string name="exit_game">Afslut</string>
     <string name="exit">Afslut spil</string>
@@ -337,7 +325,6 @@
     <string name="performance_hud_cpu_temperature">CPU-temperatur</string>
     <string name="performance_hud_gpu_temperature">GPU-temperatur</string>
     <string name="performance_hud_bottleneck">Begrænsende faktor</string>
-    <string name="touchpad_help">Touchpad-hjælp</string>
 
     <!-- Controller Binding Dialog -->
     <string name="bind_button">Bind: %1$s</string>

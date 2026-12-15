@@ -215,10 +215,7 @@
     <string name="container_config_custom_resolution_title">Ustaw własną rozdzielczość</string>
     <string name="container_config_custom_resolution_separator">x</string>
     <string name="container_config_custom_resolution_error_nonzero">Szerokość i wysokość muszą być większe od 0</string>
-    <string name="storage_info">Info o pamięci</string>
     <string name="duplicate">Duplikuj</string>
-    <string name="reconfigure">Konfiguruj ponownie</string>
-    <string name="content_info">Info o zawartości</string>
     <string name="game_not_installed_title">Gra nie zainstalowana</string>
     <string name="game_not_installed_message">%s nie jest zainstalowana. Proszę zainstalować grę przed uruchomieniem.</string>
     <string name="intent_launch_failed">Nie udało się uruchomić gry: nieprawidłowy skrót uruchamiania</string>
@@ -237,22 +234,13 @@
     <string name="discard">Odrzuć</string>
     <string name="shortcuts">Skróty</string>
     <string name="containers">Kontenery</string>
-    <string name="box64_rc_file">Plik RC Box64</string>
     <string name="contents">Zawartość</string>
     <string name="about">O aplikacji</string>
-    <string name="open_file">Otwórz plik</string>
-    <string name="download_file">Pobierz plik</string>
     <string name="processor_affinity">Koligacja procesora</string>
-    <string name="bring_to_front">Przenieś na wierzch</string>
-    <string name="end_process">Zakończ proces</string>
-    <string name="new_file">Nowy plik</string>
-    <string name="add_to_home_screen">Dodaj do ekranu głównego</string>
-    <string name="toggle_fullscreen">Przełącz pełny ekran</string>
     <string name="toggle_orientation">Przełącz orientację</string>
     <string name="task_manager">Menedżer zadań</string>
     <string name="tools_wine_processes_running_hint">%1$d uruchomionych, stuknij/kliknij proces, aby go zamknąć</string>
     <string name="tools_wine_processes_empty">Nie wykryto uruchomionych plików EXE.</string>
-    <string name="magnifier">Lupa</string>
     <string name="logs">Logi</string>
     <string name="exit_game">Wyjdź</string>
     <string name="exit">Wyjdź z gry</string>
@@ -392,7 +380,6 @@
     <string name="performance_hud_cpu_temperature">Temperatura CPU</string>
     <string name="performance_hud_gpu_temperature">Temperatura GPU</string>
     <string name="performance_hud_bottleneck">Czynnik ograniczający</string>
-    <string name="touchpad_help">Pomoc touchpada</string>
 
     <!-- Controller Binding Dialog -->
     <string name="bind_button">Przypisz: %1$s</string>

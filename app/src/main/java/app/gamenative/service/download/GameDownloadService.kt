@@ -31,15 +31,12 @@ import org.json.JSONArray
 import org.json.JSONObject
 import timber.log.Timber
 import android.content.Context
-import android.content.Intent
 import app.gamenative.data.GameSource
 import app.gamenative.service.amazon.AmazonService
 import app.gamenative.service.epic.EpicService
 import app.gamenative.service.gog.GOGService
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.concurrent.Volatile
@@ -875,9 +872,6 @@ object GameDownloadService {
     // GOG
     // ─────────────────────────────────────────────────────────────────────────────
 
-    /** True when the native GOG engine is loaded. */
-    fun isGogNativeAvailable(): Boolean = NativeGogDownload.isAvailable()
-
     /** Starts a native GOG chunk-download loop (base install, DLC, or redist assembly). */
     fun downloadGogChunks(
         kind: Int,
@@ -1176,7 +1170,6 @@ object GameDownloadService {
             }
         }
     }
-
 
     fun isPaused(gameSource: GameSource, gameId: String) : Boolean {
         val key = makeKey(gameSource, gameId)

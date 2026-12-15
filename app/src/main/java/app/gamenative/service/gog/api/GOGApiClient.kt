@@ -341,59 +341,6 @@ class GOGApiClient @Inject constructor(
         }
 
     /**
-     * Fetch depot manifest (contains file list for a specific depot) — Gen 2
-     *
-     * @param manifestHash Hash from depot.manifest field
-     * @return Parsed depot manifest
-     */
-    suspend fun fetchDepotManifest(manifestHash: String): Result<DepotManifest> =
-        withContext(Dispatchers.IO) {
-            try {
-                val credentials = GOGAuthManager.getStoredCredentials(context).getOrNull()
-                if (credentials == null) {
-                    return@withContext Result.failure(Exception("Not authenticated"))
-                }
-
-                // Build depot manifest URL
-                val path = gogGalaxyPath(manifestHash)
-                val url = "$GOG_CDN/content-system/v2/meta/$path"
-
-                Timber.tag("GOG").d("Fetching depot manifest: $url")
-
-                val request = Request.Builder()
-                    .url(url)
-                    .header("Authorization", "Bearer ${credentials.accessToken}")
-                    .build()
-
-                val response = httpClient.newCall(request).execute()
-
-                if (!response.isSuccessful) {
-                    return@withContext Result.failure(
-                        Exception("Failed to fetch depot manifest: HTTP ${response.code}"),
-                    )
-                }
-
-                val depotBytes = response.body?.bytes()
-                    ?: return@withContext Result.failure(Exception("Empty response"))
-
-                // Depot manifests are also compressed
-                val depotStr = parser.decompressManifest(depotBytes)
-
-                val depotManifest = parser.parseDepotManifest(depotStr)
-
-                Timber.tag("GOG").d(
-                    "Depot manifest parsed: ${depotManifest.files.size} file(s), " +
-                        "${depotManifest.directories.size} dir(s)",
-                )
-
-                Result.success(depotManifest)
-            } catch (e: Exception) {
-                Timber.tag("GOG").e(e, "Failed to fetch depot manifest $manifestHash")
-                Result.failure(e)
-            }
-        }
-
-    /**
      * Fetch dependency depot manifest using open link CDN URLs
      * Dependencies don't require authentication per-file, they use open links
      * Note: Manifests use /dependencies/meta/ path, not /dependencies/store/

@@ -209,10 +209,7 @@
     <string name="container_config_custom_resolution_title">Imposta Risoluzione Personalizzata</string>
     <string name="container_config_custom_resolution_separator">x</string>
     <string name="container_config_custom_resolution_error_nonzero">Larghezza e altezza devono essere maggiori di 0</string>
-    <string name="storage_info">Info Archiviazione</string>
     <string name="duplicate">Duplica</string>
-    <string name="reconfigure">Riconfigura</string>
-    <string name="content_info">Info Contenuto</string>
     <string name="game_not_installed_title">Gioco Non Installato</string>
     <string name="game_not_installed_message">%s non è installato. Installa prima il gioco per avviarlo.</string>
     <string name="intent_launch_failed">Impossibile avviare il gioco: collegamento di avvio non valido</string>
@@ -231,22 +228,13 @@
     <string name="discard">Scarta</string>
     <string name="shortcuts">Scorciatoie</string>
     <string name="containers">Container</string>
-    <string name="box64_rc_file">File RC Box64</string>
     <string name="contents">Contenuti</string>
     <string name="about">Info</string>
-    <string name="open_file">Apri File</string>
-    <string name="download_file">Scarica File</string>
     <string name="processor_affinity">Affinità Processore</string>
-    <string name="bring_to_front">Porta in Primo Piano</string>
-    <string name="end_process">Termina Processo</string>
-    <string name="new_file">Nuovo File</string>
-    <string name="add_to_home_screen">Aggiungi a Schermata Home</string>
-    <string name="toggle_fullscreen">Attiva/Disattiva Schermo Intero</string>
     <string name="toggle_orientation">Cambia Orientamento</string>
     <string name="task_manager">Gestione Attività</string>
     <string name="tools_wine_processes_running_hint">%1$d in esecuzione, tocca/fai clic su un processo per chiuderlo</string>
     <string name="tools_wine_processes_empty">Nessun EXE in esecuzione rilevato.</string>
-    <string name="magnifier">Lente d\'ingrandimento</string>
     <string name="logs">Log</string>
     <string name="exit_game">Esci</string>
     <string name="exit">Esci dal Gioco</string>
@@ -386,7 +374,6 @@
     <string name="performance_hud_cpu_temperature">Temperatura CPU</string>
     <string name="performance_hud_gpu_temperature">Temperatura GPU</string>
     <string name="performance_hud_bottleneck">Fattore limitante</string>
-    <string name="touchpad_help">Aiuto Touchpad</string>
 
     <!-- Controller Binding Dialog -->
     <string name="bind_button">Associa: %1$s</string>

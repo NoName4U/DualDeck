@@ -52,11 +52,6 @@ class AmazonManager @Inject constructor(
         amazonGameDao.getByAppId(appId)
     }
 
-    /** Return all Amazon games from DB. */
-    suspend fun getAllGames(): List<AmazonGame> = withContext(Dispatchers.IO) {
-        amazonGameDao.getAllAsList()
-    }
-
     /** Return non-installed Amazon games from DB. */
     suspend fun getNonInstalledGames(): List<AmazonGame> = withContext(Dispatchers.IO) {
         amazonGameDao.getNonInstalledGames()

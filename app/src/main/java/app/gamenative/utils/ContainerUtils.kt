@@ -3,7 +3,6 @@ package app.gamenative.utils
 import app.gamenative.service.store.StoreGames
 import android.content.Context
 import android.os.Build
-import app.gamenative.BuildConfig
 import app.gamenative.PrefManager
 import app.gamenative.data.GameSource
 import app.gamenative.display.GamescopeSettings
@@ -24,7 +23,6 @@ import com.winlator.container.ContainerData
 import com.winlator.container.ContainerManager
 import com.winlator.core.DefaultVersion
 import com.winlator.core.FileUtils
-import com.winlator.core.KeyValueSet
 import com.winlator.core.GPUInformation
 import com.winlator.core.envvars.EnvVars
 import com.winlator.core.WineRegistryEditor
@@ -1012,10 +1010,6 @@ object ContainerUtils {
         }
     }
 
-    fun getContainerId(appId: String): String {
-        return appId
-    }
-
     fun hasContainer(context: Context, appId: String): Boolean {
         val containerManager = ContainerManager(context)
         return containerManager.hasContainer(appId)
@@ -1792,16 +1786,6 @@ object ContainerUtils {
         if (!hasContainer(context, appId)) return false
         val container = getContainer(context, appId)
         return container.isLocalSavesOnly
-    }
-
-    fun supportsKnownConfigAutoApply(gameSource: GameSource): Boolean = when (gameSource) {
-        GameSource.STEAM,
-        GameSource.GOG,
-        GameSource.EPIC,
-        GameSource.AMAZON,
-        GameSource.CUSTOM_GAME,
-        -> true
-        else -> StoreGames.isStore(gameSource)
     }
 
     /**

@@ -353,42 +353,6 @@ object ScConfigStore {
         return if (active?.kind == ScConfigKind.VDF) vdfPayload(context, key, active.id) else vdfPayload(context, key, "vdf")
     }
 
-    /** True if [key] has at least one imported `.vdf` config. */
-    fun hasConfig(context: Context, key: String): Boolean = registry(context, key).configs.any { it.kind == ScConfigKind.VDF }
-
-    /** True if [key] has at least one authored config. */
-    fun hasEditable(context: Context, key: String): Boolean = registry(context, key).configs.any { it.kind == ScConfigKind.AUTHORED }
-
-    /** Import raw `.vdf` [text] for [key] (debug/back-compat): replaces an existing VDF config if one is active. */
-    fun saveVdf(context: Context, key: String, vdfText: String): Boolean {
-        val active = registry(context, key).active()
-        if (active?.kind == ScConfigKind.VDF) {
-            return runCatching { vdfPayload(context, key, active.id).writeText(vdfText); true }.getOrDefault(false)
-        }
-        return importVdfConfig(context, key, vdfText) != null
-    }
-
-    /** Remove all imported `.vdf` configs for [key]. Returns true if any were removed. */
-    fun removeConfig(context: Context, key: String): Boolean = removeByKind(context, key, ScConfigKind.VDF)
-
-    /** Remove all authored configs for [key]. Returns true if any were removed. */
-    fun removeEditable(context: Context, key: String): Boolean = removeByKind(context, key, ScConfigKind.AUTHORED)
-
-    private fun removeByKind(context: Context, key: String, kind: ScConfigKind): Boolean {
-        val reg = registry(context, key)
-        val toRemove = reg.configs.filter { it.kind == kind }
-        if (toRemove.isEmpty()) return false
-        toRemove.forEach { e ->
-            when (e.kind) {
-                ScConfigKind.VDF -> { vdfPayload(context, key, e.id).delete(); overlayPayload(context, key, e.id).delete() }
-                ScConfigKind.AUTHORED -> setsPayload(context, key, e.id).delete()
-            }
-        }
-        val remaining = reg.configs.filter { it.kind != kind }
-        val newActive = if (remaining.any { it.id == reg.activeId }) reg.activeId else (remaining.firstOrNull()?.id ?: "")
-        return writeRegistry(context, key, reg.copy(configs = remaining, activeId = newActive))
-    }
-
     // --- Custom menu-slot labels (JSON) ----------------------------------------------------------------
 
     /** True if custom menu labels (`<key>.labels.json`) exist for [key]. */

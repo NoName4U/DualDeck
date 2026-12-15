@@ -1,7 +1,6 @@
 package app.gamenative.ui.component.quickMenus
 
 import androidx.compose.foundation.focusGroup
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -10,14 +9,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.tooling.preview.Preview
-import app.gamenative.powercontrol.CpuDisplayInfo
-import app.gamenative.powercontrol.GpuDisplayInfo
 import app.gamenative.powercontrol.PowerControlUiState
 import app.gamenative.powercontrol.PowerManager
-import app.gamenative.powercontrol.PowerProfile
-import app.gamenative.powercontrol.RamDisplayInfo
-import app.gamenative.powercontrol.profiles.CpuGovernor
 import app.gamenative.powercontrol.profiles.PerformancePreset
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -206,115 +199,3 @@ fun PowerControlQuickMenuTab(
     )
 }
 
-@Preview(showBackground = true, name = "Loading State")
-@Composable
-fun PowerControlLoadingPreview() {
-    MaterialTheme {
-        PowerControlQuickMenuContent(
-            uiState = PowerControlUiState.Loading,
-            isDriverSupported = true,
-        )
-    }
-}
-
-@Preview(showBackground = true, name = "Success - CPU Only")
-@Composable
-fun PowerControlSuccessCpuOnlyPreview() {
-    MaterialTheme {
-        PowerControlQuickMenuContent(
-            uiState = PowerControlUiState.Success(
-                selectedProfile = PowerProfile(
-                    name = PerformancePreset.PERFORMANCE.displayName,
-                    governor = CpuGovernor.PERFORMANCE,
-                    minCpuFreq = 300000,
-                    maxCpuFreq = 2800000
-                ),
-                availableProfiles = listOf(
-                    PowerProfile(
-                        name = PerformancePreset.PERFORMANCE.displayName,
-                        governor = CpuGovernor.PERFORMANCE,
-                        minCpuFreq = 300000,
-                        maxCpuFreq = 2800000
-                    ),
-                    PowerProfile(
-                        name = PerformancePreset.BALANCED.displayName,
-                        governor = CpuGovernor.SCHEDUTIL,
-                        minCpuFreq = 300000,
-                        maxCpuFreq = 2200000
-                    ),
-                    PowerProfile(
-                        name = PerformancePreset.POWER_SAVE.displayName,
-                        governor = CpuGovernor.POWERSAVE,
-                        minCpuFreq = 300000,
-                        maxCpuFreq = 1400000
-                    )
-                ),
-                cpuInfo = CpuDisplayInfo(
-                    currentGovernor = "performance",
-                    availableGovernors = listOf("performance", "powersave", "ondemand", "schedutil"),
-                    availableFrequencies = listOf(300000, 825000, 1400000, 1800000, 2200000, 2800000),
-                    currentMinValue = 300000,
-                    currentMaxValue = 2800000,
-                    selectedMinFreqIndex = 0,
-                    selectedMaxFreqIndex = 5
-                ),
-                gpuInfo = null,
-                ramInfo = null
-            ),
-            isDriverSupported = true,
-        )
-    }
-}
-
-@Preview(showBackground = true, name = "Success - With GPU")
-@Composable
-fun PowerControlSuccessWithGpuPreview() {
-    MaterialTheme {
-        PowerControlQuickMenuContent(
-            uiState = PowerControlUiState.Success(
-                selectedProfile = PowerProfile(
-                    name = PerformancePreset.BALANCED.displayName,
-                    governor = CpuGovernor.SCHEDUTIL,
-                    minCpuFreq = 300000,
-                    maxCpuFreq = 2200000
-                ),
-                availableProfiles = listOf(
-                    PowerProfile(
-                        name = PerformancePreset.PERFORMANCE.displayName,
-                        governor = CpuGovernor.PERFORMANCE,
-                        minCpuFreq = 300000,
-                        maxCpuFreq = 2800000
-                    ),
-                    PowerProfile(
-                        name = PerformancePreset.BALANCED.displayName,
-                        governor = CpuGovernor.SCHEDUTIL,
-                        minCpuFreq = 300000,
-                        maxCpuFreq = 2200000
-                    )
-                ),
-                cpuInfo = CpuDisplayInfo(
-                    currentGovernor = "schedutil",
-                    availableGovernors = listOf("performance", "powersave", "ondemand", "schedutil"),
-                    availableFrequencies = listOf(300000, 825000, 1400000, 1800000, 2200000, 2800000),
-                    currentMinValue = 300000,
-                    currentMaxValue = 2200000,
-                    selectedMinFreqIndex = 0,
-                    selectedMaxFreqIndex = 4
-                ),
-                gpuInfo = GpuDisplayInfo(
-                    availableFrequencies = listOf(180000000, 305000000, 427000000, 587000000, 710000000),
-                    currentFreqIndex = 3,
-                    minPowerLevel = 0,
-                    maxPowerLevel = 4,
-                    maxAvailablePowerLevel = 4
-                ),
-                ramInfo = RamDisplayInfo(
-                    minBusLevel = 0,
-                    maxBusLevel = 4,
-                    maxAvailableBusLevel = 4
-                ),
-            ),
-            isDriverSupported = true,
-        )
-    }
-}

@@ -44,11 +44,6 @@ object PrefManager {
     }
 
     @JvmStatic
-    fun deInit() {
-        dataStore = null
-    }
-
-    @JvmStatic
     fun getString(key: String, defaultValue: String): String =
         getPref(stringPreferencesKey(key), defaultValue)
 

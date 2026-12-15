@@ -204,10 +204,7 @@
     <string name="add">添加</string>
     <string name="delete">删除</string>
     <string name="ok">确认</string>
-    <string name="storage_info">存储信息</string>
     <string name="duplicate">复制</string>
-    <string name="reconfigure">重新配置</string>
-    <string name="content_info">内容信息</string>
     <string name="game_not_installed_title">游戏未安装</string>
     <string name="game_not_installed_message">%s 未安装，请在启动前先安装游戏</string>
     <string name="intent_launch_failed">无法启动游戏：启动快捷方式无效</string>
@@ -226,21 +223,12 @@
     <string name="discard">放弃更改</string>
     <string name="shortcuts">快捷方式</string>
     <string name="containers">容器</string>
-    <string name="box64_rc_file">Box64 RCFile</string>
     <string name="contents">内容</string>
     <string name="about">关于</string>
-    <string name="open_file">打开文件</string>
-    <string name="download_file">下载文件</string>
     <string name="processor_affinity">处理器关联性</string>
-    <string name="bring_to_front">置顶</string>
-    <string name="end_process">结束进程</string>
-    <string name="new_file">新建文件</string>
-    <string name="add_to_home_screen">添加到主屏幕</string>
-    <string name="toggle_fullscreen">切换全屏</string>
     <string name="toggle_orientation">切换屏幕方向</string>
     <string name="task_manager">任务管理器</string>
     <string name="tools_wine_processes_running_hint">%1$d 个正在运行，点按/点击某个进程以关闭</string>
-    <string name="magnifier">放大镜</string>
     <string name="logs">应用日志</string>
     <string name="exit_game">退出</string>
     <string name="exit">退出游戏</string>
@@ -379,7 +367,6 @@
     <string name="performance_hud_cpu_temperature">CPU 温度</string>
     <string name="performance_hud_gpu_temperature">GPU 温度</string>
     <string name="performance_hud_bottleneck">限制因素</string>
-    <string name="touchpad_help">触摸板支持</string>
 
     <!-- 控制器绑定对话框 -->
     <string name="bind_button">绑定：%1$s</string>

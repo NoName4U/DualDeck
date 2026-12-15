@@ -352,7 +352,6 @@ internal fun detectRefreshRateHz(context: Context, attachedView: View?): Int {
         ?: DEFAULT_FPS_LIMITER_MAX_HZ
 }
 
-
 /** Re-reports the panel's active refresh rate to the daemon while a session runs. */
 private var panelRefreshListener: Pair<DisplayManager, DisplayManager.DisplayListener>? = null
 
@@ -696,8 +695,6 @@ fun XServerScreen(
 
     var currentAppInfo = SteamService.getAppInfoOf(gameId)
 
-
-
     val sc = remember { app.gamenative.steamcontroller.ScSessionState() }
     val keyboardEscMenuHandler = remember(scope) { KeyboardEscMenuHandler(scope) }
 
@@ -852,7 +849,6 @@ fun XServerScreen(
 
     fun effectiveFpsLimit(): Int =
         if (fpsLimiterEnabled) fpsLimiterTarget else 0
-
 
     fun applyLsfgSettings() {
         LsfgQuickMenuHelper.applySettings(
@@ -4214,82 +4210,6 @@ fun showInputControls(context: Context, show: Boolean) {
 }
 
 /**
- * Changes the currently active controls profile
- */
-fun selectControlsProfile(context: Context, profileId: Int) {
-    PluviaApp.inputControlsManager?.getProfile(profileId)?.let { profile ->
-        PluviaApp.inputControlsView?.setProfile(profile)
-        PluviaApp.inputControlsView?.invalidate()
-    }
-}
-
-/**
- * Sets the opacity of the onscreen controls
- */
-fun setControlsOpacity(context: Context, opacity: Float) {
-    PluviaApp.inputControlsView?.let { icView ->
-        icView.setOverlayOpacity(opacity)
-        icView.invalidate()
-
-        // Save the preference for future sessions
-        PrefManager.init(context)
-        PrefManager.setFloat("controls_opacity", opacity)
-    }
-}
-
-/**
- * Toggles edit mode for controls
- */
-fun toggleControlsEditMode(context: Context, editMode: Boolean) {
-    PluviaApp.inputControlsView?.let { icView ->
-        icView.setEditMode(editMode)
-        icView.invalidate()
-    }
-}
-
-/**
- * Add a new control element at the current position
- */
-fun addControlElement(context: Context): Boolean {
-    return PluviaApp.inputControlsView?.addElement() ?: false
-}
-
-/**
- * Remove the selected control element
- */
-fun removeControlElement(context: Context): Boolean {
-    return PluviaApp.inputControlsView?.removeElement() ?: false
-}
-
-/**
- * Get available control profiles
- */
-fun getAvailableControlProfiles(context: Context): List<String> {
-    return PluviaApp.inputControlsManager?.getProfiles(false)?.map { it.getName() } ?: emptyList()
-}
-
-private fun assignTaskAffinity(
-    window: Window,
-    winHandler: WinHandler,
-    taskAffinityMask: Int,
-    taskAffinityMaskWoW64: Int,
-) {
-    if (taskAffinityMask == 0) return
-    val processId = window.getProcessId()
-    val className = window.getClassName()
-    val processAffinity = if (window.isWoW64()) taskAffinityMaskWoW64 else taskAffinityMask
-
-    if (className.equals("steam.exe")) {
-        return;
-    }
-    if (processId > 0) {
-        winHandler.setProcessAffinity(processId, processAffinity)
-    } else if (!className.isEmpty()) {
-        winHandler.setProcessAffinity(window.getClassName(), processAffinity)
-    }
-}
-
-/**
  * Start the window-activation helper for a gamescope session.
  *
  * Under `explorer /desktop=shell` the guest's window is an override-redirect
@@ -4345,65 +4265,6 @@ private fun armGamescopeWindowHelper(
             isDaemon = true
         }.start()
     }
-}
-
-private fun shiftXEnvironmentToContext(
-    context: Context,
-    xEnvironment: XEnvironment,
-    xServer: XServer,
-): XEnvironment {
-    val environment = XEnvironment(context, xEnvironment.imageFs)
-    val rootPath = xEnvironment.imageFs.rootDir.path
-    xEnvironment.getComponent<SysVSharedMemoryComponent>(SysVSharedMemoryComponent::class.java).stop()
-    val sysVSharedMemoryComponent = SysVSharedMemoryComponent(
-        xServer,
-        UnixSocketConfig.createSocket(rootPath, UnixSocketConfig.SYSVSHM_SERVER_PATH),
-    )
-    // val sysVSharedMemoryComponent = xEnvironment.getComponent<SysVSharedMemoryComponent>(SysVSharedMemoryComponent::class.java)
-    // sysVSharedMemoryComponent.connectToXServer(xServer)
-    environment.addComponent(sysVSharedMemoryComponent)
-    xEnvironment.getComponent<XServerComponent>(XServerComponent::class.java).stop()
-    val xServerComponent = XServerComponent(xServer, UnixSocketConfig.createSocket(rootPath, UnixSocketConfig.XSERVER_PATH))
-    // val xServerComponent = xEnvironment.getComponent<XServerComponent>(XServerComponent::class.java)
-    // xServerComponent.connectToXServer(xServer)
-    environment.addComponent(xServerComponent)
-    xEnvironment.getComponent<NetworkInfoUpdateComponent>(NetworkInfoUpdateComponent::class.java).stop()
-    val networkInfoComponent = NetworkInfoUpdateComponent()
-    environment.addComponent(networkInfoComponent)
-    // environment.addComponent(xEnvironment.getComponent<NetworkInfoUpdateComponent>(NetworkInfoUpdateComponent::class.java))
-    environment.addComponent(xEnvironment.getComponent<SteamClientComponent>(SteamClientComponent::class.java))
-    val alsaComponent = xEnvironment.getComponent<ALSAServerComponent>(ALSAServerComponent::class.java)
-    if (alsaComponent != null) {
-        environment.addComponent(alsaComponent)
-    }
-    val pulseComponent = xEnvironment.getComponent<PulseAudioComponent>(PulseAudioComponent::class.java)
-    if (pulseComponent != null) {
-        environment.addComponent(pulseComponent)
-    }
-    val micComponent = xEnvironment.getComponent<MicrophoneComponent>(MicrophoneComponent::class.java)
-    if (micComponent != null) {
-        environment.addComponent(micComponent)
-    }
-    var virglComponent: VirGLRendererComponent? =
-        xEnvironment.getComponent<VirGLRendererComponent>(VirGLRendererComponent::class.java)
-    if (virglComponent != null) {
-        virglComponent.stop()
-        virglComponent = VirGLRendererComponent(
-            xServer,
-            UnixSocketConfig.createSocket(rootPath, UnixSocketConfig.VIRGL_SERVER_PATH),
-        )
-        environment.addComponent(virglComponent)
-    }
-    environment.addComponent(xEnvironment.getComponent<GlibcProgramLauncherComponent>(GlibcProgramLauncherComponent::class.java))
-
-    FileUtils.clear(XEnvironment.getTmpDir(context))
-    sysVSharedMemoryComponent.start()
-    xServerComponent.start()
-    networkInfoComponent.start()
-    virglComponent?.start()
-    // environment.startEnvironmentComponents()
-
-    return environment
 }
 
 private fun runSteamHostCegPass(
@@ -5647,30 +5508,6 @@ private fun getWineStartCommand(
 
     return "winhandler.exe $args"
 }
-private fun getSteamlessTarget(
-    appId: String,
-    container: Container,
-    appLaunchInfo: LaunchInfo?,
-): String {
-    val gameId = ContainerUtils.extractGameIdFromContainerId(appId)
-    val appDirPath = SteamService.getAppDirPath(gameId)
-    // Use container.executablePath if set, otherwise fall back to auto-detection
-    val executablePath = if (container.executablePath.isNotEmpty()) {
-        container.executablePath
-    } else {
-        SteamService.getInstalledExe(gameId)
-    }
-    val drives = container.drives
-    val driveIndex = drives.indexOf(appDirPath)
-    // greater than 1 since there is the drive character and the colon before the app dir path
-    val drive = if (driveIndex > 1) {
-        drives[driveIndex - 2]
-    } else {
-        Timber.e("Could not locate game drive")
-        'D'
-    }
-    return "$drive:\\${executablePath}"
-}
 
 private fun exit(
     winHandler: WinHandler?,
@@ -5695,7 +5532,6 @@ private fun exit(
         container.putSessionMetadata("session_uuid", uuid)
         container.saveData()
     }
-
 
     val sessionProperties = mapOf(
         "game_name" to ContainerUtils.resolveGameName(appId),
@@ -7283,20 +7119,6 @@ private fun readZipManifestNameFromAssets(context: Context, assetName: String): 
     return com.winlator.core.FileUtils.readZipManifestNameFromAssets(context, assetName)
 }
 
-private fun readLibraryNameFromExtractedDir(destinationDir: File): String? {
-    return try {
-        val manifests = destinationDir.listFiles { _, name -> name.endsWith(".json") }
-        if (manifests != null && manifests.isNotEmpty()) {
-            val manifest = manifests[0]
-            val content = com.winlator.core.FileUtils.readString(manifest)
-            val json = org.json.JSONObject(content)
-            val libraryName = json.optString("libraryName", "").trim()
-            if (libraryName.isNotEmpty()) libraryName else null
-        } else null
-    } catch (_: Exception) {
-        null
-    }
-}
 private fun changeWineAudioDriver(audioDriver: String, container: Container, imageFs: ImageFs) {
     if (audioDriver != container.getExtra("audioDriver")) {
         val rootDir = imageFs.rootDir

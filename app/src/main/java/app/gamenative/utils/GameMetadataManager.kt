@@ -147,18 +147,5 @@ object GameMetadataManager {
         return read(folder)?.appId
     }
 
-    /**
-     * Checks if SteamGridDB images have been fetched for this game.
-     */
-    fun isSteamGridDBFetched(folder: File): Boolean {
-        return read(folder)?.steamgriddbFetched ?: false
-    }
-
-    /**
-     * Gets the release date from metadata.
-     */
-    fun getReleaseDate(folder: File): Long? {
-        return read(folder)?.releaseDate
-    }
 }
 

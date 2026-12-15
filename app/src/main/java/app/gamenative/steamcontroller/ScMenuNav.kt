@@ -29,10 +29,4 @@ object ScMenuNav {
         Control(ScNavKey.CLOSE, TritonProtocol.BTN_VIEW, "Start", "Close editor (back to game)"),
     )
 
-    /** Tooltip label for the control that fires [key] (e.g. HELP -> "Y"), or empty if none. */
-    fun hintFor(key: ScNavKey): String = controls.firstOrNull { it.key == key }?.hint ?: ""
-
-    /** Multi-line "how to navigate" text for the help dialog — derived, so it's always accurate. */
-    fun helpLines(): List<String> =
-        listOf("$DIRECTIONS_HINT — $DIRECTIONS_DESC") + controls.map { "${it.hint} — ${it.desc}" }
 }

@@ -204,10 +204,7 @@
     <string name="container_config_custom_resolution_title">Встановити власну роздільну здатність</string>
     <string name="container_config_custom_resolution_separator">x</string>
     <string name="container_config_custom_resolution_error_nonzero">Ширина та висота повинні бути більшими за 0</string>
-    <string name="storage_info">Інформація про сховище</string>
     <string name="duplicate">Дублювати</string>
-    <string name="reconfigure">Переналаштувати</string>
-    <string name="content_info">Інформація про вміст</string>
     <string name="game_not_installed_title">Гра не інстальована</string>
     <string name="game_not_installed_message">Гра %s не інстальована. Будь ласка, інсталюйте гру перед запуском.</string>
     <string name="intent_launch_failed">Не вдалося запустити гру: недійсний ярлик запуску</string>
@@ -226,22 +223,13 @@
     <string name="discard">Вийти</string>
     <string name="shortcuts">Ярлики</string>
     <string name="containers">Контейнери</string>
-    <string name="box64_rc_file">Box64 RCFile</string>
     <string name="contents">Вміст</string>
     <string name="about">Про програму</string>
-    <string name="open_file">Відкрити файл</string>
-    <string name="download_file">Завантажити файл</string>
     <string name="processor_affinity">Спорідненість процесора</string>
-    <string name="bring_to_front">Перенести на передній план</string>
-    <string name="end_process">Завершити процес</string>
-    <string name="new_file">Новий файл</string>
-    <string name="add_to_home_screen">Додати на головний екран</string>
-    <string name="toggle_fullscreen">Перемкнути повноекранний режим</string>
     <string name="toggle_orientation">Перемкнути орієнтацію екрана</string>
     <string name="task_manager">Диспетчер завдань</string>
     <string name="tools_wine_processes_running_hint">%1$d запущено, торкніться/клацніть процес, щоб закрити його</string>
     <string name="tools_wine_processes_empty">Запущених EXE не виявлено.</string>
-    <string name="magnifier">Лупа</string>
     <string name="logs">Журнали</string>
     <string name="exit_game">Вийти з гри</string>
     <string name="exit">Вийти</string>
@@ -381,7 +369,6 @@
     <string name="performance_hud_cpu_temperature">Температура CPU</string>
     <string name="performance_hud_gpu_temperature">Температура GPU</string>
     <string name="performance_hud_bottleneck">Обмежувальний фактор</string>
-    <string name="touchpad_help">Довідка сенсорної панелі</string>
 
     <!-- Controller Binding Dialog -->
     <string name="bind_button">Призначити: %1$s</string>

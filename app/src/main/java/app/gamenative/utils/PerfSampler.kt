@@ -278,10 +278,6 @@ object PerfSampler {
     @Volatile
     private var cpuProfileArmed = false
 
-    fun armCpuProfile(enabled: Boolean) {
-        cpuProfileArmed = enabled
-    }
-
     fun start(context: Context, fpsProvider: () -> Float, drives: String?) {
         synchronized(lock) {
             session?.halt()
@@ -1096,7 +1092,6 @@ object PerfSampler {
             }
             return byMax.map { (max, cores) -> PerfCluster(cores.sorted().toIntArray(), max) }
         }
-
 
         private fun gameDrivePath(drives: String?): String? {
             if (drives.isNullOrBlank()) return null

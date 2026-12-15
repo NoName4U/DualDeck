@@ -1,8 +1,6 @@
 package app.gamenative.ui.screen.settings
 
-import android.app.Activity
 import android.content.Context
-import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -12,7 +10,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -42,22 +39,14 @@ import app.gamenative.ui.theme.MenuColorScope
 import app.gamenative.ui.theme.ThemedAlertDialog
 import app.gamenative.ui.theme.ThemedDropdownMenuItem
 import app.gamenative.ui.theme.ThemedExposedDropdownMenu
-import app.gamenative.ui.theme.settingsTileColors
-import com.alorma.compose.settings.ui.SettingsGroup
-import app.gamenative.ui.component.settings.SettingsMenuLink
 import com.winlator.contents.AdrenotoolsManager
 import java.io.File
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.ArrowDropDown
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.material3.Surface
 import app.gamenative.ui.theme.PluviaTheme
-import android.content.res.Configuration
 import app.gamenative.ui.util.SnackbarManager
 import app.gamenative.service.SteamService
 import app.gamenative.ui.component.dialog.LoadingDialog
@@ -67,16 +56,9 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import okhttp3.Request
 import java.io.IOException
-import java.io.InputStream
 import java.net.URL
 import timber.log.Timber
 import java.net.SocketTimeoutException
-import java.nio.ByteBuffer
-import java.util.concurrent.TimeUnit
-import okhttp3.Response
-import java.io.FileOutputStream
-import kotlinx.coroutines.delay
-
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -560,13 +542,3 @@ private fun formatBytes(bytes: Long): String {
     return String.format("%.2f GB", gb)
 }
 
-@Preview(uiMode = Configuration.UI_MODE_NIGHT_YES or Configuration.UI_MODE_TYPE_NORMAL)
-@Preview
-@Composable
-private fun Preview_DriverManagerDialog() {
-    PluviaTheme {
-        Surface {
-            DriverManagerDialog(open = true, onDismiss = { })
-        }
-    }
-}

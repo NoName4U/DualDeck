@@ -35,12 +35,6 @@ data class Rgba(val r: Double, val g: Double, val b: Double, val a: Double) {
     companion object {
         private fun ch(v: Double) = v.roundToInt().coerceIn(0, 255)
 
-        fun fromArgb(argb: Int) = Rgba(
-            ((argb shr 16) and 0xff).toDouble(),
-            ((argb shr 8) and 0xff).toDouble(),
-            (argb and 0xff).toDouble(),
-            ((argb ushr 24) and 0xff) / 255.0,
-        )
     }
 }
 
@@ -487,9 +481,6 @@ object CssValues {
         val w = layers.maxOf { maxOf(kotlin.math.abs(it.x), kotlin.math.abs(it.y)) }
         return if (w > 0) w.toFloat() to c else null
     }
-
-    /** [value] with its color literals blanked out, so lengths can be read without the numbers inside rgb(). */
-    fun withoutColors(value: String): String = COLOR_RE.replace(value, " ")
 
     /** Largest blur radius among the layers of a text-shadow, 0 for none. */
     fun textShadowBlurDp(value: String): Float =

@@ -1,7 +1,6 @@
 package app.gamenative.gamefixes
 
 import android.content.Context
-import app.gamenative.data.GameSource
 import com.winlator.container.Container
 import java.io.File
 import java.io.FileOutputStream
@@ -94,21 +93,6 @@ class RedistDllExtractFix(
         const val PAYLOAD_CABINET_NAME = "payload.cab"
     }
 }
-
-class KeyedRedistDllExtractFix(
-    override val gameSource: GameSource,
-    override val gameId: String,
-    installerRelativePath: String,
-    cabinetEntryName: String,
-    fileName: String,
-    destinationRelativePath: String,
-) : KeyedGameFix,
-    GameFix by RedistDllExtractFix(
-        installerRelativePath,
-        cabinetEntryName,
-        fileName,
-        destinationRelativePath,
-    )
 
 fun interface CabEntryExtractor {
     /** Writes the entry named [entryName] of [cabinet] to [destination]; false when the cabinet has no such entry. */

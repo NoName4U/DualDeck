@@ -108,45 +108,6 @@ data class ThemeSpec(
         motion = merge(motion, top.motion, ThemeMotion::overlay),
     )
 
-    /** Names of the fields that are set, for display. */
-    fun setFields(): List<String> = buildList {
-        if (background != null) add("background")
-        if (surface != null) add("surface")
-        if (surfaceVariant != null) add("surfaceVariant")
-        if (primary != null) add("primary")
-        if (onPrimary != null) add("onPrimary")
-        if (text != null) add("text")
-        if (textMuted != null) add("textMuted")
-        if (outline != null) add("outline")
-        if (focus != null) add("focus")
-        if (bar != null) add("bar")
-        if (cornerRadiusDp != null) add("cornerRadius")
-        if (fontFile != null) add("font")
-        if (backgroundImage != null) add("backgroundImage")
-        if (backgroundGradient != null) add("backgroundGradient")
-        if (panelOpacity != null) add("panelOpacity")
-        if (blurDp != null) add("blur")
-        if (card != null) add("card")
-        if (button != null) add("button")
-        if (onButton != null) add("onButton")
-        if (toggle != null) add("toggle")
-        if (menu != null) add("menu")
-        if (onMenu != null) add("onMenu")
-        if (accentGradient != null) add("accentGradient")
-        if (focusGlowDp != null) add("focusGlow")
-        if (layout != null && !layout.isEmpty) add("layout")
-        if (header != null && !header.isEmpty) add("header")
-        if (footer != null && !footer.isEmpty) add("footer")
-        if (textRoles != null && !textRoles.isEmpty) add("textRoles")
-        if (controls != null && !controls.isEmpty) add("controls")
-        if (focusStyle != null && !focusStyle.isEmpty) add("focusStyle")
-        if (menuStyle != null && !menuStyle.isEmpty) add("menuStyle")
-        if (panelFill != null && !panelFill.isEmpty) add("panelFill")
-        if (typography != null && !typography.isEmpty) add("typography")
-        if (hero != null && !hero.isEmpty) add("hero")
-        if (motion != null && !motion.isEmpty) add("motion")
-    }
-
     companion object {
         val EMPTY = ThemeSpec()
 

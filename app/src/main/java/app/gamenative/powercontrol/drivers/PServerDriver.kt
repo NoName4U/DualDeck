@@ -1651,16 +1651,6 @@ class PServerDriver(private val context: Context? = null) : PerformanceDriver() 
     }
 
     /**
-     * Get the number of CPU clusters identified.
-     * Used to determine optimal pinning strategy.
-     *
-     * @return Number of clusters (1, 2, or 3+)
-     */
-    fun getCpuClusterCount(): Int {
-        return cpuClusters.size
-    }
-
-    /**
      * Pin a process to specific CPU cores using taskset.
      *
      * @param pid Process ID to pin
