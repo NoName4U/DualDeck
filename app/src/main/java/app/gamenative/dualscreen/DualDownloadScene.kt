@@ -71,6 +71,7 @@ internal fun DualDownloadScene(
     title: String,
     detail: String,
     modifier: Modifier = Modifier,
+    footer: (@Composable () -> Unit)? = null,
     art: @Composable () -> Unit,
 ) {
     val palette = LocalDualPalette.current
@@ -78,7 +79,12 @@ internal fun DualDownloadScene(
     BoxWithConstraints(modifier.fillMaxSize().dualStripes(palette)) {
         val layout = SceneLayout(maxWidth, maxHeight)
         val t = time.floatValue
-        val pulse = layout.pulse(t)
+        val landing = layout.latestLanding(t)
+        val pulse = landing?.let { exp(-(t - it.time) * 9f) } ?: 0f
+        // Each gem plinks as it lands, its note set by its color.
+        LaunchedEffect(landing?.time) {
+            if (landing != null && running && t - landing.time < 0.2f) DualSounds.plink(landing.note)
+        }
 
         // Wire, hooks and gems. Falling gems pass behind the tile, so they look like they drop in.
         Canvas(Modifier.fillMaxSize()) { drawWire(layout, t, palette) }
@@ -111,6 +117,9 @@ internal fun DualDownloadScene(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(horizontal = 24.dp),
             )
+        }
+        if (footer != null) {
+            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = 10.dp)) { footer() }
         }
     }
 }
@@ -180,9 +189,9 @@ internal class SceneLayout(val width: Dp, val height: Dp) {
         phase - floor(phase / loop.value) * loop.value - spacing.value
     }
 
-    /** The tile's little bounce when a gem lands: 0 at rest, up to 1 just after. */
-    fun pulse(t: Float): Float {
-        var latest = Float.NEGATIVE_INFINITY
+    /** The last gem to land in the tile by time [t], if any: when, and its note. */
+    fun latestLanding(t: Float): SceneLanding? {
+        var latest: SceneLanding? = null
         val center = width / 2
         for (i in 0 until hooks) {
             val phase = t * speed.value + i * spacing.value
@@ -191,10 +200,12 @@ internal class SceneLayout(val width: Dp, val height: Dp) {
                 // The time this cycle's gem passed the middle, and landed.
                 val crossed = ((cycle * loop.value + center.value + spacing.value) - i * spacing.value) / speed.value
                 val landed = crossed + fallSeconds
-                if (landed <= t && landed > latest && hasGem(i, cycle)) latest = landed
+                if (landed <= t && (latest == null || landed > latest.time) && hasGem(i, cycle)) {
+                    latest = SceneLanding(landed, colorIndex(i, cycle))
+                }
             }
         }
-        return if (latest.isInfinite()) 0f else exp(-(t - latest) * 9f)
+        return latest
     }
 
     private fun hash(i: Int, cycle: Int): Int {
@@ -209,8 +220,13 @@ internal class SceneLayout(val width: Dp, val height: Dp) {
     /** Most hooks carry a gem; now and then one comes by empty. */
     fun hasGem(i: Int, cycle: Int): Boolean = Math.floorMod(hash(i, cycle), 6) != 0
 
-    fun colorOf(i: Int, cycle: Int): Color = GemColors[Math.floorMod(hash(i, cycle) ushr 8, GemColors.size)]
+    private fun colorIndex(i: Int, cycle: Int): Int = Math.floorMod(hash(i, cycle) ushr 8, GemColors.size)
+
+    fun colorOf(i: Int, cycle: Int): Color = GemColors[colorIndex(i, cycle)]
 }
+
+/** A gem landing: [time] in scene seconds, and [note], which plink it makes. */
+internal data class SceneLanding(val time: Float, val note: Int)
 
 /** A gem at ([x], [y]) (its center), turned by [angle] degrees. [x0] is its hook's place on the wire. */
 internal data class SceneGem(val x: Float, val y: Float, val color: Color, val angle: Float, val hanging: Boolean, val x0: Float)

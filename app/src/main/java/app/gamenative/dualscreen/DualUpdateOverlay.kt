@@ -47,6 +47,8 @@ fun DualUpdateOverlay() {
     // A problem needs an answer, so it comes back even if hidden.
     LaunchedEffect(state) {
         if (state is State.Failed || state == State.NeedsPermission) UpdateInstaller.shown.value = true
+        // Downloaded: the finishing chime.
+        if (state == State.Installing) DualSounds.done()
     }
 
     DualThemeProvider {

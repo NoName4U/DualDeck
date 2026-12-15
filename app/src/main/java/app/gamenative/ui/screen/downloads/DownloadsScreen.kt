@@ -244,6 +244,16 @@ fun HomeDownloadsScreen(
                     .displayCutoutPadding()
                     .focusOnNavigationKey(sectionFocus),
             ) {
+                // A chime when a download finishes while the page is open.
+                val finished = state.downloads.values
+                    .filter { it.status == app.gamenative.ui.data.DownloadItemStatus.COMPLETED }
+                    .map { it.uniqueId }
+                    .toSet()
+                val seenFinished = remember { mutableSetOf<String>().apply { addAll(finished) } }
+                LaunchedEffect(finished) {
+                    if (!seenFinished.containsAll(finished)) app.gamenative.dualscreen.DualSounds.done()
+                    seenFinished.addAll(finished)
+                }
                 // While something downloads, its tile fills up beside the list.
                 val showcase = if (selectedSection == DownloadsSection.Downloads) {
                     app.gamenative.dualscreen.showcaseDownload(state.downloads.values)
@@ -258,7 +268,11 @@ fun HomeDownloadsScreen(
                 ) {
                     if (showcase != null) {
                         app.gamenative.dualscreen.DualInsetPanel(modifier = Modifier.weight(0.42f).fillMaxHeight()) {
-                            app.gamenative.dualscreen.DualDownloadsShowcase(showcase, Modifier.fillMaxSize())
+                            app.gamenative.dualscreen.DualDownloadsShowcase(
+                                item = showcase,
+                                queue = app.gamenative.dualscreen.queuedDownloads(state.downloads.values, showcase),
+                                modifier = Modifier.fillMaxSize(),
+                            )
                         }
                     }
                     app.gamenative.dualscreen.DualInsetPanel(modifier = Modifier.weight(0.58f).fillMaxHeight()) {
