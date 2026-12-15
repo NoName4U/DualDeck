@@ -305,28 +305,36 @@ private fun FillingTile(size: Dp, progress: Float, t: Float, pulse: Float, art: 
                     val h = this.size.height
                     val level = h * (1f - progress.coerceIn(0f, 1f))
                     val amp = if (progress in 0.01f..0.99f) 3.dp.toPx() else 0f
+                    // One wavy surface line, shared by the veil above it and the glow below it.
+                    val steps = 24
+                    val surface = List(steps + 1) { s ->
+                        val x = w * s / steps
+                        Offset(x, level + amp * sin(x / w * 3f * PI.toFloat() + t * 4f))
+                    }
                     val veil = Path().apply {
-                        moveTo(0f, level)
-                        val steps = 24
-                        for (s in 0..steps) {
-                            val x = w * s / steps
-                            lineTo(x, level + amp * sin(x / w * 3f * PI.toFloat() + t * 4f))
-                        }
+                        moveTo(surface.first().x, surface.first().y)
+                        surface.forEach { lineTo(it.x, it.y) }
                         lineTo(w, 0f)
                         lineTo(0f, 0f)
+                        close()
+                    }
+                    val fill = Path().apply {
+                        moveTo(surface.first().x, surface.first().y)
+                        surface.forEach { lineTo(it.x, it.y) }
+                        lineTo(w, h)
+                        lineTo(0f, h)
                         close()
                     }
                     // Not downloaded yet: veiled.
                     drawPath(veil, palette.background.copy(alpha = 0.62f))
                     // The fill: a purple tint over what's done, brightest at the surface.
-                    drawRect(
+                    drawPath(
+                        fill,
                         Brush.verticalGradient(
                             listOf(DualAccents.AccentGlow.copy(alpha = 0.55f), DualAccents.Accent.copy(alpha = 0.25f), Color.Transparent),
                             startY = level - amp,
                             endY = level + h * 0.35f,
                         ),
-                        topLeft = Offset(0f, level - amp),
-                        size = Size(w, h - level + amp),
                     )
                 }
                 .gloss(),

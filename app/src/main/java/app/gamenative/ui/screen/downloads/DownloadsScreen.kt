@@ -260,17 +260,25 @@ fun HomeDownloadsScreen(
                 } else {
                     null
                 }
+                // DualDeck's own update shows here too while it runs, when no game is downloading.
+                val updating = selectedSection == DownloadsSection.Downloads &&
+                    app.gamenative.dualscreen.rememberUpdateActive()
                 Row(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(horizontal = 18.dp, vertical = 14.dp),
                     horizontalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
-                    if (showcase != null) {
+                    if (showcase == null && updating) {
+                        app.gamenative.dualscreen.DualInsetPanel(modifier = Modifier.weight(0.42f).fillMaxHeight()) {
+                            app.gamenative.dualscreen.DualUpdateShowcase(modifier = Modifier.fillMaxSize())
+                        }
+                    } else if (showcase != null) {
                         app.gamenative.dualscreen.DualInsetPanel(modifier = Modifier.weight(0.42f).fillMaxHeight()) {
                             app.gamenative.dualscreen.DualDownloadsShowcase(
                                 item = showcase,
                                 queue = app.gamenative.dualscreen.queuedDownloads(state.downloads.values, showcase),
+                                onPick = viewModel::onResumeDownload,
                                 modifier = Modifier.fillMaxSize(),
                             )
                         }

@@ -2,6 +2,7 @@ package app.gamenative.dualscreen
 
 import android.text.format.Formatter
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,10 +44,16 @@ fun queuedDownloads(items: Collection<DownloadItemState>, current: DownloadItemS
 
 /**
  * The Downloads page's animation: [item]'s tile filling up as it downloads, with the games
- * [queue]d after it waiting in a row along the bottom.
+ * [queue]d after it waiting in a row along the bottom. Tapping a waiting game calls [onPick],
+ * which starts it first.
  */
 @Composable
-fun DualDownloadsShowcase(item: DownloadItemState, queue: List<DownloadItemState> = emptyList(), modifier: Modifier = Modifier) {
+fun DualDownloadsShowcase(
+    item: DownloadItemState,
+    queue: List<DownloadItemState> = emptyList(),
+    onPick: (DownloadItemState) -> Unit = {},
+    modifier: Modifier = Modifier,
+) {
     val context = LocalContext.current
     val items by DualScreenLibrary.items.collectAsState()
     val game = items.firstOrNull { it.appId == item.uniqueId }
@@ -84,7 +91,7 @@ fun DualDownloadsShowcase(item: DownloadItemState, queue: List<DownloadItemState
         title = item.gameName,
         detail = parts.joinToString("  ·  "),
         modifier = modifier,
-        footer = if (queue.isEmpty()) null else ({ UpNext(queue, items) }),
+        footer = if (queue.isEmpty()) null else ({ UpNext(queue, items, onPick) }),
     ) {
         if (game != null) {
             val backdrop = game.heroImageUrl.ifEmpty { game.capsuleImageUrl }.ifEmpty { game.headerImageUrl }
@@ -112,7 +119,11 @@ fun DualDownloadsShowcase(item: DownloadItemState, queue: List<DownloadItemState
 
 /** "Up next": small tiles for the queued games, a few at most, then "+3". */
 @Composable
-private fun UpNext(queue: List<DownloadItemState>, library: List<app.gamenative.data.LibraryItem>) {
+private fun UpNext(
+    queue: List<DownloadItemState>,
+    library: List<app.gamenative.data.LibraryItem>,
+    onPick: (DownloadItemState) -> Unit,
+) {
     val palette = LocalDualPalette.current
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
@@ -127,10 +138,11 @@ private fun UpNext(queue: List<DownloadItemState>, library: List<app.gamenative.
                 val game = library.firstOrNull { it.appId == waiting.uniqueId }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     if (game != null) {
-                        ChicletTile(game, 46.dp, highlighted = false, opened = false, ring = DualAccents.Accent, onClick = {})
+                        ChicletTile(game, 46.dp, highlighted = false, opened = false, ring = DualAccents.Accent, onClick = { onPick(waiting) })
                     } else {
                         Box(
-                            Modifier.size(46.dp).chiclet(palette, RoundedCornerShape(10.dp)).padding(4.dp)
+                            Modifier.size(46.dp).chiclet(palette, RoundedCornerShape(10.dp))
+                                .clickable { onPick(waiting) }.padding(4.dp)
                                 .clip(RoundedCornerShape(7.dp)).background(Color(0xFF111318)),
                             contentAlignment = Alignment.Center,
                         ) {

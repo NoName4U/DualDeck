@@ -311,6 +311,7 @@ internal fun DualStatusBar(store: String, u: Dp, modifier: Modifier = Modifier) 
         if (store.isNotEmpty()) {
             Pill(store, Brush.verticalGradient(listOf(palette.tileTop, palette.tileBottom)), u, textColor = palette.text)
         }
+        DualUpdateChip(u)
         Spacer(Modifier.weight(1f))
         Text(
             SimpleDateFormat("M/d (EEE)  HH:mm", Locale.getDefault()).format(Date(now)),
