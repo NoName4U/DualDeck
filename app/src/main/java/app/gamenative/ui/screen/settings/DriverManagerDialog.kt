@@ -50,6 +50,7 @@ import app.gamenative.ui.theme.PluviaTheme
 import app.gamenative.ui.util.SnackbarManager
 import app.gamenative.service.SteamService
 import app.gamenative.ui.component.dialog.LoadingDialog
+import app.gamenative.utils.ExtraDrivers
 import app.gamenative.utils.Net
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -125,13 +126,14 @@ fun DriverManagerDialog(open: Boolean, onDismiss: () -> Unit) {
                     val manifest = jsonObject.entries.associate { it.key to it.value.toString().trim('"') }
 
                     withContext(Dispatchers.Main) {
-                        driverManifest = manifest
+                        driverManifest = ExtraDrivers.manifestEntries + manifest
                         isLoadingManifest = false
                     }
                     Timber.d("DriverManagerDialog: Manifest loaded with ${manifest.size} entries")
                 } else {
                     withContext(Dispatchers.Main) {
                         manifestError = ctx.getString(R.string.driver_error_manifest, response.code)
+                        driverManifest = ExtraDrivers.manifestEntries
                         isLoadingManifest = false
                     }
                     Timber.w("DriverManagerDialog: Failed to load manifest HTTP=${response.code}")
@@ -139,6 +141,7 @@ fun DriverManagerDialog(open: Boolean, onDismiss: () -> Unit) {
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
                     manifestError = ctx.getString(R.string.driver_error_loading, e.message ?: "")
+                    driverManifest = ExtraDrivers.manifestEntries
                     isLoadingManifest = false
                 }
                 Timber.e(e, "DriverManagerDialog: Error loading driver manifest")
@@ -175,21 +178,29 @@ fun DriverManagerDialog(open: Boolean, onDismiss: () -> Unit) {
             downloadBytes = 0L
             totalBytes = -1L
             try {
-                Timber.d("DriverManagerDialog: Starting download drivers/$driverFileName")
-                val destFile = File(ctx.cacheDir, driverFileName)
+                val directUrl = ExtraDrivers.isDirectUrl(driverFileName)
+                Timber.d("DriverManagerDialog: Starting download %s", if (directUrl) driverFileName else "drivers/$driverFileName")
+                val destFile = File(ctx.cacheDir, if (directUrl) ExtraDrivers.fileNameFor(driverFileName) else driverFileName)
                 var lastUpdate = 0L
-                // Use shared downloader with automatic domain fallback and built-in .part handling
-                SteamService.fetchFileWithFallback(
-                    fileName = "drivers/$driverFileName",
-                    dest = destFile,
-                    context = ctx
-                ) { progress ->
+                val onProgress: (Float) -> Unit = { progress ->
                     val now = System.currentTimeMillis()
                     if (now - lastUpdate > 300) {
                         lastUpdate = now
                         val clamped = progress.coerceIn(0f, 1f)
                         scope.launch(Dispatchers.Main) { downloadProgress = clamped }
                     }
+                }
+                if (directUrl) {
+                    // Built-in extra driver: straight from its release page, checksum-verified
+                    withContext(Dispatchers.IO) { ExtraDrivers.download(driverFileName, destFile, onProgress = onProgress) }
+                } else {
+                    // Use shared downloader with automatic domain fallback and built-in .part handling
+                    SteamService.fetchFileWithFallback(
+                        fileName = "drivers/$driverFileName",
+                        dest = destFile,
+                        context = ctx,
+                        onProgress = onProgress,
+                    )
                 }
                 // Mark download complete before installing
                 val downloadDurationMs = System.currentTimeMillis() - overallStart
@@ -278,109 +289,112 @@ fun DriverManagerDialog(open: Boolean, onDismiss: () -> Unit) {
                             color = PluviaTheme.progressColor
                         )
                     }
-                } else if (manifestError != null) {
-                    Text(
-                        text = manifestError ?: "Unknown error",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.padding(vertical = 8.dp)
-                    )
-                } else if (driverManifest.isNotEmpty()) {
-                    Text(
-                        text = "Available online drivers:",
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)
-                    )
-
-                    ExposedDropdownMenuBox(
-                        expanded = isExpanded,
-                        onExpandedChange = { isExpanded = !isExpanded },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        NoExtractOutlinedTextField(
-                            value = selectedDriverKey,
-                            onValueChange = {},
-                            readOnly = true,
-                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = isExpanded) },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .menuAnchor()
-                                .onConfirmKey { isExpanded = !isExpanded },
-                            placeholder = { Text(stringResource(R.string.select_a_driver)) }
+                } else {
+                    if (manifestError != null) {
+                        Text(
+                            text = manifestError ?: "Unknown error",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.padding(vertical = 8.dp)
                         )
-
-                        MenuColorScope {
-                        ThemedExposedDropdownMenu(
-                            expanded = isExpanded,
-                            onDismissRequest = { isExpanded = false }
-                        ) {
-                            driverManifest.keys.forEach { driverKey ->
-                                ThemedDropdownMenuItem(
-                                    text = { Text(driverKey) },
-                                    onClick = {
-                                        selectedDriverKey = driverKey
-                                        isExpanded = false
-                                    },
-                                    colors = PluviaTheme.menuItemColors()
-                                )
-                            }
-                        }
-                        }
                     }
-
-                    if (selectedDriverKey.isNotEmpty() && driverManifest.containsKey(selectedDriverKey)) {
-                        Row(
-                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            modifier = Modifier.padding(top = 16.dp)
+                    if (driverManifest.isNotEmpty()) {
+                        Text(
+                            text = "Available online drivers:",
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)
+                        )
+    
+                        ExposedDropdownMenuBox(
+                            expanded = isExpanded,
+                            onExpandedChange = { isExpanded = !isExpanded },
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            RingButton(
-                                onClick = { downloadAndInstallDriver(driverManifest[selectedDriverKey]!!) },
-                                enabled = !isDownloading && !isImporting
+                            NoExtractOutlinedTextField(
+                                value = selectedDriverKey,
+                                onValueChange = {},
+                                readOnly = true,
+                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = isExpanded) },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .menuAnchor()
+                                    .onConfirmKey { isExpanded = !isExpanded },
+                                placeholder = { Text(stringResource(R.string.select_a_driver)) }
+                            )
+    
+                            MenuColorScope {
+                            ThemedExposedDropdownMenu(
+                                expanded = isExpanded,
+                                onDismissRequest = { isExpanded = false }
                             ) {
-                                Text(stringResource(R.string.download))
+                                driverManifest.keys.forEach { driverKey ->
+                                    ThemedDropdownMenuItem(
+                                        text = { Text(driverKey) },
+                                        onClick = {
+                                            selectedDriverKey = driverKey
+                                            isExpanded = false
+                                        },
+                                        colors = PluviaTheme.menuItemColors()
+                                    )
+                                }
                             }
-
-                            if (isDownloading) {
-                                if (totalBytes > 0) {
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        LinearProgressIndicator(progress = downloadProgress, color = PluviaTheme.progressColor, trackColor = PluviaTheme.sliderTrackColor(ProgressIndicatorDefaults.linearTrackColor))
-                                        Row(
-                                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .padding(top = 4.dp)
-                                        ) {
-                                            Text(
-                                                text = "${formatBytes(downloadBytes)} / ${formatBytes(totalBytes)}"
-                                            )
+                            }
+                        }
+    
+                        if (selectedDriverKey.isNotEmpty() && driverManifest.containsKey(selectedDriverKey)) {
+                            Row(
+                                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.padding(top = 16.dp)
+                            ) {
+                                RingButton(
+                                    onClick = { downloadAndInstallDriver(driverManifest[selectedDriverKey]!!) },
+                                    enabled = !isDownloading && !isImporting
+                                ) {
+                                    Text(stringResource(R.string.download))
+                                }
+    
+                                if (isDownloading) {
+                                    if (totalBytes > 0) {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            LinearProgressIndicator(progress = downloadProgress, color = PluviaTheme.progressColor, trackColor = PluviaTheme.sliderTrackColor(ProgressIndicatorDefaults.linearTrackColor))
+                                            Row(
+                                                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(top = 4.dp)
+                                            ) {
+                                                Text(
+                                                    text = "${formatBytes(downloadBytes)} / ${formatBytes(totalBytes)}"
+                                                )
+                                            }
                                         }
-                                    }
-                                } else {
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        LinearProgressIndicator(color = PluviaTheme.progressColor, trackColor = PluviaTheme.sliderTrackColor(ProgressIndicatorDefaults.linearTrackColor)) // indeterminate when total unknown
-                                        Row(
-                                            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .padding(top = 4.dp)
-                                        ) {
-                                            Text(text = stringResource(R.string.downloading))
+                                    } else {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            LinearProgressIndicator(color = PluviaTheme.progressColor, trackColor = PluviaTheme.sliderTrackColor(ProgressIndicatorDefaults.linearTrackColor)) // indeterminate when total unknown
+                                            Row(
+                                                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(top = 4.dp)
+                                            ) {
+                                                Text(text = stringResource(R.string.downloading))
+                                            }
                                         }
                                     }
                                 }
-                            }
-                            if (isInstalling) {
-                                Row(
-                                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    CircularProgressIndicator(
-                                        modifier = Modifier.height(24.dp),
-                                        strokeWidth = 2.dp,
-                                        color = PluviaTheme.progressColor
-                                    )
-                                    Text(text = stringResource(R.string.installing))
+                                if (isInstalling) {
+                                    Row(
+                                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        CircularProgressIndicator(
+                                            modifier = Modifier.height(24.dp),
+                                            strokeWidth = 2.dp,
+                                            color = PluviaTheme.progressColor
+                                        )
+                                        Text(text = stringResource(R.string.installing))
+                                    }
                                 }
                             }
                         }
