@@ -1983,6 +1983,7 @@ class SteamService : Service(), IChallengeUrlChanged {
             // 4️⃣ obvious tool / crash-dumper penalty
             if (NEGATIVE_KEYWORDS.any { it in path }) s -= 150
             if (GENERIC_NAME.matches(file.fileName)) s -= 200   // ← new
+            if (isDevTool(path)) s -= 400
 
             // 5️⃣ Executable | CustomExecutable flag
             if (hasExeFlag) s += 50
@@ -1993,14 +1994,33 @@ class SteamService : Service(), IChallengeUrlChanged {
         }
 
         fun FileData.isStub(): Boolean {
-            /* stub detector (same short rules) */
-            val generic = Regex("^[a-z]\\d{1,3}\\.exe$", RegexOption.IGNORE_CASE)
-            val bad = listOf("launcher", "steam", "crash", "handler", "setup", "unins", "eac")
-            val n = fileName.lowercase()
-            val stub = generic.matches(n) || bad.any { it in n } || totalSize < 1_000_000
+            val stub = isNamedStub() || totalSize < 1_000_000
             if (stub) Timber.d("Stub filtered: $fileName  size=$totalSize")
             return stub
         }
+
+        /** Name-only stub rules. A developer's own launch entry is trusted even when tiny (Source's hl2.exe is ~100 KB). */
+        private fun FileData.isNamedStub(): Boolean {
+            val generic = Regex("^[a-z]\\d{1,3}\\.exe$", RegexOption.IGNORE_CASE)
+            val bad = listOf("launcher", "steam", "crash", "handler", "setup", "unins", "eac")
+            val n = fileName.lowercase()
+            return generic.matches(n) || bad.any { it in n }
+        }
+
+        /** Modding / SDK tools that games ship next to the real exe (Source's bin folder, Unity/UE helpers). */
+        private val DEV_TOOLS = setOf(
+            "qc_eyes", "hlmv", "hlfaceposer", "studiomdl", "vbsp", "vvis", "vrad", "vtex", "vpk",
+            "captioncompiler", "glview", "height2normal", "height2ssbump", "normal2ssbump",
+            "motionmapper", "shadercompile", "vbspinfo", "hammer", "hammerplusplus", "demoinfo",
+            "unitycrashhandler32", "unitycrashhandler64", "crashreportclient", "dxsetup", "vcredist_x86", "vcredist_x64",
+        )
+
+        fun isDevTool(path: String): Boolean {
+            val name = path.replace('\\', '/').substringAfterLast('/').substringBeforeLast('.').lowercase()
+            return name in DEV_TOOLS
+        }
+
+        private fun normExe(path: String) = path.replace('\\', '/').trim().trim('/').lowercase()
 
         /** select the primary binary */
         fun choosePrimaryExe(
@@ -2035,8 +2055,7 @@ class SteamService : Service(), IChallengeUrlChanged {
             Timber.i("Depots considered: $depots")
 
             /* launch targets (lower-case) */
-            val launchTargets = appInfo.config.launch.forBranch { getInstalledApp(appId)?.branch }
-                .mapNotNull { it.executable.lowercase() }.toSet() ?: emptySet()
+            val launchTargets = getWindowsLaunchInfos(appId).map { normExe(it.executable) }.filter { it.isNotEmpty() }.toSet()
 
             Timber.i("Launch targets from appinfo: $launchTargets")
 
@@ -2074,7 +2093,7 @@ class SteamService : Service(), IChallengeUrlChanged {
 
                 /* 1️⃣ exact launch entry that isn't a stub */
                 man?.files?.firstOrNull { f ->
-                    f.fileName.lowercase() in launchTargets && !f.isStub()
+                    normExe(f.fileName) in launchTargets && !f.isNamedStub()
                 }?.let {
                     Timber.i("Picked via launch entry: ${it.fileName}")
                     return it.fileName.replace('\\', '/').toString()
@@ -2143,8 +2162,11 @@ class SteamService : Service(), IChallengeUrlChanged {
             if (getAppInfoOf(gameId) == null) return
             val appDir = getAppDirPath(gameId)
             if (appDir.isEmpty() || !File(appDir).isDirectory) return
-            if (File(appDir, exe.replace('\\', '/')).isFile) return
-            Timber.w("Container executable '$exe' is not under $appDir; re-detecting")
+            val onDisk = File(appDir, exe.replace('\\', '/')).isFile
+            // an older auto-pick could land on an SDK tool (Portal opened bin/qc_eyes.exe); re-pick unless it is the dev's own launch entry
+            val badPick = isDevTool(exe) && getWindowsLaunchInfos(gameId).none { normExe(it.executable) == normExe(exe) }
+            if (onDisk && !badPick) return
+            Timber.w("Container executable '$exe' is ${if (badPick) "a dev tool" else "not under $appDir"}; re-detecting")
             container.executablePath = ""
             container.saveData()
         }
