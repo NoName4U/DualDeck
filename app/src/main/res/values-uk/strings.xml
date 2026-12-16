@@ -606,8 +606,6 @@
 
     <!-- Login & Connection -->
     <string name="connecting_to_steam">Підключення до Steam…</string>
-    <string name="no_connection_to_steam">Немає з\'єднання зі Steam</string>
-    <string name="retry_steam_connection">Спробувати знову</string>
     <string name="continue_offline">Продовжити офлайн</string>
     <string name="connection_reconnecting">Повторне підключення до Steam…</string>
     <string name="connection_disconnected">Відключено від Steam</string>
@@ -997,10 +995,6 @@
     <string name="settings_interface_custom_game_import_as_steam">Імпортувати користувацькі ігри як ігри Steam</string>
     <string name="settings_interface_wifi_only_title">Завантаження тільки через Wi-Fi/LAN</string>
     <string name="settings_interface_wifi_only_subtitle">Запобігає завантаженню через мобільні дані</string>
-    <string name="settings_interface_external_storage_title">Записувати на зовнішнє сховище</string>
-    <string name="settings_interface_no_external_storage">Не виявлено зовнішнього сховища</string>
-    <string name="settings_interface_external_storage_subtitle">Зберігати ігри на зовнішнє сховище</string>
-    <string name="settings_interface_storage_volume_title">Обсяг сховища</string>
     <string name="settings_interface_download_server_title">Сервер завантаження Steam</string>
     <string name="settings_interface_restart_required_title">Потрібен перезапуск</string>
 
@@ -1008,17 +1002,8 @@
     <string name="settings_downloads_title">Завантаження</string>
 
     <!-- Login Screen -->
-    <string name="login_app_name">DualDeck</string>
     <string name="login_username_hint">Введіть ім\'я користувача Steam</string>
     <string name="login_password_hint">Введіть пароль</string>
-    <string name="login_password_show">Показати пароль</string>
-    <string name="login_password_hide">Приховати пароль</string>
-    <string name="login_sign_in">Увійти через Steam</string>
-    <string name="login_qr_failed">Помилка QR-коду</string>
-    <string name="login_retry_qr">Спробувати ще раз</string>
-    <string name="login_qr_instructions">Відкрийте мобільний застосунок Steam і відскануйте цей QR-код, щоб миттєво увійти.</string>
-    <string name="login_or_sign_in_with">Або увійдіть через:</string>
-    <string name="login_skip_login">Пропустити вхід</string>
 
     <!-- Generic/Reusable strings -->
     <string name="continue_action">Продовжити</string>
@@ -1212,8 +1197,6 @@
     <string name="search_results_many">%d результатів</string>
 
     <!-- Two Factor Auth -->
-    <string name="two_factor_login">Вхід</string>
-    <string name="two_factor_verification_code">Код підтвердження</string>
     <string name="two_factor_enter_code">Введіть 5-символьний код</string>
 
     <!-- Contents Manager -->

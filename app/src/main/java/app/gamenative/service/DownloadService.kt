@@ -26,8 +26,11 @@ object DownloadService {
         }
 
     // All mounted install target volumes (SD cards, USB, and adopted primary storage), discovered at init
-    var externalVolumePaths: List<String> = emptyList()
-        private set
+    private var discoveredVolumePaths: List<String> = emptyList()
+
+    /** Where installed games may be: every mounted volume, plus each folder ever picked to install to. */
+    val externalVolumePaths: List<String>
+        get() = (discoveredVolumePaths + PrefManager.installFolders).distinct()
 
     fun populateDownloadService(context: Context) {
         baseDataDirPath = context.dataDir.path
@@ -38,7 +41,7 @@ object DownloadService {
 
         val appFilesDirs = StorageUtils.getExternalInstallTargets(context)
         // both layouts per volume: legacy Android/data (existing installs) + public root (new installs)
-        externalVolumePaths = appFilesDirs
+        discoveredVolumePaths = appFilesDirs
             .flatMap { dir -> listOfNotNull(dir.absolutePath, StorageUtils.publicInstallRoot(dir)?.absolutePath) }
             .distinct()
 

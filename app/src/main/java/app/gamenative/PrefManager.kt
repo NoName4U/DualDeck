@@ -1461,6 +1461,17 @@ object PrefManager {
             setPref(EXTERNAL_STORAGE_PATH, value)
         }
 
+    /**
+     * Every folder picked with "Choose a folder…" as the install place, newest last. Kept after
+     * switching away, so games installed there are still found.
+     */
+    private val INSTALL_FOLDERS = stringPreferencesKey("install_folders")
+    var installFolders: List<String>
+        get() = getPref(INSTALL_FOLDERS, "").split('\n').filter { it.isNotBlank() }
+        set(value) {
+            setPref(INSTALL_FOLDERS, value.distinct().joinToString("\n"))
+        }
+
     private val FRONTEND_SYNC_DIR_STEAM = stringPreferencesKey("frontend_sync_dir_steam")
     private val FRONTEND_SYNC_DIR_EPIC = stringPreferencesKey("frontend_sync_dir_epic")
     private val FRONTEND_SYNC_DIR_GOG = stringPreferencesKey("frontend_sync_dir_gog")

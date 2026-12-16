@@ -1,8 +1,6 @@
 package app.gamenative.ui.screen.settings
 
-import android.os.storage.StorageManager
 import app.gamenative.ui.component.ThemedSlider
-import java.io.File
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -30,7 +28,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
@@ -86,7 +83,6 @@ import app.gamenative.PluviaApp
 import app.gamenative.events.AndroidEvent
 import app.gamenative.ui.screen.auth.GOGOAuthActivity
 import app.gamenative.utils.PlatformOAuthHandlers
-import app.gamenative.utils.StorageUtils
 import app.gamenative.sync.FrontendSyncManager
 import app.gamenative.ui.util.SnackbarManager
 
@@ -615,68 +611,7 @@ fun SettingsGroupInterface(
             }
         }
 
-        val ctx = LocalContext.current
-        val sm = ctx.getSystemService(StorageManager::class.java)
-
-        // All writable install target volumes (SD / USB / adopted primary storage).
-        // getExternalFilesDirs misses USB OTG on most devices, so StorageUtils also
-        // enumerates StorageManager.storageVolumes and synthesizes the per-app files dir.
-        // Runs off the composition thread because synthesizing the USB candidate
-        // may need mkdirs() on first plug-in.
-        val externalStorageFallbackLabel = stringResource(R.string.storage_external)
-        val dirs by produceState(initialValue = emptyList<File>(), ctx) {
-            value = withContext(Dispatchers.IO) {
-                StorageUtils.getExternalInstallTargets(ctx)
-            }
-        }
-
-        // Labels the user sees
-        val labels = remember(dirs) {
-            dirs.map { dir ->
-                StorageUtils.findStorageVolume(sm, dir)?.getDescription(ctx) ?: externalStorageFallbackLabel
-            }
-        }
-        var useExternalStorage by rememberSaveable { mutableStateOf(PrefManager.useExternalStorage) }
-        SettingsSwitch(
-            colors = settingsTileColorsAlt(),
-            enabled = dirs.isNotEmpty(),
-            title = { Text(text = stringResource(R.string.settings_interface_external_storage_title)) },
-            subtitle = {
-                if (dirs.isEmpty())
-                    Text(stringResource(R.string.settings_interface_no_external_storage))
-                else
-                    Text(stringResource(R.string.settings_interface_external_storage_subtitle))
-            },
-            state = useExternalStorage,
-            onCheckedChange = {
-                useExternalStorage = it
-                PrefManager.useExternalStorage = it
-                if (it && dirs.isNotEmpty()) {
-                    PrefManager.externalStoragePath = StorageUtils.preferredInstallRoot(dirs[0])
-                }
-            },
-        )
-        if (useExternalStorage) {
-            // Currently selected item
-            var selectedIndex by rememberSaveable(dirs) {
-                mutableStateOf(
-                    dirs.indexOfFirst { dir ->
-                        dir.absolutePath == PrefManager.externalStoragePath ||
-                            StorageUtils.publicInstallRoot(dir)?.absolutePath == PrefManager.externalStoragePath
-                    }.takeIf { it >= 0 } ?: 0,
-                )
-            }
-            SettingsListDropdown(
-                title = { Text(text = stringResource(R.string.settings_interface_storage_volume_title)) },
-                items = labels,
-                value = selectedIndex,
-                onItemSelected = { idx ->
-                    selectedIndex = idx
-                    PrefManager.externalStoragePath = StorageUtils.preferredInstallRoot(dirs[idx])
-                },
-                colors = settingsTileColorsAlt(),
-            )
-        }
+        // Where games install lives on its own Storage page now (DualStorageSettings).
         // Steam download server selection
         SettingsMenuLink(
             colors = settingsTileColorsAlt(),

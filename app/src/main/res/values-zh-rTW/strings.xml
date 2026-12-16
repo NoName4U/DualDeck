@@ -603,8 +603,6 @@
 
     <!-- Login & Connection -->
     <string name="connecting_to_steam">正在連接 Steam…</string>
-    <string name="no_connection_to_steam">沒有連接到 Steam</string>
-    <string name="retry_steam_connection">重試連接到 Steam</string>
     <string name="continue_offline">離線使用</string>
     <string name="connection_reconnecting">正在重新連接 Steam…</string>
     <string name="connection_disconnected">已斷開 Steam 連線</string>
@@ -989,10 +987,6 @@
     <string name="settings_interface_show_gamepad_hints_subtitle">在螢幕底部顯示手把按鍵提示列</string>
     <string name="settings_interface_wifi_only_title">僅限透過 Wi-Fi/LAN 下載</string>
     <string name="settings_interface_wifi_only_subtitle">禁止使用行動數據下載</string>
-    <string name="settings_interface_external_storage_title">寫入外部儲存裝置</string>
-    <string name="settings_interface_no_external_storage">未偵測到外部儲存裝置</string>
-    <string name="settings_interface_external_storage_subtitle">將遊戲存檔儲存至外部儲存裝置</string>
-    <string name="settings_interface_storage_volume_title">儲存容量</string>
     <string name="settings_interface_download_server_title">Steam 下載伺服器</string>
     <string name="settings_interface_restart_required_title">需要重新啟動</string>
 
@@ -1000,17 +994,8 @@
     <string name="settings_downloads_title">下載</string>
 
     <!-- Login Screen -->
-    <string name="login_app_name">DualDeck</string>
     <string name="login_username_hint">輸入您的 Steam 用戶名稱</string>
     <string name="login_password_hint">輸入您的密碼</string>
-    <string name="login_password_show">顯示密碼</string>
-    <string name="login_password_hide">隱藏密碼</string>
-    <string name="login_sign_in">透過 Steam 登入</string>
-    <string name="login_qr_failed">QR 碼掃描失敗</string>
-    <string name="login_retry_qr">重新嘗試 QR 碼掃描</string>
-    <string name="login_qr_instructions">開啟 Steam 行動應用程式，掃描此 QR 碼即可立即登入</string>
-    <string name="login_or_sign_in_with">或使用以下方式登入：</string>
-    <string name="login_skip_login">跳過登入</string>
 
     <!-- Generic/Reusable strings -->
     <string name="continue_action">繼續</string>
@@ -1201,8 +1186,6 @@
     <string name="search_results_many">%d 個結果</string>
 
     <!-- Two Factor Auth -->
-    <string name="two_factor_login">登入</string>
-    <string name="two_factor_verification_code">驗證碼</string>
     <string name="two_factor_enter_code">輸入5位數驗證碼</string>
 
     <!-- Contents Manager -->

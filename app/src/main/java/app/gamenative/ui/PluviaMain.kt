@@ -184,6 +184,11 @@ private fun NavHostController.navigateFromLoginIfNeeded(
     logTag: String = "PluviaMain",
 ) {
     val currentRoute = currentDestination?.route
+    // DualDeck's setup stays open through sign-ins until its Done step.
+    if (currentRoute == PluviaScreen.LoginUser.route && app.gamenative.dualscreen.DualSetup.active.value) {
+        Timber.tag(logTag).i("Setup open: staying on LoginUser ($targetRoute)")
+        return
+    }
     if (currentRoute == PluviaScreen.LoginUser.route) {
         Timber.tag(logTag).i("Navigating from LoginUser to $targetRoute")
         navigate(targetRoute) {
@@ -1424,11 +1429,9 @@ fun PluviaMain(
                     UserLoginScreen(
                         connectionState = state.connectionState,
                         onRetryConnection = viewModel::retryConnection,
-                        onContinueOffline = {
-                            navController.navigate(PluviaScreen.Home.route + "?offline=true")
-                        },
-                        onPlatformSignedIn = {
-                            navController.navigate(PluviaScreen.Home.route + "?offline=true") {
+                        // The setup's last step: into the library, online if Steam signed in.
+                        onFinish = {
+                            navController.navigate(PluviaScreen.Home.route + "?offline=${!SteamService.isLoggedIn}") {
                                 popUpTo(PluviaScreen.LoginUser.route) { inclusive = true }
                             }
                         },

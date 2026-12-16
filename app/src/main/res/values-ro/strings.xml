@@ -612,8 +612,6 @@
 
     <!-- Login & Connection -->
 	<string name="connecting_to_steam">Se conectează la Steam…</string>
-	<string name="no_connection_to_steam">Fără conexiune la Steam</string>
-	<string name="retry_steam_connection">Reîncearcă conectarea la Steam</string>
 	<string name="continue_offline">Continuă offline</string>
 	<string name="connection_reconnecting">Reconectare la Steam…</string>
 	<string name="connection_disconnected">Deconectat de la Steam</string>
@@ -1003,10 +1001,6 @@
 	<string name="settings_interface_custom_game_import_as_steam">Importă jocurile personalizate ca jocuri Steam</string>
 	<string name="settings_interface_wifi_only_title">Descarcă doar prin Wi‑Fi/LAN</string>
 	<string name="settings_interface_wifi_only_subtitle">Previne descărcările pe date mobile</string>
-	<string name="settings_interface_external_storage_title">Scrie pe stocare externă</string>
-	<string name="settings_interface_no_external_storage">Nu a fost detectată stocare externă</string>
-	<string name="settings_interface_external_storage_subtitle">Salvează jocurile pe stocare externă</string>
-	<string name="settings_interface_storage_volume_title">Volum de stocare</string>
 	<string name="settings_interface_download_server_title">Server de descărcare Steam</string>
 	<string name="settings_interface_restart_required_title">Este necesară repornirea</string>
 
@@ -1014,17 +1008,8 @@
 	<string name="settings_downloads_title">Descărcări</string>
 
 	<!-- Login Screen -->
-	<string name="login_app_name">DualDeck</string>
 	<string name="login_username_hint">Introdu numele de utilizator Steam</string>
 	<string name="login_password_hint">Introdu parola</string>
-	<string name="login_password_show">Arată parola</string>
-	<string name="login_password_hide">Ascunde parola</string>
-	<string name="login_sign_in">Autentificare cu Steam</string>
-	<string name="login_qr_failed">Cod QR eșuat</string>
-	<string name="login_retry_qr">Reîncearcă codul QR</string>
-	<string name="login_qr_instructions">Deschide aplicația Steam pe mobil și scanează acest cod QR pentru autentificare instantă</string>
-	<string name="login_or_sign_in_with">Sau conectează-te cu:</string>
-	<string name="login_skip_login">Omite autentificarea</string>
 
 	<!-- Generic/Reusable strings -->
 	<string name="continue_action">Continuă</string>
@@ -1211,8 +1196,6 @@
 	<string name="search_results_many">%d rezultate</string>
 
 	<!-- Two Factor Auth -->
-	<string name="two_factor_login">Autentificare</string>
-	<string name="two_factor_verification_code">Cod de verificare</string>
 	<string name="two_factor_enter_code">Introdu codul de 5 caractere</string>
 
 	<!-- Contents Manager -->

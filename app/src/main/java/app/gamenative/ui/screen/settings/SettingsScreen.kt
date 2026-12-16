@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.Gamepad
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.ManageAccounts
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.SdStorage
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material3.HorizontalDivider
@@ -201,6 +202,15 @@ private fun SettingsScreenContent(
                     )
                 }
 
+                // Storage section: where new games install
+                SettingsSection(
+                    title = stringResource(R.string.dualdeck_storage_title),
+                    icon = Icons.Default.SdStorage,
+                    iconTint = PluviaTheme.colors.accentPurple,
+                ) {
+                    app.gamenative.dualscreen.DualStorageSettings()
+                }
+
                 // Info section
                 SettingsSection(
                     title = stringResource(R.string.settings_info_title),
@@ -369,6 +379,9 @@ private fun DualSettings(
                 onAppTheme = onAppTheme,
                 onPaletteStyle = onPaletteStyle,
             )
+        },
+        SettingsPage(R.string.dualdeck_storage_title, Icons.Default.SdStorage, colors.accentPurple) {
+            app.gamenative.dualscreen.DualStorageSettings()
         },
         SettingsPage(R.string.settings_accounts_title, Icons.Default.ManageAccounts, colors.accentCyan) { SettingsGroupAccounts() },
         SettingsPage(R.string.settings_info_title, Icons.Default.Info, colors.accentSuccess) { SettingsGroupInfo() },

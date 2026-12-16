@@ -758,8 +758,6 @@
 
     <!-- Login & Connection -->
     <string name="connecting_to_steam">Steamに接続中…</string>
-    <string name="no_connection_to_steam">Steamに接続されていません</string>
-    <string name="retry_steam_connection">Steam接続を再試行します</string>
     <string name="continue_offline">オフラインで続行</string>
     <string name="connection_reconnecting">Steamに再接続中…</string>
     <string name="connection_disconnected">Steamから切断されました</string>
@@ -1152,10 +1150,6 @@
     <string name="settings_interface_custom_game_import_as_steam">カスタムゲームを Steam ゲームとしてインポート</string>
     <string name="settings_interface_wifi_only_title">Wi-Fi/LAN接続時のみダウンロード</string>
     <string name="settings_interface_wifi_only_subtitle">モバイルデータ通信でのダウンロードを防止します</string>
-    <string name="settings_interface_external_storage_title">外部ストレージに保存</string>
-    <string name="settings_interface_no_external_storage">外部ストレージが見つかりません</string>
-    <string name="settings_interface_external_storage_subtitle">ゲームを外部ストレージに保存します</string>
-    <string name="settings_interface_storage_volume_title">ストレージボリューム</string>
     <string name="settings_interface_download_server_title">Steamダウンロードサーバー</string>
     <string name="settings_interface_restart_required_title">再起動が必要です</string>
 
@@ -1211,17 +1205,8 @@
     <string name="container_storage_unknown_error">不明なエラー</string>
 
     <!-- Login Screen -->
-    <string name="login_app_name">DualDeck</string>
     <string name="login_username_hint">Steam ユーザー名を入力してください</string>
     <string name="login_password_hint">パスワードを入力してください</string>
-    <string name="login_password_show">パスワードを表示</string>
-    <string name="login_password_hide">パスワードを非表示</string>
-    <string name="login_sign_in">Steam でサインインする</string>
-    <string name="login_qr_failed">QR コードが失敗しました</string>
-    <string name="login_retry_qr">QRコードを再試行してください</string>
-    <string name="login_qr_instructions">Steam モバイル アプリを開いてこの QR コードをスキャンすると、すぐにサインインできます</string>
-    <string name="login_or_sign_in_with">または、次の方法でサインインします。</string>
-    <string name="login_skip_login">ログインをスキップする</string>
 
     <!-- Generic/Reusable strings -->
     <string name="continue_action">続ける</string>
@@ -1436,8 +1421,6 @@
     <string name="search_results_many">%dの結果</string>
 
     <!-- Two Factor Auth -->
-    <string name="two_factor_login">ログイン</string>
-    <string name="two_factor_verification_code">認証コード</string>
     <string name="two_factor_enter_code">5文字のコードを入力してください</string>
 
     <!-- Contents Manager -->

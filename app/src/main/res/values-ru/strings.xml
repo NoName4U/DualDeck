@@ -634,16 +634,7 @@ Ubuntu RootFs - releases.ubuntu.com/focal</string>
     <string name="library_verify_files_title">Проверить файлы</string>
     <string name="library_wifi_only_enabled">Установка только через Wi-Fi/LAN включена</string>
     <string name="location">Местоположение</string>
-    <string name="login_app_name">DualDeck</string>
-    <string name="login_or_sign_in_with">Или войдите через:</string>
-    <string name="login_password_hide">Скрыть пароль</string>
     <string name="login_password_hint">Введите ваш пароль</string>
-    <string name="login_password_show">Показать пароль</string>
-    <string name="login_qr_failed">Ошибка QR кода</string>
-    <string name="login_qr_instructions">Откройте мобильное приложение Steam и отсканируйте этот QR код для мгновенного входа</string>
-    <string name="login_retry_qr">Повторить QR код</string>
-    <string name="login_sign_in">Войти</string>
-    <string name="login_skip_login">Пропустить вход</string>
     <string name="login_username_hint">Введите ваше имя пользователя Steam</string>
     <string name="logs">Логи</string>
     <string name="look_sensitivity">Чувствительность обзора</string>
@@ -783,7 +774,6 @@ Ubuntu RootFs - releases.ubuntu.com/focal</string>
     <string name="no">Нет</string>
     <string name="no_available_drive_letters">Нет доступных букв дисков</string>
     <string name="no_bindings_found">Привязки не найдены</string>
-    <string name="no_connection_to_steam">Нет подключения к Steam</string>
     <string name="no_drives">Нет дисков</string>
     <string name="no_environment_variables">Нет переменных окружения</string>
     <string name="no_more_known_variables">Больше нет известных переменных</string>
@@ -944,7 +934,6 @@ Ubuntu RootFs - releases.ubuntu.com/focal</string>
     <string name="reset">Сброс</string>
     <string name="resource_type">Тип ресурса памяти</string>
     <string name="resume_download">Возобновить</string>
-    <string name="retry_steam_connection">Повторить подключение к Steam</string>
     <string name="right_stick">Правый джойстик</string>
     <string name="right_stick_down">Правый джойстик вниз</string>
     <string name="right_stick_left">Правый джойстик влево</string>
@@ -1040,8 +1029,6 @@ Ubuntu RootFs - releases.ubuntu.com/focal</string>
     <string name="settings_interface_download_server_title">Сервер загрузки Steam</string>
     <string name="settings_interface_external_links_subtitle">Ссылки открываются с помощью вашего основного веб-браузера</string>
     <string name="settings_interface_external_links_title">Открывать веб-ссылки извне</string>
-    <string name="settings_interface_external_storage_subtitle">Сохранять игры на внешнее хранилище</string>
-    <string name="settings_interface_external_storage_title">Запись на внешнее хранилище</string>
     <string name="settings_interface_hide_statusbar_subtitle">Скрыть строку состояния Android в списке игр, настройках и т.д. Приложение перезагрузится при изменении.</string>
     <string name="settings_interface_hide_statusbar_title">Скрыть строку состояния, когда не в игре</string>
     <string name="settings_interface_warn_before_exit_title">Предупреждать перед выходом</string>
@@ -1051,9 +1038,7 @@ Ubuntu RootFs - releases.ubuntu.com/focal</string>
     <string name="settings_interface_icon_style">Стиль значка</string>
     <string name="settings_interface_custom_games">Пользовательские игры</string>
     <string name="settings_interface_custom_game_import_as_steam">Импортировать пользовательские игры как игры Steam</string>
-    <string name="settings_interface_no_external_storage">Внешнее хранилище не обнаружено</string>
     <string name="settings_interface_restart_required_title">Требуется перезагрузка</string>
-    <string name="settings_interface_storage_volume_title">Том хранилища</string>
     <!-- Settings: Themes -->
 
     <string name="settings_interface_title">Интерфейс</string>
@@ -1231,8 +1216,6 @@ Ubuntu RootFs - releases.ubuntu.com/focal</string>
     <string name="touchscreen_mode">Режим сенсорного экрана</string>
     <string name="touchscreen_mode_description">Для визуальных романов и игр RTS</string>
     <string name="two_factor_enter_code">Введите 5-значный код</string>
-    <string name="two_factor_login">Вход</string>
-    <string name="two_factor_verification_code">Код проверки</string>
     <string name="uninstall">Удалить</string>
     <string name="branch">Ветка</string>
     <string name="change_branch">Сменить ветку</string>

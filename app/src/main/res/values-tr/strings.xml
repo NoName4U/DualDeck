@@ -662,8 +662,6 @@
     <string name="app_filter_playtest">Oyun testi</string>
     <string name="filter_expired">Süresi dolmuş</string>
     <string name="connecting_to_steam">Steam’e bağlanılıyor…</string>
-    <string name="no_connection_to_steam">Steam bağlantısı yok</string>
-    <string name="retry_steam_connection">Steam bağlantısını yeniden dene</string>
     <string name="continue_offline">Çevrimdışı devam et</string>
     <string name="connection_reconnecting">Steam’e yeniden bağlanılıyor…</string>
     <string name="connection_disconnected">Steam bağlantısı kesildi</string>
@@ -1044,10 +1042,6 @@
     <string name="settings_interface_custom_game_import_as_steam">Özel oyunları Steam oyunu olarak içe aktar</string>
     <string name="settings_interface_wifi_only_title">Yalnızca Wi-Fi/LAN üzerinden indir</string>
     <string name="settings_interface_wifi_only_subtitle">Hücresel veriyle indirmeyi engeller</string>
-    <string name="settings_interface_external_storage_title">Harici depolamaya yaz</string>
-    <string name="settings_interface_no_external_storage">Harici depolama algılanmadı</string>
-    <string name="settings_interface_external_storage_subtitle">Oyunları harici depolamaya kaydet</string>
-    <string name="settings_interface_storage_volume_title">Depolama birimi</string>
     <string name="settings_interface_download_server_title">Steam indirme sunucusu</string>
     <string name="settings_interface_restart_required_title">Yeniden başlatma gerekli</string>
     <string name="settings_downloads_title">İndirilenler ve Depolama</string>
@@ -1097,17 +1091,8 @@
     <string name="container_storage_location_external">Harici</string>
     <string name="container_storage_location_unknown">Bilinmeyen konum</string>
     <string name="container_storage_unknown_error">Bilinmeyen hata</string>
-    <string name="login_app_name">DualDeck</string>
     <string name="login_username_hint">Steam kullanıcı adınızı girin</string>
     <string name="login_password_hint">Parolanızı girin</string>
-    <string name="login_password_show">Parolayı göster</string>
-    <string name="login_password_hide">Parolayı gizle</string>
-    <string name="login_sign_in">Steam ile oturum aç</string>
-    <string name="login_qr_failed">QR kodu başarısız</string>
-    <string name="login_retry_qr">QR kodunu yeniden dene</string>
-    <string name="login_qr_instructions">Anında oturum açmak için Steam mobil uygulamasını açın ve bu QR kodunu tarayın</string>
-    <string name="login_or_sign_in_with">Veya şununla oturum açın:</string>
-    <string name="login_skip_login">Girişi atla</string>
     <string name="continue_action">Devam et</string>
     <string name="settings_text">Ayarlar</string>
     <string name="settings_interface_settingslistdropdownsearchable_searchlabel">Ara</string>
@@ -1267,8 +1252,6 @@
     <string name="action_system">Sistem</string>
     <string name="search_results_one">%d sonuç</string>
     <string name="search_results_many">%d sonuç</string>
-    <string name="two_factor_login">Giriş</string>
-    <string name="two_factor_verification_code">Doğrulama kodu</string>
     <string name="two_factor_enter_code">5 karakterlik kodu girin</string>
     <string name="driver_error_manifest">Sürücü bildirim listesi yüklenemedi: %1$d</string>
     <string name="driver_error_loading">Sürücü bildirim listesi yüklenirken hata: %1$s</string>

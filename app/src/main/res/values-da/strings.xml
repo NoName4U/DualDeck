@@ -474,8 +474,6 @@
 
     <!-- Login & Connection -->
     <string name="connecting_to_steam">Forbinder til Steam…</string>
-    <string name="no_connection_to_steam">Ingen forbindelse til Steam</string>
-    <string name="retry_steam_connection">Prøv at forbinde igen</string>
     <string name="continue_offline">Fortsæt offline</string>
     <string name="connection_reconnecting">Genopretter forbindelse til Steam…</string>
     <string name="connection_disconnected">Afbrudt fra Steam</string>
@@ -845,10 +843,6 @@
     <string name="settings_interface_custom_game_import_as_steam">Importér tilpassede spil som Steam-spil</string>
     <string name="settings_interface_wifi_only_title">Download kun via Wi-Fi/LAN</string>
     <string name="settings_interface_wifi_only_subtitle">Forhindrer downloads på mobildata</string>
-    <string name="settings_interface_external_storage_title">Skriv til ekstern lager</string>
-    <string name="settings_interface_no_external_storage">Ingen ekstern lager fundet</string>
-    <string name="settings_interface_external_storage_subtitle">Gem spil på ekstern lager</string>
-    <string name="settings_interface_storage_volume_title">Lagerenhed</string>
     <string name="settings_interface_download_server_title">Steam-downloadserver</string>
     <string name="settings_interface_restart_required_title">Genstart påkrævet</string>
 
@@ -856,17 +850,8 @@
     <string name="settings_downloads_title">Downloads</string>
 
     <!-- TODO: Manual review - New strings for Login Screen -->
-    <string name="login_app_name">DualDeck</string>
     <string name="login_username_hint">Indtast dit Steam-brugernavn</string>
     <string name="login_password_hint">Indtast din adgangskode</string>
-    <string name="login_password_show">Vis adgangskode</string>
-    <string name="login_password_hide">Skjul adgangskode</string>
-    <string name="login_sign_in">Log ind med Steam</string>
-    <string name="login_qr_failed">QR-kode fejlede</string>
-    <string name="login_retry_qr">Prøv QR-kode igen</string>
-    <string name="login_qr_instructions">Åbn Steam-mobilappen og scan denne QR-kode for at logge ind øjeblikkeligt</string>
-    <string name="login_or_sign_in_with">Eller log ind med:</string>
-    <string name="login_skip_login">Spring login over</string>
 
     <!-- TODO: Manual review - Generic/Reusable strings -->
     <string name="continue_action">Fortsæt</string>
@@ -1064,8 +1049,6 @@
     <string name="search_results_many">%d resultater</string>
 
     <!-- TODO: Manual review - Two Factor Auth -->
-    <string name="two_factor_login">Login</string>
-    <string name="two_factor_verification_code">Verifikationskode</string>
     <string name="two_factor_enter_code">Indtast 5-tegns kode</string>
 
     <!-- TODO: Manual review - Contents Manager -->

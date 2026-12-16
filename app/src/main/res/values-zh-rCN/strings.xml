@@ -602,8 +602,6 @@
 
     <!-- 登录与连接 -->
     <string name="connecting_to_steam">正在连接 Steam…</string>
-    <string name="no_connection_to_steam">未连接到 Steam</string>
-    <string name="retry_steam_connection">重试连接 Steam</string>
     <string name="continue_offline">离线使用</string>
     <string name="connection_reconnecting">正在重新连接 Steam…</string>
     <string name="connection_disconnected">已断开 Steam 连接</string>
@@ -987,10 +985,6 @@
     <string name="settings_interface_show_gamepad_hints_subtitle">在屏幕底部显示手柄按键提示栏</string>
     <string name="settings_interface_wifi_only_title">仅限通过 Wi-Fi/LAN 下载</string>
     <string name="settings_interface_wifi_only_subtitle">禁止使用移动数据下载</string>
-    <string name="settings_interface_external_storage_title">写入外部存储设备</string>
-    <string name="settings_interface_no_external_storage">未检测到外部存储设备</string>
-    <string name="settings_interface_external_storage_subtitle">将游戏存档存储至外部存储设备</string>
-    <string name="settings_interface_storage_volume_title">存储容量</string>
     <string name="settings_interface_download_server_title">Steam 下载服务器</string>
     <string name="settings_interface_restart_required_title">需要重新启动</string>
 
@@ -998,17 +992,8 @@
     <string name="settings_downloads_title">下载</string>
 
     <!-- 登录界面 -->
-    <string name="login_app_name">DualDeck</string>
     <string name="login_username_hint">输入您的 Steam 用户名</string>
     <string name="login_password_hint">输入您的密码</string>
-    <string name="login_password_show">显示密码</string>
-    <string name="login_password_hide">隐藏密码</string>
-    <string name="login_sign_in">通过 Steam 登录</string>
-    <string name="login_qr_failed">QR 码扫描失败</string>
-    <string name="login_retry_qr">重试 QR 码扫描</string>
-    <string name="login_qr_instructions">打开 Steam 移动应用程序，扫描此 QR 码即可立即登录</string>
-    <string name="login_or_sign_in_with">或使用以下方式登录：</string>
-    <string name="login_skip_login">跳过登录</string>
 
     <!-- 通用/可复用字符串 -->
     <string name="continue_action">继续</string>
@@ -1199,8 +1184,6 @@
     <string name="search_results_many">%d 个结果</string>
 
     <!-- 双重验证 -->
-    <string name="two_factor_login">登录</string>
-    <string name="two_factor_verification_code">验证码</string>
     <string name="two_factor_enter_code">输入5位数验证码</string>
 
     <!-- 内容管理器 -->

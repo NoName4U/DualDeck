@@ -752,8 +752,6 @@
 
     <!-- Login & Connection -->
     <string name="connecting_to_steam">Connecting to Steam…</string>
-    <string name="no_connection_to_steam">No connection to Steam</string>
-    <string name="retry_steam_connection">Retry Steam Connection</string>
     <string name="continue_offline">Continue Offline</string>
     <string name="connection_reconnecting">Reconnecting to Steam…</string>
     <string name="connection_disconnected">Disconnected from Steam</string>
@@ -1255,10 +1253,6 @@
     <string name="settings_interface_custom_game_import_as_steam">Import custom games as Steam games</string>
     <string name="settings_interface_wifi_only_title">Download only over Wi-Fi/LAN</string>
     <string name="settings_interface_wifi_only_subtitle">Prevent downloads on cellular data</string>
-    <string name="settings_interface_external_storage_title">Write to external storage</string>
-    <string name="settings_interface_no_external_storage">No external storage detected</string>
-    <string name="settings_interface_external_storage_subtitle">Save games to external storage</string>
-    <string name="settings_interface_storage_volume_title">Storage volume</string>
     <string name="settings_interface_download_server_title">Steam Download Server</string>
     <string name="settings_interface_restart_required_title">Restart Required</string>
 
@@ -1320,17 +1314,8 @@
     <string name="container_storage_unknown_error">Unknown error</string>
 
     <!-- Login Screen -->
-    <string name="login_app_name">DualDeck</string>
     <string name="login_username_hint">Enter your Steam username</string>
     <string name="login_password_hint">Enter your password</string>
-    <string name="login_password_show">Show password</string>
-    <string name="login_password_hide">Hide password</string>
-    <string name="login_sign_in">Sign in with Steam</string>
-    <string name="login_qr_failed">QR Code Failed</string>
-    <string name="login_retry_qr">Retry QR Code</string>
-    <string name="login_qr_instructions">Open the Steam mobile app and scan this QR code to sign in instantly</string>
-    <string name="login_or_sign_in_with">Or sign in with:</string>
-    <string name="login_skip_login">Skip login</string>
 
     <!-- Generic/Reusable strings -->
     <string name="continue_action">Continue</string>
@@ -1545,8 +1530,6 @@
     <string name="search_results_many">%d results</string>
 
     <!-- Two Factor Auth -->
-    <string name="two_factor_login">Login</string>
-    <string name="two_factor_verification_code">Verification Code</string>
     <string name="two_factor_enter_code">Enter 5-character code</string>
 
     <!-- Contents Manager -->
@@ -2668,6 +2651,48 @@
     <string name="dualdeck_download_of">%1$s of %2$s</string>
     <string name="dualdeck_download_eta">%1$d min left</string>
     <string name="dualdeck_download_eta_soon">Almost done</string>
+    <string name="dualdeck_setup_welcome">Welcome to DualDeck</string>
+    <string name="dualdeck_setup_step_stores">Stores</string>
+    <string name="dualdeck_setup_step_storage">Storage</string>
+    <string name="dualdeck_setup_step_done">Done</string>
+    <string name="dualdeck_setup_stores_title">Sign in to the stores you use</string>
+    <string name="dualdeck_setup_stores_body">Your games from each one show up together in your library. You can add more stores later in Settings.</string>
+    <string name="dualdeck_setup_signed_in">Signed in: %1$s</string>
+    <string name="dualdeck_setup_installs_to">New games install to: %1$s</string>
+    <string name="dualdeck_setup_choose_stores">Choose your stores</string>
+    <string name="dualdeck_setup_skip">Skip setup</string>
+    <string name="dualdeck_setup_next">Next</string>
+    <string name="dualdeck_setup_back">Back</string>
+    <string name="dualdeck_setup_steam_title">Sign in to Steam</string>
+    <string name="dualdeck_setup_steam_scan">Scan with the Steam app</string>
+    <string name="dualdeck_setup_steam_scan_how">On your phone, open Steam, tap the shield icon, then Scan a QR code.</string>
+    <string name="dualdeck_setup_steam_or_type">Or use your account name and password:</string>
+    <string name="dualdeck_setup_steam_bottom">Sign in on the top screen. When you pick a box to type in, the keyboard opens here.</string>
+    <string name="dualdeck_setup_steam_connecting">Connecting to Steam…</string>
+    <string name="dualdeck_setup_steam_offline">Can\'t reach Steam right now.</string>
+    <string name="dualdeck_setup_steam_signing_in">Signing in…</string>
+    <string name="dualdeck_setup_steam_guard">Steam Guard</string>
+    <string name="dualdeck_setup_qr_expired">This code expired.</string>
+    <string name="dualdeck_setup_retry">Try again</string>
+    <string name="dualdeck_setup_remember">Stay signed in</string>
+    <string name="dualdeck_setup_sign_in">Sign in</string>
+    <string name="dualdeck_setup_storage_title">Where should games go?</string>
+    <string name="dualdeck_setup_storage_head">Pick where new games install</string>
+    <string name="dualdeck_setup_storage_body">PC games are big. An SD card keeps your device\'s own storage free.</string>
+    <string name="dualdeck_setup_storage_later">You can change this any time in Settings, under Storage.</string>
+    <string name="dualdeck_setup_done_title">All set</string>
+    <string name="dualdeck_setup_done_head">You\'re all set!</string>
+    <string name="dualdeck_setup_done_body">Your library is ready. Stores, storage and everything else can be changed in Settings.</string>
+    <string name="dualdeck_setup_start">Go to my library</string>
+    <string name="dualdeck_storage_title">Storage</string>
+    <string name="dualdeck_storage_install_to">INSTALL NEW GAMES TO</string>
+    <string name="dualdeck_storage_device">Device storage</string>
+    <string name="dualdeck_storage_card">SD card</string>
+    <string name="dualdeck_storage_free">%1$s free of %2$s</string>
+    <string name="dualdeck_storage_choose">Choose a folder…</string>
+    <string name="dualdeck_storage_choose_note">Any folder on any drive, USB drives too. Android asks once for file access.</string>
+    <string name="dualdeck_storage_existing">Games you already have stay where they are. This only changes where new games go.</string>
+    <string name="dualdeck_storage_folder_failed">DualDeck can\'t save games in that folder. Pick another one.</string>
     <string name="dualdeck_drop_sounds_mute">Mute the drop sounds</string>
     <string name="dualdeck_drop_sounds_unmute">Turn the drop sounds back on</string>
     <string name="dualdeck_download_up_next">UP NEXT  ·  TAP ONE TO START IT FIRST</string>

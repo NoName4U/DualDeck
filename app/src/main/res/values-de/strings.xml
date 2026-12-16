@@ -588,8 +588,6 @@
     <string name="app_filter_playtest">Playtest</string>
     <!-- Login & Connection -->
     <string name="connecting_to_steam">Verbinde mit Steam…</string>
-    <string name="no_connection_to_steam">Keine Verbindung zu Steam</string>
-    <string name="retry_steam_connection">Steam-Verbindung erneut versuchen</string>
     <string name="continue_offline">Offline fortfahren</string>
     <string name="connection_reconnecting">Erneute Verbindung zu Steam…</string>
     <string name="connection_disconnected">Von Steam getrennt</string>
@@ -961,26 +959,13 @@
     <string name="settings_interface_custom_game_import_as_steam">Benutzerdefinierte Spiele als Steam-Spiel importieren</string>
     <string name="settings_interface_wifi_only_title">Nur über WLAN/LAN herunterladen</string>
     <string name="settings_interface_wifi_only_subtitle">Verhindert Downloads über mobile Daten</string>
-    <string name="settings_interface_external_storage_title">Auf externen Speicher schreiben</string>
-    <string name="settings_interface_no_external_storage">Kein externer Speicher erkannt</string>
-    <string name="settings_interface_external_storage_subtitle">Spiele auf externem Speicher sichern</string>
-    <string name="settings_interface_storage_volume_title">Speichervolumen</string>
     <string name="settings_interface_download_server_title">Steam-Downloadserver</string>
     <string name="settings_interface_restart_required_title">Neustart erforderlich</string>
     <!-- Settings: Downloads Group -->
     <string name="settings_downloads_title">Downloads</string>
     <!-- Login Screen -->
-    <string name="login_app_name">DualDeck</string>
     <string name="login_username_hint">Gib deinen Steam-Benutzernamen ein</string>
     <string name="login_password_hint">Gib dein Passwort ein</string>
-    <string name="login_password_show">Passwort anzeigen</string>
-    <string name="login_password_hide">Passwort verbergen</string>
-    <string name="login_sign_in">Mit Steam anmelden</string>
-    <string name="login_qr_failed">QR-Code fehlgeschlagen</string>
-    <string name="login_retry_qr">QR-Code erneut versuchen</string>
-    <string name="login_qr_instructions">Öffne die Steam Mobile App und scanne diesen QR-Code, um dich sofort anzumelden</string>
-    <string name="login_or_sign_in_with">Oder anmelden mit:</string>
-    <string name="login_skip_login">Anmeldung überspringen</string>
     <!-- Generic/Reusable strings -->
     <string name="continue_action">Fortfahren</string>
     <string name="settings_text">Einstellungen</string>
@@ -1154,8 +1139,6 @@
     <string name="search_results_one">%d Ergebnis</string>
     <string name="search_results_many">%d Ergebnisse</string>
     <!-- Two Factor Auth -->
-    <string name="two_factor_login">Anmelden</string>
-    <string name="two_factor_verification_code">Bestätigungscode</string>
     <string name="two_factor_enter_code">5-stelligen Code eingeben</string>
     <!-- Contents Manager -->
     <!-- Driver Manager -->
