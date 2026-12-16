@@ -90,12 +90,15 @@ object BottleneckClassifier {
 
     private fun isCapped(input: BottleneckInput, frameKnown: Boolean, gpuMs: Float?): Boolean = with(input) {
         if (fps <= 0f || !fps.isFinite()) return false
-        val targets = buildList {
+        val known = buildList {
             if (fpsCap > 0) add(fpsCap.toFloat())
             if (vsyncHz > 0f && vsyncHz.isFinite()) add(vsyncHz)
-            if (isEmpty()) addAll(DESIGN_CAPS)
         }
-        if (targets.none { abs(fps - it) <= CAP_TOLERANCE_FPS }) return false
+        // At the screen's refresh rate or the set limit the game cannot go faster, whatever the load:
+        // under Wine one core always reads near 100% (Box64 and spin-waits), so load must not override this.
+        if (known.any { abs(fps - it) <= CAP_TOLERANCE_FPS }) return true
+        if (known.isNotEmpty() || DESIGN_CAPS.none { abs(fps - it) <= CAP_TOLERANCE_FPS }) return false
+        // guessed 30/60 design cap: only call it capped when nothing is loaded
         val cpuLoad = coreMaxPct ?: cpuTotalPct ?: 0f
         if (cpuLoad >= CAPPED_LOAD_MAX) return false
         if ((gpuPct ?: 0f) >= CAPPED_LOAD_MAX) return false
