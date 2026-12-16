@@ -81,9 +81,8 @@ emulator, not on a device.
 
 ## Install
 
-Download `dualdeck-test.apk` from the
-[latest branch test build](https://github.com/NoName4U/dualdeck/releases/tag/test-branch) and
-install it. After that, the app offers new versions itself.
+Download the APK from the [latest release](https://github.com/NoName4U/dualdeck/releases/latest)
+and install it. After that, the app offers new versions itself.
 
 ## Build
 
