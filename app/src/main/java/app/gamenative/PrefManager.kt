@@ -699,9 +699,9 @@ object PrefManager {
             setPref(UNPACK_FILES, value)
         }
 
-    private val FASTER_EXTERNAL_LOADING = booleanPreferencesKey("faster_external_loading")
+    private val FASTER_EXTERNAL_LOADING = booleanPreferencesKey("faster_external_loading_2")
     var fasterExternalLoading: Boolean
-        get() = getPref(FASTER_EXTERNAL_LOADING, false)
+        get() = getPref(FASTER_EXTERNAL_LOADING, true)
         set(value) {
             setPref(FASTER_EXTERNAL_LOADING, value)
         }

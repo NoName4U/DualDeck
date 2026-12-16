@@ -157,7 +157,8 @@ public class Container {
     private String execArgs = ""; // Default exec arguments
     private String executablePath = ""; // Executable path for container
     private boolean sdlControllerAPI;
-    private boolean fasterExternalLoading;
+    // on by default: SD card launches were 5-10 min without it (Portal). Stored as fasterExternalLoading2 so older saved "off" values reset once.
+    private boolean fasterExternalLoading = true;
     private boolean disableEpicOverlay;
 
     // Preferred game language for Goldberg force_language.txt
@@ -910,7 +911,7 @@ public class Container {
             data.put("executablePath", executablePath);
             data.put("needsUnpacking", needsUnpacking);
             data.put("sdlControllerAPI", sdlControllerAPI);
-            data.put("fasterExternalLoading", fasterExternalLoading);
+            data.put("fasterExternalLoading2", fasterExternalLoading);
             data.put("disableEpicOverlay", disableEpicOverlay);
             // Disable mouse input flag
             data.put("disableMouseInput", disableMouseInput);
@@ -1162,7 +1163,7 @@ public class Container {
                 case "sdlControllerAPI" :
                     setSdlControllerAPI(data.getBoolean(key));
                     break;
-                case "fasterExternalLoading" :
+                case "fasterExternalLoading2" :
                     setFasterExternalLoading(data.getBoolean(key));
                     break;
                 case "disableEpicOverlay" :
