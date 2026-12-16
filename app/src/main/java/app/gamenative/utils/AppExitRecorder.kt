@@ -125,6 +125,36 @@ object AppExitRecorder {
         }
     }
 
+    /**
+     * Android's reasons for the last few times the app was closed, newest first, with the crash
+     * report of the newest native crash. Appended to Save logcat: a game that takes the whole app
+     * down leaves nothing in the logcat of the restarted app or in the wine log.
+     */
+    fun reportText(context: Context, traceLimit: Int = 96 * 1024): String {
+        val records = readAll(context).sortedByDescending { it.optLong("timestamp") }
+        val fmt = java.text.SimpleDateFormat("MM-dd HH:mm:ss", java.util.Locale.US)
+        val sb = StringBuilder("\n\n===== Why DualDeck closed (Android's records, newest first) =====\n")
+        if (records.isEmpty()) return sb.append("none recorded\n").toString()
+        for (r in records) {
+            sb.append(fmt.format(java.util.Date(r.optLong("timestamp"))))
+                .append("  ").append(r.optString("reason"))
+                .append("  status=").append(r.optInt("status"))
+                .append("  pss=").append(r.optLong("pssKb") / 1024).append("MB")
+                .append("  rss=").append(r.optLong("rssKb") / 1024).append("MB")
+            r.optString("description").takeIf { it.isNotEmpty() && it != "null" }?.let { sb.append("  ").append(it) }
+            sb.append('\n')
+        }
+        records.firstOrNull { it.optString("trace").isNotEmpty() }?.let { r ->
+            val file = File(dir(context), r.optString("trace"))
+            if (file.isFile) {
+                val text = file.readText()
+                sb.append("\n----- crash report from ").append(fmt.format(java.util.Date(r.optLong("timestamp")))).append(" -----\n")
+                sb.append(if (text.length > traceLimit) text.take(traceLimit) + "\n[... truncated ...]\n" else text)
+            }
+        }
+        return sb.toString()
+    }
+
     fun markSessionStart(context: Context, gameName: String) {
         try {
             dir(context).mkdirs()

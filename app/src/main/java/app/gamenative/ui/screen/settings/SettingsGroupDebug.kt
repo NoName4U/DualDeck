@@ -1,5 +1,6 @@
 package app.gamenative.ui.screen.settings
 
+import app.gamenative.utils.AppExitRecorder
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -118,7 +119,7 @@ fun SettingsGroupDebug() {
     ) { resultUri ->
         try {
             resultUri?.let {
-                val logs = CrashHandler.getAppLogs(1000)
+                val logs = CrashHandler.getAppLogs(1000) + AppExitRecorder.reportText(context)
                 context.contentResolver.openOutputStream(resultUri)?.use { outputStream ->
                     outputStream.write(logs.toByteArray())
                 }
