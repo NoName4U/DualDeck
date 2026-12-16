@@ -134,6 +134,9 @@ object AppExitRecorder {
         val records = readAll(context).sortedByDescending { it.optLong("timestamp") }
         val fmt = java.text.SimpleDateFormat("MM-dd HH:mm:ss", java.util.Locale.US)
         val sb = StringBuilder("\n\n===== Why DualDeck closed (Android's records, newest first) =====\n")
+        MemoryTrail.lastText(context)?.let {
+            sb.append("\n----- memory during the last game, every 2 s (last readings before it ended) -----\n").append(it).append('\n')
+        }
         if (records.isEmpty()) return sb.append("none recorded\n").toString()
         for (r in records) {
             sb.append(fmt.format(java.util.Date(r.optLong("timestamp"))))
@@ -156,6 +159,7 @@ object AppExitRecorder {
     }
 
     fun markSessionStart(context: Context, gameName: String) {
+        MemoryTrail.start(context, gameName)
         try {
             dir(context).mkdirs()
             File(dir(context), SESSION_FILE).writeText(
@@ -167,6 +171,7 @@ object AppExitRecorder {
     }
 
     fun markSessionEnd(context: Context) {
+        MemoryTrail.stop()
         runCatching { File(dir(context), SESSION_FILE).delete() }
     }
 
