@@ -408,6 +408,17 @@ private fun DxWrapperRows(state: ContainerConfigState) {
                     config.copy(dxwrapperConfig = currentConfig.toString(), envVars = envVarsSet.toString())
             },
         )
+        SettingsSwitch(
+            colors = settingsTileColorsAlt(),
+            title = { Text(text = stringResource(R.string.dxvk_low_memory_title)) },
+            subtitle = { Text(text = stringResource(R.string.dxvk_low_memory_subtitle)) },
+            state = KeyValueSet(config.dxwrapperConfig).getBoolean("lowMemory"),
+            onCheckedChange = {
+                val currentConfig = KeyValueSet(config.dxwrapperConfig)
+                currentConfig.put("lowMemory", if (it) "1" else "0")
+                state.config.value = config.copy(dxwrapperConfig = currentConfig.toString())
+            },
+        )
     }
     // VKD3D Version UI (visible only when VKD3D selected)
     run {

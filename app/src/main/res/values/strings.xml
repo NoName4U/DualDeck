@@ -862,6 +862,8 @@
     <string name="graphics_driver_version">Graphics Driver Version</string>
     <string name="exposed_vulkan_extensions">Exposed Vulkan Extensions</string>
     <string name="max_device_memory">Max Device Memory</string>
+    <string name="dxvk_low_memory_title">Lower memory use</string>
+    <string name="dxvk_low_memory_subtitle">For DirectX 9 games that close on their own: frees texture copies after loading. Can stutter a little more</string>
     <string name="use_adrenotools_turnip">Use Adrenotools Turnip</string>
     <string name="vulkan_version">Vulkan Version</string>
     <string name="image_cache_size">Image Cache Size</string>
