@@ -155,6 +155,7 @@ import app.gamenative.ui.widget.PerformanceHudView
 import app.gamenative.utils.AssetUtils
 import app.gamenative.utils.AppExitRecorder
 import app.gamenative.utils.ContainerUtils
+import app.gamenative.utils.ExtraDrivers
 import app.gamenative.utils.downloader.CoreDriverDownloader
 import app.gamenative.utils.protonFixes.CommonControlsV6
 import app.gamenative.utils.CustomGameScanner
@@ -6732,6 +6733,24 @@ private suspend fun extractGraphicsDriverFiles(
         val selectedDriverVersion: String?
         val graphicsDriverConfig = KeyValueSet(container.getGraphicsDriverConfig())
         val imageFs = ImageFs.find(context)
+
+        // Retroid Pocket Duo: games made before Turnip Duo became the default move to it once
+        // (System showed black screens, e.g. Balatro). Picking System again afterwards sticks.
+        if (GPUInformation.isAdreno722(context) && container.getExtra("turnipDuoDefault").isEmpty()) {
+            if (graphicsDriverConfig.get("version", DefaultVersion.WRAPPER) == "System") {
+                graphicsDriverConfig.put("version", ExtraDrivers.TURNIP_DUO_ID)
+                container.setGraphicsDriverConfig(graphicsDriverConfig.toString())
+            }
+            container.putExtra("turnipDuoDefault", "1")
+            container.saveData()
+        }
+        if (graphicsDriverConfig.get("version", DefaultVersion.WRAPPER) == ExtraDrivers.TURNIP_DUO_ID) {
+            withContext(Dispatchers.IO) {
+                ExtraDrivers.ensureTurnipDuo(context) { progress ->
+                    BootProgress.download(BootProgress.text(R.string.boot_progress_graphics_driver, ExtraDrivers.TURNIP_DUO_ID), progress)
+                }
+            }
+        }
 
         val currentWrapperVersion: String? = graphicsDriverConfig.get("version", DefaultVersion.WRAPPER)
         val isAdrenotoolsTurnip: String? = graphicsDriverConfig.get("adrenotoolsTurnip", "1") // Default to "1"

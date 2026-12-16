@@ -201,6 +201,12 @@ public abstract class GPUInformation {
         return r.contains("adreno") && r.matches(".*\\b(710|720|722|732)\\b.*");
     }
 
+    /** Adreno 722: the Retroid Pocket Duo / Duo Lite, which default to the Turnip Duo driver. */
+    public static boolean isAdreno722(Context context) {
+        String r = getRenderer(context).toLowerCase(Locale.ENGLISH);
+        return r.contains("adreno") && r.matches(".*\\b722\\b.*");
+    }
+
     public static boolean isAdrenoGPU(Context context) {
         return getRenderer(null, context).toLowerCase().contains("adreno");
     }

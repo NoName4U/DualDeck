@@ -1,7 +1,11 @@
 package app.gamenative.utils
 
+import android.content.Context
+import android.net.Uri
+import com.winlator.contents.AdrenotoolsManager
 import java.io.File
 import java.security.MessageDigest
+import timber.log.Timber
 import okhttp3.OkHttpClient
 import okhttp3.Request
 
@@ -13,13 +17,34 @@ import okhttp3.Request
 internal object ExtraDrivers {
     data class Driver(val url: String, val sha256: String)
 
+    /** The installed id (meta.json "name") of Turnip Duo: the default driver on Adreno 722 (Retroid Pocket Duo / Duo Lite). */
+    const val TURNIP_DUO_ID = "Turnip Duo v5.1"
+    private val turnipDuo = Driver(
+        url = "https://github.com/sherft2607/turnip-adreno722-duo/releases/download/5.1/Turnip-Duo-v5.1.zip",
+        sha256 = "f8d7ff8abb0493d1b4ba99094509548f97d944682fabe504c08192707f9ad11e",
+    )
+
     /** Name shown in the Driver Manager -> download details. */
     val drivers: Map<String, Driver> = linkedMapOf(
-        "Turnip Duo v5.1 (Retroid Pocket Duo, Adreno 722)" to Driver(
-            url = "https://github.com/sherft2607/turnip-adreno722-duo/releases/download/5.1/Turnip-Duo-v5.1.zip",
-            sha256 = "f8d7ff8abb0493d1b4ba99094509548f97d944682fabe504c08192707f9ad11e",
-        ),
+        "Turnip Duo v5.1 (Retroid Pocket Duo, Adreno 722)" to turnipDuo,
     )
+
+    /**
+     * Installs Turnip Duo if it is missing, so the Adreno 722 default works without a trip to the
+     * Driver Manager. Blocking; call off the main thread. False when it is not installed afterwards
+     * (offline, checksum mismatch): the launch then falls back to the system driver.
+     */
+    fun ensureTurnipDuo(context: Context, onProgress: (Float) -> Unit = {}): Boolean {
+        val tools = AdrenotoolsManager(context)
+        if (TURNIP_DUO_ID in tools.enumarateInstalledDrivers()) return true
+        val zip = File(context.cacheDir, fileNameFor(turnipDuo.url))
+        return runCatching {
+            download(turnipDuo.url, zip, turnipDuo.sha256, onProgress = onProgress)
+            tools.installDriver(Uri.fromFile(zip)) == TURNIP_DUO_ID
+        }.onFailure { Timber.w(it, "Could not install $TURNIP_DUO_ID") }
+            .getOrDefault(false)
+            .also { zip.delete() }
+    }
 
     /** The entries in the Driver Manager's name -> source shape, with the download URL as the source. */
     val manifestEntries: Map<String, String> = drivers.mapValues { it.value.url }
